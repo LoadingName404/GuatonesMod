@@ -23,3 +23,6 @@ garrysmod/lua/autorun/server/vpn_kicker.lua
 garrysmod/addons/libk/lua/libk/server/sv_libk_config.lua 
 #en la mismo ubicacion se proporsiona un sv_libk_config.lua.example
 garrysmod/cfg/secret.cfg
+
+# Cache
+garrysmod/cfg/server.vdf
