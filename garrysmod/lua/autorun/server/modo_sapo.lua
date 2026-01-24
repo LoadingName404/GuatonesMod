@@ -1,0 +1,73 @@
+if not SERVER then return
+--Modo sapo desabilitado temporalmente, hasta que se encuentre una forma de hacer que los espectadores hablen con los vivos con el chat de voz por defecto
+else return end
+
+---- CONFIG
+--local MAX_JUGADORES = 3
+--local TIEMPO_REQUERIDO = 60 -- segundos
+--
+---- ESTADO
+--local tiempoInicio = nil
+--local modoSapoActivo = false
+--
+--local function EsTTT()
+--    return engine.ActiveGamemode() == "terrortown"
+--end
+--
+--local function ContarVivos()
+--    local count = 0
+--
+--    for _, ply in ipairs(player.GetAll()) do
+--        if IsValid(ply) and ply:Alive() and not ply:IsSpec() then
+--            count = count + 1
+--        end
+--    end
+--
+--    return count
+--end
+--
+--local function ActivarModoSapo()
+--    if modoSapoActivo then return end
+--
+--    RunConsoleCommand("sv_alltalk 3")
+--    RunConsoleCommand("ulx", "tsay", "MODO SAPO ACTIVADO WOOOOO")
+--    RunConsoleCommand("ulx", "csay", "MODO SAPO ACTIVADO WOOOOO")
+--    modoSapoActivo = true
+--end
+--
+--local function DesactivarModoSapo()
+--    RunConsoleCommand("sv_alltalk 0")
+--    modoSapoActivo = false
+--    tiempoInicio = nil
+--end
+--
+--hook.Add("Think", "TTT_ModoSapo_Check", function()
+--    if not EsTTT() then return end
+--
+--    -- Solo mientras la ronda esté activa
+--    if GetRoundState and GetRoundState() ~= ROUND_ACTIVE then return end
+--
+--    local vivos = ContarVivos()
+--
+--    if vivos <= MAX_JUGADORES then
+--        if not tiempoInicio then
+--            tiempoInicio = CurTime()
+--        elseif CurTime() - tiempoInicio >= TIEMPO_REQUERIDO then
+--            ActivarModoSapo()
+--        end
+--    else
+--        -- Si sube el número de vivos, resetea el contador
+--        tiempoInicio = nil
+--    end
+--end)
+--
+--hook.Add("TTTEndRound", "TTT_ModoSapo_EndRound", function()
+--    if not EsTTT() then return end
+--    DesactivarModoSapo()
+--end)
+--
+--hook.Add("TTTBeginRound", "TTT_ModoSapo_BeginRound", function()
+--    if not EsTTT() then return end
+--    DesactivarModoSapo()
+--end)
+--

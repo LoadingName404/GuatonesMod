@@ -1,0 +1,25 @@
+# Ignorar TODO
+*
+
+# Permitir carpetas base
+!garrysmod/
+!garrysmod/addons
+!garrysmod/lua/
+!garrysmod/cfg/
+
+# Archivos especificos
+!garrysmod/data/murder/bystander_name_parts.txt
+!relay.js
+!.gitignore
+!README.md
+
+# Permitir subcarpetas
+!garrysmod/addons/**/*
+!garrysmod/lua/**/*
+!garrysmod/cfg/**/*
+
+# Archivos criticos
+garrysmod/lua/autorun/server/vpn_kicker.lua
+garrysmod/addons/libk/lua/libk/server/sv_libk_config.lua 
+#en la mismo ubicacion se proporsiona un sv_libk_config.lua.example
+garrysmod/cfg/secret.cfg

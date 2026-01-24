@@ -1,0 +1,31 @@
+if not SERVER then return end
+
+local API_KEY = "" -- opcional, pero recomendado
+
+hook.Add("PlayerInitialSpawn", "KickVPNPlayers", function(ply)
+    if not IsValid(ply) then return end
+
+    local ip = string.Split(ply:IPAddress(), ":")[1]
+    if not ip then return end
+
+    local url = "https://proxycheck.io/v2/" .. ip .. "?vpn=1&asn=1"
+    if API_KEY ~= "" then
+        url = url .. "&key=" .. API_KEY
+    end
+
+    http.Fetch(url,
+        function(body)
+            local data = util.JSONToTable(body)
+            if not data or not data[ip] then return end
+
+            local info = data[ip]
+
+            if info.proxy == "yes" or info.vpn == "yes" or info.type == "VPN" then
+                ply:Kick("VPN o Proxy no permitido en este servidor")
+            end
+        end,
+        function(err)
+            print("[VPN CHECK] Error HTTP:", err)
+        end
+    )
+end)
