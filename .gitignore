@@ -3,17 +3,21 @@
 
 # Permitir carpetas base
 !garrysmod/
+!garrysmod/gamemodes/
 !garrysmod/addons
 !garrysmod/lua/
 !garrysmod/cfg/
 
 # Archivos especificos
+!garrysmod/data/
+!garrysmod/data/murder/
 !garrysmod/data/murder/bystander_name_parts.txt
 !relay.js
 !.gitignore
 !README.md
 
 # Permitir subcarpetas
+!garrysmod/gamemodes/**/*
 !garrysmod/addons/**/*
 !garrysmod/lua/**/*
 !garrysmod/cfg/**/*
