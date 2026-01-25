@@ -40,7 +40,7 @@
 	"mf_doorkickany"		"0"
 	"mf_slowdown"		"0"
 	"mf_effect"		"0"
-	"mf_maxdamage"		"0"
+	"mf_maxdamage"		"35"
 	"mf_mindamage"		"0"
 	"mf_disarm_player"		"0"
 	"mf_disarm_npc"		"0"

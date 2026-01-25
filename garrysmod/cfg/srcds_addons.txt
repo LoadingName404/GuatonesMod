@@ -682,4 +682,9 @@
 		"name"		"Lisa Simpson (The Simpsons Game) Player Model & NPCs"
 		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/2139142182"
 	}
+	"2977096121"
+	{
+		"name"		"Universal Bullet Penetration"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/2977096121"
+	}
 }

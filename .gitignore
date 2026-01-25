@@ -4,7 +4,7 @@
 # Permitir carpetas base
 !garrysmod/
 !garrysmod/gamemodes/
-!garrysmod/addons
+!garrysmod/addons/
 !garrysmod/lua/
 !garrysmod/cfg/
 
