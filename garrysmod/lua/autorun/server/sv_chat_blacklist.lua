@@ -8,6 +8,9 @@ local PALABRAS_PROHIBIDAS = {
     "HDtZXyQbA6",
     "discord.gg/AfANTxpG",
     "AfANTxpG",
+    "discord.gg/Mh3bT9xTch",
+    "Mh3bT9xTch",
+    "GHACK",
 }
 
 local TIEMPO_BAN_MINUTOS = 0 -- 0 = permanente
@@ -41,7 +44,11 @@ local function BanearJugador(ply)
     -- Ban por IP (menos fiable, pero solicitado)
     if ip then
         ip = string.Explode(":", ip)[1]
-        RunConsoleCommand("addip 0 " .. ip)
+        RunConsoleCommand(
+            "ulx",
+            "banid",
+             "0",
+             ip)
     end
 
     print("[BLACKLIST] Baneado:", steamid, ip or "sin ip")
@@ -82,12 +89,21 @@ hook.Add("player_connect", "Blacklist_PlayerConnect", function(data)
         print("[BLACKLIST] Bloqueado en connect:", name, steamid, ip or "sin ip")
 
         -- Ban por SteamID
-        RunConsoleCommand("ulx banid " .. steamid .. " 0 " .. "Nombre prohibido")
+        RunConsoleCommand(
+            "ulx",
+            "banid",
+            steamid,
+            "0",
+            "Nombre prohibido")
 
         -- Ban por IP (opcional)
         if ip then
             local cleanIP = string.Explode(":", ip)[1]
-            RunConsoleCommand("addid 0 ".. cleanIP)
+            RunConsoleCommand(
+                "ulx"
+                "banip",
+                "0",
+                cleanIP)
         end
     end
 end)

@@ -72,7 +72,7 @@ local gmCommands = {
         --ajustes generales
         "mf_mindamage 0",
         "mf_maxdamage 35",
-        "proximity_deadtalk 0",
+        --"proximity_deadtalk 0", desactivado por codigo
         "sv_gravity 600",
         "sv_airaccelerate 10",
 
@@ -82,7 +82,7 @@ local gmCommands = {
         "ttt_lang_serverdefault Español",
         "ttt_locational_voice 1",
         "ttt_postround_dm 1",
-        "ttt_playercolor_mode 3",
+        "ttt_playercolor_mode 2",
 
         ----karma
         "ttt_karma 1",
