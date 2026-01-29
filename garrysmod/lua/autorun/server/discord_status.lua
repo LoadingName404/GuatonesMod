@@ -43,19 +43,19 @@ local function BuildStatusMessage(offline)
     elseif gm == "murder" then
         gm = "Murder` <:murder:1466221013867040841>"
     elseif gm == "prop_hunt" then
-        gm = "Prop Hunt` <:ph:1457488515192590346>"
+        gm = "Prop Hunt` <:ph:1466497808348483867>"
     elseif gm == "sandbox" then
         gm = "Sandbox` <:sandbox:1466180012557205632>"
     elseif gm == "stopitslender" then
         gm = "Stop it, Slender!` <:slender:1466180027350651032>"
     elseif gm == "terrortown" then
-        gm = "Trouble in Terrorist Town` <:ttt:1457487648498122846>"
+        gm = "Trouble in Terrorist Town` <:ttt:1466497752333680854>"
     elseif gm == "thehidden" then
         gm = "The Hidden` <:hdn:1466180043716952144>"
     elseif gm == "trashcompactor" then
         gm = "Trash Compactor` <:trash:1457489674560995482>"
     elseif gm == "youtoucheditlast" then
-        gm = "You Touched It Last` <:ytil:1457490517331017909>"
+        gm = "You Touched It Last` <:ytil:1466497785854562478>"
     elseif gm == "zombiesurvival" then
         gm = "Zombie Survival` <:zs:1466220744383008820>"
     end

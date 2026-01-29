@@ -10,11 +10,6 @@
 		"name"		"Wiremod"
 		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/160250458"
 	}
-	"171728689"
-	{
-		"name"		"Stop it, Slender!"
-		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/171728689/109606451625342332_legacy.bin"
-	}
 	"177400692"
 	{
 		"name"		"ttt_67thway_v6"
@@ -69,21 +64,6 @@
 	{
 		"name"		"zs_snowy_castle"
 		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/320213706/43106053935352379_legacy.bin"
-	}
-	"443458575"
-	{
-		"name"		"The Hidden"
-		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/443458575"
-	}
-	"447829341"
-	{
-		"name"		"You Touched it Last"
-		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/447829341/998015670476690160_legacy.bin"
-	}
-	"495998201"
-	{
-		"name"		"Trash Compactor Gamemode"
-		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/495998201/929309561225678070_legacy.bin"
 	}
 	"534491717"
 	{
@@ -701,5 +681,90 @@
 	{
 		"name"		"ze_death_star_escape_v4_3"
 		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3278723647"
+	}
+	"3399243706"
+	{
+		"name"		"Batman: Arkham Origins - Deathstroke [PM & NPCs]"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3399243706"
+	}
+	"3404610863"
+	{
+		"name"		"Batman Arkham Origins: Batman - Playermodel/NPCs"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3404610863"
+	}
+	"542557530"
+	{
+		"name"		"deathrun_atomic_warfare"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/542557530/489020127337029146_legacy.bin"
+	}
+	"3487036569"
+	{
+		"name"		"Dante | Anime Style (DMC 5)"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3487036569"
+	}
+	"3487161618"
+	{
+		"name"		"Vergil | Anime Style (DMC 5)"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3487161618"
+	}
+	"285849316"
+	{
+		"name"		"TF2 Medic Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/285849316/270600083979610626_legacy.bin"
+	}
+	"284337366"
+	{
+		"name"		"TF2 Scout Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/284337366/270600083979607218_legacy.bin"
+	}
+	"283740403"
+	{
+		"name"		"TF2 Soldier Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/283740403/270600083979607157_legacy.bin"
+	}
+	"292523019"
+	{
+		"name"		"TF2 Pyro Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/292523019/400052635011738442_legacy.bin"
+	}
+	"293879380"
+	{
+		"name"		"TF2 Demoman Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/293879380/270600083979608514_legacy.bin"
+	}
+	"665147814"
+	{
+		"name"		"TF2 Heavy Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/665147814/270600083979610234_legacy.bin"
+	}
+	"309689958"
+	{
+		"name"		"TF2 Engineer Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/309689958/400052635011731668_legacy.bin"
+	}
+	"334875080"
+	{
+		"name"		"TF2 Sniper Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/334875080/270600083979611449_legacy.bin"
+	}
+	"374399521"
+	{
+		"name"		"TF2 Spy Player Model"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/374399521/270600083979612459_legacy.bin"
+	}
+	"1707522255"
+	{
+		"name"		"The Hidden - Eminence"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/1707522255/964242373529512375_legacy.bin"
+	}
+	"3526905987"
+	{
+		"name"		"Batman: Arkham Knight - Joker (Matter of Family) [PM & NPCs]"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3526905987"
+	}
+	"3539828363"
+	{
+		"name"		"[PM] Postal 2 Dude"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3539828363"
 	}
 }
