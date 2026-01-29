@@ -1,17 +1,17 @@
 # GMod TTT Server
 
 ## Gamemodes
-- DeathRun
-- GuessWho
-- Murder
-- Prop Hunt
-- Sandbox
-- Stop It Slender
-- Trouble in Terrorist Town
-- The Hidden
-- Trash Compactor
-- You Touched it Last
-- Zombie Survival
+- [DeathRun](https://github.com/Arizard/deathrun)
+- [GuessWho](https://github.com/lolleko/guesswho/)
+- [Murder](https://github.com/MechanicalMind/murder)
+- [Prop Hunt](https://github.com/MrLuckyGamer/prophuntenhanced)
+- [Sandbox](https://github.com/Facepunch/garrysmod/tree/master/garrysmod/gamemodes/sandbox) - Solo para desarrollo/debug
+- [Stop it, Slender!](https://steamcommunity.com/sharedfiles/filedetails/?id=171728689)
+- [Trouble in Terrorist Town](https://github.com/Facepunch/garrysmod/tree/master/garrysmod/gamemodes/terrortown)
+- [The Hidden](https://github.com/Fortune117/thehidden) - [Content](https://github.com/Fortune117/hiddencontent)
+- [Trash Compactor](https://steamcommunity.com/sharedfiles/filedetails/?id=495998201)
+- [You Touched it Last](https://steamcommunity.com/sharedfiles/filedetails/?id=447829341)
+- [Zombie Survival](https://github.com/jetboom/zombiesurvival)
 
 ## Addons de terceros
 - [Libk](https://github.com/ValentinFunk/LibK)
@@ -28,7 +28,7 @@
 - AFK Killer para TTT
 - Webhook send para discord
 - Comandos personalizados para cada gamemode diferente
-- ~~Auto sapo mode~~ desabilitado temporalmente, hasta que se encuentre una forma de hacer que los espectadores hablen con los vivos con el chat de voz por defecto
+- Auto sapo mode
 - Descaga automatica de recursos de workshop
 - Auto-ban para personas con nombres y/o palabras dichas por chat prohidas
 - Pantallas de cargas personalizadas dependiendo de mapa y de gamemode
