@@ -2,6 +2,7 @@
 *
 
 # Permitir carpetas base
+!loadingurl/
 !garrysmod/
 !garrysmod/gamemodes/
 !garrysmod/addons/
@@ -17,6 +18,7 @@
 !README.md
 
 # Permitir subcarpetas
+!loadingurl/**/*
 !garrysmod/gamemodes/**/*
 !garrysmod/addons/**/*
 !garrysmod/lua/**/*

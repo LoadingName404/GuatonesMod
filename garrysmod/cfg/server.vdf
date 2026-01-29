@@ -67,7 +67,7 @@
 	"wos_dynabase_restrict_client_extension"		"1"
 	"wos_dynabase_restrict_server_loadorder"		"1"
 	"wos_dynabase_live_reload"		"1"
-	"proximity_deadtalk"		"1"
+	"proximity_deadtalk"		"0"
 	"proximity_radius"		"3000"
 	"proximity_mute"		"0.300000"
 	"proximity_enabled"		"1"

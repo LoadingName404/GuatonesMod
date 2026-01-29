@@ -100,7 +100,7 @@ hook.Add("player_connect", "Blacklist_PlayerConnect", function(data)
         if ip then
             local cleanIP = string.Explode(":", ip)[1]
             RunConsoleCommand(
-                "ulx"
+                "ulx",
                 "banip",
                 "0",
                 cleanIP)

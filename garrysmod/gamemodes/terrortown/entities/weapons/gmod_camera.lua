@@ -129,9 +129,37 @@ if CLIENT then
     function SWEP:PrintWeaponInfo() end
 
     function SWEP:HUDShouldDraw(name)
-        if name == "CHudWeaponSelection" then return true end
-        if name == "CHudChat" then return true end
+        -- HUD base de GMod
+        if string.StartWith(name, "CHud") then
+            return false
+        end
+
+        -- HUD específico de TTT
+        if string.StartWith(name, "TTT") then
+            return false
+        end
+
         return false
+    end
+
+    --Intentando borrar el HUD de voz
+    function SWEP:Think()
+        if IsValid(g_VoicePanelList) then
+            g_VoicePanelList:SetVisible(false)
+        end
+    end
+
+    function SWEP:Holster()
+        if IsValid(g_VoicePanelList) then
+            g_VoicePanelList:SetVisible(true)
+        end
+        return true
+    end
+
+    function SWEP:OnRemove()
+        if IsValid(g_VoicePanelList) then
+            g_VoicePanelList:SetVisible(true)
+        end
     end
 
     function SWEP:FreezeMovement()
@@ -141,6 +169,7 @@ if CLIENT then
         end
         return false
     end
+    --END intento borrar HUD de voz
 
     function SWEP:CalcView(ply, origin, angles, fov)
         if self:GetRoll() ~= 0 then
