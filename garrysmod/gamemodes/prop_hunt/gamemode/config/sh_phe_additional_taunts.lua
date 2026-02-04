@@ -8,7 +8,7 @@ taunts.Hunter = {
 	["Callate Mierda WMV"]			= 	"taunts/guatones/hunters/callate_mierda_wmv.wav",
 	["Homero Chino"]				= 	"taunts/guatones/hunters/homero_chino.wav",
 	["Prowler"]						= 	"taunts/guatones/hunters/prowler.wav",
-	["Reglas del Chat"]			= 	"taunts/guatones/hunters/reglas_del_chat.wav",
+	["Reglas del Chat"]			    = 	"taunts/guatones/hunters/reglas_del_chat.wav",
 	-- Add more Hunters Taunt here...
 }
 -- Begin Table: Props
