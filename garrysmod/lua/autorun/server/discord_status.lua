@@ -51,7 +51,7 @@ local function BuildStatusMessage(offline)
     elseif gm == "terrortown" then
         gm = "Trouble in Terrorist Town` <:ttt:1466497752333680854>"
     elseif gm == "thehidden" then
-        gm = "The Hidden` <:hdn:1466180043716952144>"
+        gm = "The Hidden` <:hdn:1466220005493444628>"
     elseif gm == "trashcompactor" then
         gm = "Trash Compactor` <:trash:1457489674560995482>"
     elseif gm == "youtoucheditlast" then

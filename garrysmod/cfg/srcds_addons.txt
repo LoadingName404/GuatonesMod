@@ -225,11 +225,6 @@
 		"name"		"Benny Playermodel Hitbox Fix"
 		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/2041975232"
 	}
-	"2085134712"
-	{
-		"name"		"gm_trajectory"
-		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/2085134712"
-	}
 	"2090112399"
 	{
 		"name"		"Marge Simpson (The Simpsons Game) Player Model/NPC"
@@ -747,5 +742,35 @@
 	{
 		"name"		"Team Fortress 2 Players Models [With Sound]"
 		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3657004897"
+	}
+	"2085134712"
+	{
+		"name"		"gm_trajectory"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/2085134712"
+	}
+	"3657166179"
+	{
+		"name"		"ttt_scarisland_2026"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3657166179"
+	}
+	"1429898675"
+	{
+		"name"		"ttt_lumbridge_a4"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/1429898675/950706222943131616_legacy.bin"
+	}
+	"1707575855"
+	{
+		"name"		"The Hidden - Origin"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/1707575855/964242373529834512_legacy.bin"
+	}
+	"1707653820"
+	{
+		"name"		"The Hidden - Dead Meat"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/1707653820/964242373530363227_legacy.bin"
+	}
+	"3659582996"
+	{
+		"name"		"Sonidos al tio gilipollas"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3659582996"
 	}
 }
