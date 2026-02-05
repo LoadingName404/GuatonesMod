@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "Caso Cerrado"
-ACHIEVEMENT.Description = "Mata al último Traidor siendo Detective"
+ACHIEVEMENT.Description = "Mata al último traidor siendo detective."
 --ACHIEVEMENT.Icon = "lasttraitor.png" -- opcional
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
