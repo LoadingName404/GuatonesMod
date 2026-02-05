@@ -1,7 +1,7 @@
 --STEAM_1:0:213533615
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "¿D-Dios...?"
-ACHIEVEMENT.Description = "Jugar con lukita tusi jeje"
+ACHIEVEMENT.Description = "Jugar con Lukita Tusi, jejeje."
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
 ACHIEVEMENT.Gamemode = {}
