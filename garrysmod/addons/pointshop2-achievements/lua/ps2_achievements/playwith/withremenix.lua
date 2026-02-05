@@ -1,7 +1,7 @@
 --STEAM_0:1:88599297
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "Vamos a fumar"
-ACHIEVEMENT.Description = "Juega con Remenix"
+ACHIEVEMENT.Name = "Vamo' a Fumar"
+ACHIEVEMENT.Description = "Juega con Remenix."
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
 ACHIEVEMENT.Gamemode = {}
