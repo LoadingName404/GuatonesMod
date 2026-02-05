@@ -10,7 +10,7 @@ local ENABLED_GAMEMODES = {
     zombiesurvival = true,
 }
 
-local AFK_TIME = 60        -- tiempo AFK real
+local AFK_TIME = 180        -- tiempo AFK real
 local ROUND_GRACE_TIME = 10 -- tiempo después de iniciar la ronda
 local CHECK_INTERVAL = 1
 
