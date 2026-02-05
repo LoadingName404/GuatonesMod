@@ -376,7 +376,7 @@ ROUND:AddState( ROUND_OVER,
 				--DR:ChatBroadcast("Round limit reached. Initiating RTV...")
 				timer.Simple(3, function()
 					if not hook.Call("DeathrunStartMapvote", nil, rounds_played) then
-						MV:BeginMapVote()
+						PMapVote.Start()
 					end
 				end)
 			end

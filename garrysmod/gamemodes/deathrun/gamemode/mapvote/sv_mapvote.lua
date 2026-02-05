@@ -180,9 +180,14 @@ function MV:FinishMapVote()
 
 	local nextmap = win
 
-	timer.Simple(5, function()
-		DR:ChatBroadcast("Changing to the next map...")
-		RunConsoleCommand("changelevel", nextmap)
+	timer.Simple(1, function()
+	    DR:ChatBroadcast("Starting MapVote...")
+	    if MapVote and MapVote.Start then
+	        PMapVote.Start()
+	    else
+	        -- fallback por seguridad
+	        RunConsoleCommand("changelevel", nextmap)
+	    end
 	end)
 
 end

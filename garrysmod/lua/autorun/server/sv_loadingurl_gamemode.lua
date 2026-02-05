@@ -16,10 +16,6 @@ local function SetLoadingURL()
 
     -- Seteamos primero mapa
     RunConsoleCommand("sv_loadingurl", final_url)
-
-    print("[LoadingURL] Intentando mapa:", final_url)
-    print("[LoadingURL] Fallback GM:", url_gm_default)
-    print("[LoadingURL] Fallback global:", url_global_default)
 end
 
 hook.Add("InitPostEntity", "SetDynamicLoadingURL", SetLoadingURL)

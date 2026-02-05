@@ -1,47 +1,49 @@
--- AFK Kicker by Salamafet ulx map ttt_minecraft_b5 terrortown
--- modified by Luiggi33
-
---------------------------------------------------
-AFK_WARN_TIME = 300
-
-AFK_TIME = 600 
---------------------------------------------------
+AFK_WARN_TIME = 300 -- 5 minutos antes
+AFK_TIME = 600      -- 10 minutos total
 
 AFK_TABLE = AFK_TABLE or {}
 AFK_TABLE.NextAFK = AFK_TABLE.NextAFK or {}
 AFK_TABLE.Warning = AFK_TABLE.Warning or {}
 
-hook.Add("PlayerInitialSpawn", "MakeAFKVar", function(ply)
+hook.Add("PlayerInitialSpawn", "AFK_Init", function(ply)
 	AFK_TABLE.NextAFK[ply] = CurTime() + AFK_TIME
+	AFK_TABLE.Warning[ply] = false
 end)
 
 timer.Create("AFK_Check_Timer", 5, 0, function()
 	for _, ply in ipairs(player.GetAll()) do
-		local afktime = AFK_TABLE.NextAFK[ply]
-		if (!afktime) then
-			afktime = CurTime() + AFK_TIME
-			AFK_TABLE.NextAFK[ply] = afktime
+		local afkTime = AFK_TABLE.NextAFK[ply]
+
+		if not afkTime then
+			AFK_TABLE.NextAFK[ply] = CurTime() + AFK_TIME
+			AFK_TABLE.Warning[ply] = false
+			continue
 		end
 
-		if (CurTime() >= afktime - AFK_WARN_TIME and !AFK_TABLE.Warning[ply]) then
+		-- Aviso
+		if not AFK_TABLE.Warning[ply] and CurTime() >= afkTime - AFK_WARN_TIME then
 			ply:ChatPrint("AVISO: Estas AFK!")
-			ply:ChatPrint("Vas a ser expulsado en 5 minutos si no te mueves.")
+			ply:ChatPrint("Seras expulsado en 5 minutos si no te mueves.")
 			AFK_TABLE.Warning[ply] = true
-		elseif (CurTime() >= afktime) and (ply.Warning) then
-			ply:Kick("\nExpulsado por estar AFK 10 minutos.")
+		end
+
+		-- Kick
+		if CurTime() >= afkTime then
+			ply:Kick("Expulsado por estar AFK 10 minutos.")
 		end
 	end
 end)
 
-hook.Add("KeyPress", "AFK_PlayerMoved", function(ply, key)
+hook.Add("KeyPress", "AFK_Reset", function(ply)
 	AFK_TABLE.NextAFK[ply] = CurTime() + AFK_TIME
+
 	if AFK_TABLE.Warning[ply] then
 		AFK_TABLE.Warning[ply] = false
-		ply:ChatPrint("No estas mas AFK.")
+		ply:ChatPrint("Ya no estas AFK.")
 	end
 end)
 
-hook.Add("PlayerDisconnected", "AFK_CleanTable", function(ply)
+hook.Add("PlayerDisconnected", "AFK_Clean", function(ply)
 	AFK_TABLE.NextAFK[ply] = nil
 	AFK_TABLE.Warning[ply] = nil
 end)

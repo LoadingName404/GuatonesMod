@@ -770,7 +770,12 @@
 	}
 	"3659582996"
 	{
-		"name"		"Sonidos al tio gilipollas"
+		"name"		"Loquendo sounds for the stupid uncle"
 		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3659582996"
+	}
+	"3567487307"
+	{
+		"name"		"[ActMod] More Emotes"
+		"path"		"/home/loading/servers/gmod/steam_cache/content/4000/3567487307"
 	}
 }

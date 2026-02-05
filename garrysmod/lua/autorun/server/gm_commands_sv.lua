@@ -13,6 +13,9 @@ local gmCommands = {
         "proximity_deadtalk 1",
         "sv_gravity 800",
         "sv_airaccelerate 0",
+
+        --exclusivo del gm
+        "deathrun_round_limit 10",
     },
 
     guesswho = {

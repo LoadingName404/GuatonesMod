@@ -124,7 +124,7 @@
 	"deathrun_preptime_duration"		"5"
 	"deathrun_finishtime_duration"		"10"
 	"deathrun_death_ratio"		"0.150000"
-	"deathrun_round_limit"		"10"
+	"deathrun_round_limit"		"1"
 	"deathrun_death_avoid_punishment"		"1"
 	"deathrun_max_deaths"		"64"
 	"deathrun_autoslay_delay"		"90"

@@ -237,7 +237,9 @@ function GM:PlayerSpawn( ply )
 		if(!GAMEMODE.Config.PointshopModels || ply:GetModel() == "models/player.mdl") then
 			skin = player_manager.TranslatePlayerModel(DefaultModels[math.random(#DefaultModels)]  )
 			
-			ply:SetModel( skin )
+			--ply:SetModel("models/player/Group01/male_01.mdl")
+
+
 		end
 	
 	else
