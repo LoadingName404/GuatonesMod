@@ -1,7 +1,7 @@
 --STEAM_0:1:171341039
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "Por que no me carga el nombre?"
-ACHIEVEMENT.Description = "Juega con el creador del servidor!, Loading Name..."
+ACHIEVEMENT.Name = "¿Por qué no se carga el nombre?"
+ACHIEVEMENT.Description = "¡Juega con el creador del servidor! Loading Name..."
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
 ACHIEVEMENT.Gamemode = {}
