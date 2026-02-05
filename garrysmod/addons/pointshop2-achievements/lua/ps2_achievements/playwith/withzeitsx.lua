@@ -1,7 +1,7 @@
 --STEAM_0:0:58163053
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "El creador del RDM"
-ACHIEVEMENT.Description = "Juega con Zeistx"
+ACHIEVEMENT.Name = "El Creador del RDM"
+ACHIEVEMENT.Description = "Juega con Zeits."
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
 ACHIEVEMENT.Gamemode = {}
