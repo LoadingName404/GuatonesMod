@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "Maestro del TTT" -- The Name of the Achievement. Viewable in the menu.
-ACHIEVEMENT.Description = "Completa todos los logros de Trouble in Terrorist Town" -- The description that appears in the menu.
+ACHIEVEMENT.Description = "Completa todos los logros de Trouble in Terrorist Town." -- The description that appears in the menu.
 ACHIEVEMENT.Icon = nil -- The icon that appears in the menu.
 ACHIEVEMENT.Min = 0 -- At what stage do you start? Normal starting position is 0.
 ACHIEVEMENT.Max = 1 -- At what stage do you earn the achievement? Set to 1 for instant achieve on action completion.
