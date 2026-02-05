@@ -1,7 +1,7 @@
 --STEAM_1:1:397420944
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "??????????????????"
-ACHIEVEMENT.Description = "Dificil que este algun dia entre al servidor, para estar atentos, esta el logro :)"
+ACHIEVEMENT.Name = "?????"
+ACHIEVEMENT.Description = "Difícil que entre algún día al servidor, pero para estar atentos ahí queda el logro. :)"
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
 ACHIEVEMENT.Gamemode = {}
