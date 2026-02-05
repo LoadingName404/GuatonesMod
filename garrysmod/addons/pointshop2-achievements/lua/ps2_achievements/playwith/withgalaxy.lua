@@ -1,7 +1,7 @@
 --STEAM_0:1:151054267
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "Servidor ql fome"
-ACHIEVEMENT.Description = "Juega con G4laxy"
+ACHIEVEMENT.Name = "Servidor QL Fome"
+ACHIEVEMENT.Description = "Juega con G4laxy."
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
 ACHIEVEMENT.Gamemode = {}
