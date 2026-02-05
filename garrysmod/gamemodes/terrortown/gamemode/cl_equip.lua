@@ -198,7 +198,7 @@ local function TraitorMenuPopup()
    -- Determine if we already have equipment
    local owned_ids = {}
    for _, wep in ipairs(ply:GetWeapons()) do
-      if IsValid(wep) and wep:IsEquipment() then
+      if IsValid(wep) and wep.IsEquipment and wep:IsEquipment() then
          table.insert(owned_ids, wep:GetClass())
       end
    end
@@ -512,3 +512,4 @@ local function ReceiveBoughtItem()
    hook.Run("TTTBoughtItem", is_item, id)
 end
 net.Receive("TTT_BoughtItem", ReceiveBoughtItem)
+
