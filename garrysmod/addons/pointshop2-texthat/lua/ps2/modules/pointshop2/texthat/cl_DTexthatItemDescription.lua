@@ -16,7 +16,7 @@ function PANEL:Init( )
         end
 
 		self.useButton = vgui.Create( "DButton", self )
-		self.useButton:SetText( "Change Text" )
+		self.useButton:SetText( "Modificar Texto" )
 		self.useButton:DockMargin( 0, 5, 0, 0 )
 		self.useButton:Dock( TOP )
 
