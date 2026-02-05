@@ -25,7 +25,7 @@ end)
 net.Receive("Achievement_NotifyReset", function(len)
 
 	chat.AddText(Color(0,255,0), "[PS2 Achievements] ",
-		Color(255,255,255), " The Achievements Database has been reset! All Achievements reset to zero! Restarting map in 5..."
+		Color(255,255,255), " Logros reiniciados. Todo el progreso fue eliminado. Reiniciando el mapa en 5 segundos..."
 	)
 	
 end)
@@ -41,7 +41,7 @@ net.Receive("Achievement_Finish", function(len)
 	
 	chat.AddText(Color(0,255,0), "[PS2 Achievements] ",
 		Color(255,220,0), ply:Nick(),
-		Color(255,255,255), " consiguio el logro ",
+		Color(255,255,255), " ha conseguido el logro ",
 		Color(255,220,0), achievement.Name
 	)
 	
