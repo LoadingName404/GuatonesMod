@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "Dragon Dildo"
-ACHIEVEMENT.Description = "Moriste por primera vez en Deathrun"
+ACHIEVEMENT.Description = "Has muerto por primera vez en Deathrun."
 -- ACHIEVEMENT.Icon = "firstdeath.png"
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
