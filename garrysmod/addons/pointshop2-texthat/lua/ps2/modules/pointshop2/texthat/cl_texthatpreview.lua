@@ -16,7 +16,7 @@ function post3d(self)
         cam.Start2D()
             for k, v in pairs(LocalPlayer().PS2_EquippedItems) do
                 if instanceOf(KInventory.Items.base_texthat, v) then
-                    draw.SimpleTextOutlined( v.text or "Change Me", "PS2_MediumLarge", ScrW() / 2, ScrH() / 2, v.color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, v.outlineColor )
+                    draw.SimpleTextOutlined( v.text or "Texto", "PS2_MediumLarge", ScrW() / 2, ScrH() / 2, v.color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, v.outlineColor )
 				end
             end
 		--draw.SimpleTextOutlined( "Preview Text", "PS2_MediumLarge", ScrW() / 2, ScrH() / 2, color_white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_white )
