@@ -32,3 +32,4 @@ garrysmod/cfg/secret.cfg
 
 # Cache
 garrysmod/cfg/server.vdf
+garrysmod/cfg/srcds_addons.txt
