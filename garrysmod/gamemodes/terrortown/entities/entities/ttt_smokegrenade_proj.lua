@@ -6,8 +6,8 @@ ENT.Model = Model("models/weapons/w_eq_smokegrenade_thrown.mdl")
 
 AccessorFunc(ENT, "radius", "Radius", FORCE_NUMBER)
 
-local SMOKE_DURATION = 18
-local SMOKE_RADIUS   = 250
+local SMOKE_DURATION = 20
+local SMOKE_RADIUS   = 300
 local EXTINGUISH_SOUND = "ambient/fire/mtov_flame2.wav"
 
 function ENT:Initialize()
