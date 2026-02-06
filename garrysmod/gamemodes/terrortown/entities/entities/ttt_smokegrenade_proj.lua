@@ -6,8 +6,8 @@ ENT.Model = Model("models/weapons/w_eq_smokegrenade_thrown.mdl")
 
 AccessorFunc(ENT, "radius", "Radius", FORCE_NUMBER)
 
-local SMOKE_DURATION = 20
-local SMOKE_RADIUS   = 300
+local SMOKE_DURATION = 30
+local SMOKE_RADIUS   = 200
 local EXTINGUISH_SOUND = "ambient/fire/mtov_flame2.wav"
 
 function ENT:Initialize()
@@ -62,22 +62,25 @@ local function ExtinguishNearby(pos)
    for _, ent in ipairs(ents.FindInSphere(pos, SMOKE_RADIUS)) do
       if not IsValid(ent) then continue end
 
-      if ent:GetClass() == "ttt_flame" and ent.dietime ~= 0 then
-         ent.dietime = 0
-         sound.Play(EXTINGUISH_SOUND, pos, 50, 20)
+      -- Apagado instantáneo de fuego TTT
+      if ent:GetClass() == "ttt_flame" then
+         ent:Remove()
+         sound.Play(EXTINGUISH_SOUND, pos, 60, 15)
          return true
       end
 
+      -- Fuego del motor
       if ent:GetClass() == "env_fire" then
          ent:Fire("Extinguish", "", 0)
          ent:Remove()
-         sound.Play(EXTINGUISH_SOUND, pos, 50, 20)
+         sound.Play(EXTINGUISH_SOUND, pos, 30, 10)
          return true
       end
 
+      -- Jugadores en llamas
       if ent:IsPlayer() and ent:Alive() and ent:IsOnFire() then
          ent:Extinguish()
-         sound.Play(EXTINGUISH_SOUND, pos, 50, 20)
+         sound.Play(EXTINGUISH_SOUND, pos, 70, 200)
          return true
       end
    end
@@ -97,8 +100,9 @@ function ENT:Explode(tr)
       local pos = self:GetPos()
       local id  = self:EntIndex()
       local played_sound = false
+      local interval = 0.1
 
-      timer.Create("ttt_smoke_extinguish_" .. id, 0.5, SMOKE_DURATION * 2, function()
+      timer.Create("ttt_smoke_extinguish_" .. id, interval, SMOKE_DURATION / interval, function()
          if not played_sound then
             played_sound = ExtinguishNearby(pos)
          else
