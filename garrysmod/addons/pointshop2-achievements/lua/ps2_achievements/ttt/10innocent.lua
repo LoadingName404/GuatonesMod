@@ -1,5 +1,5 @@
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "Reprender a los Inocentes" -- The Name of the Achievement. Viewable in the menu.
+ACHIEVEMENT.Name = "Lección para los Inocentes" -- The Name of the Achievement. Viewable in the menu.
 ACHIEVEMENT.Description = "Acaba con 10 vidas incentes como Traidor." -- The description that appears in the menu.
 --ACHIEVEMENT.Icon = "10innocent.png" -- The icon that appears in the menu.
 ACHIEVEMENT.Min = 0 -- At what stage do you start? Normal starting position is 0.
