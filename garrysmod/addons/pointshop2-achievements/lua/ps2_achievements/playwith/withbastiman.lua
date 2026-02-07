@@ -1,7 +1,7 @@
 --STEAM_0:1:151054267
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "Saluda a la camara"
-ACHIEVEMENT.Description = "Juega con Bastiman"
+ACHIEVEMENT.Name = "Saluda a la Cámara"
+ACHIEVEMENT.Description = "Juega con Bastiman."
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
 ACHIEVEMENT.Gamemode = {}
