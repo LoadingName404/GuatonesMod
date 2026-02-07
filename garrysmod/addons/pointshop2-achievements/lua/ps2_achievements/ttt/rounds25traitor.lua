@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "Traidor Persistente"
-ACHIEVEMENT.Description = "Gana la ronda como Traidor 25 veces"
+ACHIEVEMENT.Description = "Gana 25 rondas como Traidor."
 --ACHIEVEMENT.Icon = "25traitor.png" -- The icon that appears in the menu.
 ACHIEVEMENT.Min = 0 -- At what stage do you start? Normal starting position is 0.
 ACHIEVEMENT.Max = 25 -- At what stage do you earn the achievement? Set to 1 for instant achieve on action completion.
