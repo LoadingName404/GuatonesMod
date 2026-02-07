@@ -6,7 +6,7 @@ function PANEL:Init( )
         self.textEntry = vgui.Create( "DTextEntry", self )
         self.textEntry:Dock( TOP )
         self.textEntry:DockMargin( 0, 5, 0, 0 )
-        self.textEntry:SetText( itemDesc.item.text or "Ingrese el texto aquí." )
+        self.textEntry:SetText( itemDesc.item.text or "Ingresa tu texto personalizado aquí..." )
 		self.textEntry:SetTooltip( "Máximo 16 caracteres." )
         function self.textEntry:AllowInput( strValue )
             if #self:GetValue( ) < 16 then
