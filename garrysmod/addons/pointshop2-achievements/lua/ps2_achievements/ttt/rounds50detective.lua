@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "Detective Imparable"
-ACHIEVEMENT.Description = "Gana 10 rondas como Detective."
+ACHIEVEMENT.Description = "Gana 50 rondas como Detective."
 
 --ACHIEVEMENT.Icon = "rounds50detective.png" -- The icon that appears in the menu.
 ACHIEVEMENT.Min = 0 -- At what stage do you start? Normal starting position is 0.
