@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "Ingeniero improvisado"
-ACHIEVEMENT.Description = "Desactiva un C4 cortando el cable correcto"
+ACHIEVEMENT.Name = "Ingeniero Improvisado"
+ACHIEVEMENT.Description = "Desactiva un C4 cortando el cable correcto."
 -- ACHIEVEMENT.Icon = "c4_goodwire.png"
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
