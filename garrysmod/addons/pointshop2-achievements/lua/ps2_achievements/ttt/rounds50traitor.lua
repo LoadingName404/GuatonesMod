@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "Traidor Implacable"
-ACHIEVEMENT.Description = "Gana la ronda como Traidor 50 veces"
+ACHIEVEMENT.Description = "Gana 10 rondas como Detective."
 --ACHIEVEMENT.Icon = "50traitor.png" -- The icon that appears in the menu.
 ACHIEVEMENT.Min = 0 -- At what stage do you start? Normal starting position is 0.
 ACHIEVEMENT.Max = 50 -- At what stage do you earn the achievement? Set to 1 for instant achieve on action completion.
