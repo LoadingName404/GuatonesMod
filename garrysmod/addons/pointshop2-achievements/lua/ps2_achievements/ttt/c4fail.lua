@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "Daltonico"
-ACHIEVEMENT.Description = "Corta el cable equivocado de un C4"
+ACHIEVEMENT.Description = "Corta el cable equivocado de un C4."
 -- ACHIEVEMENT.Icon = "c4_badwire.png"
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
