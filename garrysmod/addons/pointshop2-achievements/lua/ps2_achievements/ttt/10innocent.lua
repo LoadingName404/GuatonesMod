@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "Aterroriza inocentes" -- The Name of the Achievement. Viewable in the menu.
-ACHIEVEMENT.Description = "Acaba con 10 vidas incentes como Traidor" -- The description that appears in the menu.
+ACHIEVEMENT.Name = "Reprender a los Inocentes" -- The Name of the Achievement. Viewable in the menu.
+ACHIEVEMENT.Description = "Acaba con 10 vidas incentes como Traidor." -- The description that appears in the menu.
 --ACHIEVEMENT.Icon = "10innocent.png" -- The icon that appears in the menu.
 ACHIEVEMENT.Min = 0 -- At what stage do you start? Normal starting position is 0.
 ACHIEVEMENT.Max = 10 -- At what stage do you earn the achievement? Set to 1 for instant achieve on action completion.
