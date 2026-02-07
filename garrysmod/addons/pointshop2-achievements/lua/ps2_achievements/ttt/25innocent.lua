@@ -1,6 +1,6 @@
 ACHIEVEMENT = {}
 ACHIEVEMENT.Name = "Corrompe Inocentes"
-ACHIEVEMENT.Description = "Acaba con 25 vidas inocentes como Traidor."
+ACHIEVEMENT.Description = "Acaba con 25 vidas inocentes siendo Traidor."
 --ACHIEVEMENT.Icon = "25innocent.png"
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 25
