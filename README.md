@@ -14,17 +14,22 @@
 - [Zombie Survival](https://github.com/jetboom/zombiesurvival)
 
 ## Addons de terceros
+- [ActMod](https://steamcommunity.com/workshop/filedetails/?id=2538387266)
+- [Base Anim-AM4](https://steamcommunity.com/workshop/filedetails/?id=2615656036)
+- [Enhanced Proximity Voice Chat](https://steamcommunity.com/sharedfiles/filedetails/?id=3293939372) (Ligeramente modificado)
 - [Libk](https://github.com/ValentinFunk/LibK)
+- [[ActMod] More Emotes](https://steamcommunity.com/workshop/filedetails/?id=3567487307)
 - [Pac3](https://github.com/CapsAdmin/pac3)
 - [Pointshop2](https://github.com/ValentinFunk/Pointshop2)
 - [Pointshop2 Achievements](https://github.com/Phoenixf129-2/pointshop2-achievements/)
 - [Pointshop2 Texthats](https://github.com/Kamshak/ps2-texthat)
-- [Enhanced Proximity Voice Chat](https://steamcommunity.com/sharedfiles/filedetails/?id=3293939372) (Ligeramente modificado)
 - [ULX](https://github.com/TeamUlysses/ulx)
 - [ULib](https://github.com/TeamUlysses/ulib)
 - [Custom ULX Commands](https://steamcommunity.com/sharedfiles/filedetails/?id=718665054)
 
 ## Features (creaciones propias)
+- Fix para cuerpos de TTT cuando usan el ActMod
+- AFK Kicker
 - AFK Killer para TTT
 - Webhook send para discord
 - Comandos personalizados para cada gamemode diferente
@@ -32,6 +37,7 @@
 - Descaga automatica de recursos de workshop
 - Auto-ban para personas con nombres y/o palabras dichas por chat prohidas
 - Pantallas de cargas personalizadas dependiendo de mapa y de gamemode
+- Penalizacion progresiva por karma para TTT
 - Auto-Kicker de jugadores con VPN, necesario configurarlo para montaje
 - Nombres chistoso para Murder
 
@@ -42,4 +48,7 @@
 
 ## Instalación
 [Lista de addons](https://steamcommunity.com/sharedfiles/filedetails/?id=3421873490)
-Futuramente instrucciones de instalacion
+
+```bash
+./srcds_run_x64 -game garrysmod -allowlocalhttp +maxplayers 24 +map gm_construct +gamemode sandbox +host_workshop_collection 3421873490 +sv_setsteamaccount CHANGEME
+```

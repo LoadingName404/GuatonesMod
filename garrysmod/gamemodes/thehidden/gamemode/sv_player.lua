@@ -326,4 +326,59 @@ function PLY:Think()
 
 end
 
+function GM:PlayerCanHearPlayersVoice(listener, talker)
+
+    if not IsValid(listener) or not IsValid(talker) then
+        return false, false
+    end
+
+    local round = GAMEMODE:GetRoundState()
+
+    local listenerTeam = listener:Team()
+    local talkerTeam = talker:Team()
+
+    local listenerSpec = (listenerTeam == TEAM_SPECTATOR)
+    local talkerSpec = (talkerTeam == TEAM_SPECTATOR)
+
+    -- ========================================
+    -- ROUND_WAITING / PREPARING / ENDED
+    -- ========================================
+
+    if round == ROUND_WAITING
+    or round == ROUND_PREPARING
+    or round == ROUND_ENDED then
+
+        if listenerSpec then
+            return true, false -- spectator global
+        else
+            return true, true -- TODOS los demás espacial (vivos y muertos)
+        end
+
+    end
+
+    -- ========================================
+    -- ROUND_ACTIVE
+    -- ========================================
+
+    if round == ROUND_ACTIVE then
+
+        -- spectator escucha todo pero global
+        if listenerSpec then
+            return true, false
+        end
+
+        -- vivos y muertos NO escuchan spectators
+        if talkerSpec then
+            return false, false
+        end
+
+        -- vivos y muertos escuchan espacial
+        return true, true
+
+    end
+
+    return false, false
+
+end
+
 

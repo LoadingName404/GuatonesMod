@@ -1,4 +1,4 @@
-if engine.ActiveGamemode() == "terrortown" then return end
+if engine.ActiveGamemode() == "terrortown" or engine.ActiveGamemode() == "thehidden" then return end
 
 CreateConVar("proximity_deadtalk", 0, { FCVAR_ARCHIVE,FCVAR_REPLICATED }, "Can dead people talk? Huh?", 0, 1)
 CreateConVar("proximity_radius", 3000, { FCVAR_ARCHIVE,FCVAR_REPLICATED }, "Radius, in which players can hear each other.")

@@ -62,7 +62,7 @@ end
 function GM:ChatText(idx, name, text, type)
 
    if type == "joinleave" then
-      if string.find(text, "Cambiar nombre durante una ronda") then
+      if string.find(text, "Changed name during a round") then
          -- prevent nick from showing up
          chat.AddText(LANG.GetTranslation("name_kick"))
          return true
@@ -145,7 +145,7 @@ RADIO.Commands = {
    {cmd="traitor",  text="quick_traitor", format=true},
    {cmd="innocent", text="quick_inno", format=true},
    {cmd="check",    text="quick_check", format=false}
-};
+}
 
 local radioframe = nil
 
@@ -415,7 +415,7 @@ local radio_gestures = {
    quick_see     = ACT_GMOD_GESTURE_WAVE,
    quick_check   = ACT_SIGNAL_GROUP,
    quick_suspect = ACT_SIGNAL_HALT
-};
+}
 
 function GM:PlayerSentRadioCommand(ply, name, target)
    local act = radio_gestures[name]
@@ -582,7 +582,7 @@ local MuteText = {
    [MUTE_TERROR] = "mute_living",
    [MUTE_ALL]    = "mute_all",
    [MUTE_SPEC]   = "mute_specs"
-};
+}
 
 local function SetMuteState(state)
    if MutedState then

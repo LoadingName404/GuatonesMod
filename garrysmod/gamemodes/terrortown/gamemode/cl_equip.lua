@@ -29,7 +29,7 @@ function GetEquipmentForRole(role)
                type     = "Type not specified",
                model    = "models/weapons/w_bugbait.mdl",
                desc     = "No description specified."
-            };
+            }
 
             -- Force material to nil so that model key is used when we are
             -- explicitly told to do so (ie. material is false rather than nil).
@@ -198,7 +198,7 @@ local function TraitorMenuPopup()
    -- Determine if we already have equipment
    local owned_ids = {}
    for _, wep in ipairs(ply:GetWeapons()) do
-      if IsValid(wep) and wep.IsEquipment and wep:IsEquipment() then
+      if IsValid(wep) and wep:IsEquipment() then
          table.insert(owned_ids, wep:GetClass())
       end
    end
@@ -512,4 +512,3 @@ local function ReceiveBoughtItem()
    hook.Run("TTTBoughtItem", is_item, id)
 end
 net.Receive("TTT_BoughtItem", ReceiveBoughtItem)
-
