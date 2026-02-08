@@ -12,7 +12,7 @@ function ulx.explode(calling_ply, target_plys)
 			local tr = {};
 			tr.start = pos;
 			tr.endpos = tr.start + (Vector(0, 0, -1) * 250);
-			local trw = util.TraceEntity(tr);
+			local trw = util.TraceLine(tr);
 			local wp1 = trw.HitPos + trw.HitNormal;
 			local wp2 = trw.HitPos - trw.HitNormal;
 			util.Decal("Scorch", wp1, wp2);

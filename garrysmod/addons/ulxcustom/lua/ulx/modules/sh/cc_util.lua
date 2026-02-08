@@ -102,13 +102,23 @@ if (CLIENT) then
     end)
 
     hook.Add("InputMouseApply", "OTS_MouseControl", function(cmd, x, y, ang)
-        if not enabled then return end
+    if not enabled then return end
 
-        camAngles.pitch = math.Clamp(math.NormalizeAngle(camAngles.pitch + y * 0.02), -89, 89)
-        camAngles.yaw = math.NormalizeAngle(camAngles.yaw - x * 0.02)
+    local ply = LocalPlayer()
+    if not IsValid(ply) or not ply:Alive() then
+        return
+    end
 
-        return true
+    camAngles.pitch = math.Clamp(
+        math.NormalizeAngle(camAngles.pitch + y * 0.02),
+        -89, 89
+    )
+
+    camAngles.yaw = math.NormalizeAngle(camAngles.yaw - x * 0.02)
+
+    return true
     end)
+
 
     hook.Add("CreateMove", "OTS_MovementFix", function(cmd)
         if not enabled then return end
@@ -137,8 +147,8 @@ if (CLIENT) then
 
         -- cámara detrás y al lado
         local camPos = eyePos
-            - camAngles:Forward() * 60
-            + camAngles:Right() * (shoulder * 25)
+            - camAngles:Forward() * 30
+            + camAngles:Right() * (shoulder * 15)
             + camAngles:Up() * 5
 
         -- evitar atravesar paredes
@@ -155,7 +165,7 @@ if (CLIENT) then
         -- calcular punto real del crosshair
         local aimTrace = util.TraceLine({
             start = camPos,
-            endpos = camPos + camAngles:Forward() * 32768,
+            endpos = camPos + camAngles:Forward() * 32770,
             filter = ply
         })
 
@@ -167,13 +177,13 @@ if (CLIENT) then
         local smoothYaw = math.ApproachAngle(
             current.yaw,
             targetAng.yaw,
-            FrameTime() * 300 -- velocidad del suavizado
+            FrameTime() * 200 -- velocidad del suavizado
         )
 
         local smoothPitch = math.ApproachAngle(
             current.pitch,
             targetAng.pitch,
-            FrameTime() * 500
+            FrameTime() * 200
         )
 
         ply:SetEyeAngles(Angle(smoothPitch, smoothYaw, 0))
@@ -184,6 +194,12 @@ if (CLIENT) then
             angles = camAngles,
             fov = fov
         }
+    end)
+	
+	hook.Add("PlayerDeath", "OTS_DisableOnDeath", function(victim)
+    if victim == LocalPlayer() then
+        enabled = false
+        end
     end);
 	net.Receive("ulxcc_sid_information", function ()
 		local sid = net.ReadString();
