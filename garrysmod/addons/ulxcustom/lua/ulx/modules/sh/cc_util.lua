@@ -74,42 +74,117 @@ multiban:defaultAccess(ULib.ACCESS_ADMIN);
 multiban:help("Bans multiple targets.");
 
 if (CLIENT) then
-	local enabled = false;
-	concommand.Add("thirdperson_toggle", function ()
-		enabled = !enabled;
-		if (enabled) then
-			chat.AddText(Color(162, 255, 162), "Third-person mode enabled.");
-		else
-			chat.AddText(Color(255, 162, 162), "Third-person mode disabled.");
-		end
-	end);
-	hook.Add("ShouldDrawLocalPlayer", "ThirdPersonDrawPlayer", function ()
-		if (enabled && LocalPlayer():Alive()) then
-			return true;
-		end
-	end);
-	hook.Add("CalcView", "ThirdPersonView", function (ply, pos, ang, fov, madeByZero)
-		if (enabled && IsValid(ply) && ply:Alive()) then
-			if (IsValid(ply:GetActiveWeapon())) then
-				ply:GetActiveWeapon().AccurateCrosshair = true;
-			end
-			local view = {};
-			view.origin = (pos - (ang:Forward() * 70) + (ang:Right() * 20) + (ang:Up() * 5));
-			view.ang = (ply:EyeAngles() + Angle(1, 1, 0));
-			local TrD = {}
-			TrD.start = (ply:EyePos())
-			TrD.endpos = (TrD.start + (ang:Forward() * - 100) + (ang:Right() * 25) + (ang:Up() * 10));
-			TrD.filter = ply;
-			local trace = util.TraceLine(TrD);
-			pos = trace.HitPos;
-			if (trace.Fraction < 1) then
-				pos = pos + trace.HitNormal * 5;
-			end
-			view.origin = pos;
-			view.fov = fov;
-			return GAMEMODE:CalcView(ply, view.origin, view.ang, view.fov);
-		end
-	end);
+
+    local enabled = false
+    local shoulder = 1 -- 1 = derecha, -1 = izquierda
+    local camAngles = Angle()
+    local maxYawDiff = 180
+
+    concommand.Add("thirdperson_toggle", function()
+        enabled = not enabled
+
+        if enabled then
+            camAngles = LocalPlayer():EyeAngles()
+            chat.AddText(Color(160,255,160), "Third-Person Mode Activado.")
+        else
+            chat.AddText(Color(255,160,160), "Third-Person Mode Desactivado.")
+        end
+    end)
+
+    concommand.Add("thirdperson_shoulder", function()
+        shoulder = shoulder * -1
+    end)
+
+    hook.Add("ShouldDrawLocalPlayer", "OTS_DrawPlayer", function()
+        if enabled and LocalPlayer():Alive() then
+            return true
+        end
+    end)
+
+    hook.Add("InputMouseApply", "OTS_MouseControl", function(cmd, x, y, ang)
+        if not enabled then return end
+
+        camAngles.pitch = math.Clamp(math.NormalizeAngle(camAngles.pitch + y * 0.02), -89, 89)
+        camAngles.yaw = math.NormalizeAngle(camAngles.yaw - x * 0.02)
+
+        return true
+    end)
+
+    hook.Add("CreateMove", "OTS_MovementFix", function(cmd)
+        if not enabled then return end
+
+        local ply = LocalPlayer()
+        if not IsValid(ply) or not ply:Alive() then return end
+
+        local offsetYaw = camAngles.yaw - cmd:GetViewAngles().yaw
+
+        local move = Vector(cmd:GetForwardMove(), cmd:GetSideMove(), 0)
+        local len = move:Length()
+
+        if len > 0 then
+            local ang = Angle(0, move:Angle().y - offsetYaw, 0)
+            local dir = ang:Forward()
+
+            cmd:SetForwardMove(dir.x * len)
+            cmd:SetSideMove(dir.y * len)
+        end
+    end)
+
+    hook.Add("CalcView", "OTS_View", function(ply, pos, ang, fov)
+        if not enabled or not ply:Alive() then return end
+
+        local eyePos = ply:EyePos()
+
+        -- cámara detrás y al lado
+        local camPos = eyePos
+            - camAngles:Forward() * 60
+            + camAngles:Right() * (shoulder * 25)
+            + camAngles:Up() * 5
+
+        -- evitar atravesar paredes
+        local trace = util.TraceHull({
+            start = eyePos,
+            endpos = camPos,
+            mins = Vector(-7,-7,-7),
+            maxs = Vector(7,7,7),
+            filter = ply
+        })
+
+        camPos = trace.HitPos
+
+        -- calcular punto real del crosshair
+        local aimTrace = util.TraceLine({
+            start = camPos,
+            endpos = camPos + camAngles:Forward() * 32768,
+            filter = ply
+        })
+
+        local targetAng = (aimTrace.HitPos - eyePos):Angle()
+
+        -- suavizado del modelo
+        local current = ply:EyeAngles()
+
+        local smoothYaw = math.ApproachAngle(
+            current.yaw,
+            targetAng.yaw,
+            FrameTime() * 300 -- velocidad del suavizado
+        )
+
+        local smoothPitch = math.ApproachAngle(
+            current.pitch,
+            targetAng.pitch,
+            FrameTime() * 500
+        )
+
+        ply:SetEyeAngles(Angle(smoothPitch, smoothYaw, 0))
+
+
+        return {
+            origin = camPos,
+            angles = camAngles,
+            fov = fov
+        }
+    end);
 	net.Receive("ulxcc_sid_information", function ()
 		local sid = net.ReadString();
 		net.Start("ulxcc_steamid");
@@ -370,9 +445,9 @@ elseif (SERVER) then
 	function ulx.thirdperson(calling_ply)
 		calling_ply:SendLua([[RunConsoleCommand("thirdperson_toggle")]]);
 	end
-	local thirdperson = ulx.command("Utility", "ulx thirdperson", ulx.thirdperson, {"!3p", "!thirdperson"}, true);
+	local thirdperson = ulx.command("Utility", "ulx thirdperson", ulx.thirdperson, {"!tpm", "!thirdperson"}, true);
 	thirdperson:defaultAccess(ULib.ACCESS_ALL);
-	thirdperson:help("Toggle third person mode.");
+	thirdperson:help("Alternar vista en tercera persona.");
 	net.Receive("ulxcc_steamid", function (_, ply)
 		if (ply:IsAdmin()) then
 			local id2 = net.ReadString();
