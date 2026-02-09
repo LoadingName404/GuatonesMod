@@ -177,13 +177,13 @@ if (CLIENT) then
         local smoothYaw = math.ApproachAngle(
             current.yaw,
             targetAng.yaw,
-            FrameTime() * 200 -- velocidad del suavizado
+            FrameTime() * 500 -- velocidad del suavizado
         )
 
         local smoothPitch = math.ApproachAngle(
             current.pitch,
             targetAng.pitch,
-            FrameTime() * 200
+            FrameTime() * 500
         )
 
         ply:SetEyeAngles(Angle(smoothPitch, smoothYaw, 0))
@@ -975,3 +975,4 @@ local watchlist = ulx.command("Utility", "ulx watchlist", ulx.watchlist, "!watch
 watchlist:defaultAccess(ULib.ACCESS_ADMIN);
 watchlist:help("View the watchlist");
 // Zero if you don't stop using semicolin's I'm going to fucking kill you - Kam
+
