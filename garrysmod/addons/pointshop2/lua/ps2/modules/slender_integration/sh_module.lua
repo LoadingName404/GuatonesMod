@@ -1,69 +1,70 @@
+-- ============================================================
+--  Pointshop2 - Stop it Slender! Integration Module
+--  Autor: Custom (basado en la estructura de módulos de PS2)
+-- ============================================================
 local MODULE = {}
 
-MODULE.Name = "Stop it, Slender! Integration"
-MODULE.Author = "Loading Name..."
-MODULE.RestrictGamemodes = { "stopitslender" }
+MODULE.Name              = "Stop it Slender Integration"
+MODULE.Author            = "Custom"
+MODULE.RestrictGamemodes = { "stopitslender" }  -- engine.ActiveGamemode() debe devolver esto
 
-MODULE.Blueprints = { }
+MODULE.Blueprints   = {}
+MODULE.SettingButtons = {}  -- sin configurador de UI por ahora
 
-MODULE.Settings = { }
+MODULE.Settings = {}
+MODULE.Settings.Shared = {}
 
-MODULE.Settings.Shared = { }
-
-MODULE.SettingButtons = {
-	{
-		label = "Point Rewards",
-		icon = "pointshop2/hand129.png",
-		control = "DStopItSlenderConfigurator"
-	}
-}
-
-MODULE.Settings.Server = { 
-    Kills = {
-        info = {
-            label = "Kill Rewards"
-        },
-
-        SlenderKillsHumen = {
-            value = 100,
-            label = "Slenderman kills humen",
-            tooltip = "Points awarded to a slender when he kills a humen"
-        },
-
-        PickupPage = {
-            value = 100,
-            label = "Picked a page",
-            tooltip = "Reward for picking up a page"
-        }
-    },
+-- Ajustes SOLO del servidor (no se envían al cliente)
+MODULE.Settings.Server = {
 
     RoundWin = {
-        info = {
-            label = "Awards for winning the round"
+        info = { label = "Recompensas al ganar ronda" },
+
+        SlenderWins = {
+            value   = 300,
+            label   = "Slender gana (mata a todos)",
+            tooltip = "Puntos otorgados al Slenderman cuando elimina a todos los humanos.",
         },
 
-        Slender = {
-			value = 500,
-			label = "Slender win",
-			tooltip = "Points awarded to every slender when they win the round"
+        HumanSurvived = {
+            value   = 500,
+            label   = "Humano sobrevive",
+            tooltip = "Puntos otorgados a cada humano que sobrevive hasta el final de la ronda.",
         },
 
-		Humens = {
-			value = 1500,
-			label = "Humens survived",
-			tooltip = "Points awarded to every humens when they win the round"
-		}
-    }
+        AllNotes = {
+            value   = 1000,
+            label   = "Humano recoge TODAS las notas",
+            tooltip = "Bonus extra para el humano que recogió la última nota completando el set.",
+        },
+    },
+
+    Actions = {
+        info = { label = "Recompensas por acciones" },
+
+        SlenderKill = {
+            value   = 50,
+            label   = "Slender mata a un humano",
+            tooltip = "Puntos que recibe el Slenderman por cada humano que mata.",
+        },
+
+        PageCollected = {
+            value   = 50,
+            label   = "Humano recoge una nota",
+            tooltip = "Puntos que recibe un humano cada vez que recoge una nota.",
+        },
+    },
 }
 
-function MODULE.GetPlayersForDrops( )
-	local players = {}
-	for k, v in pairs( player.GetAll( ) ) do
-		if v:Alive() then
-			table.insert( players, v )
-		end
-	end
-	return players
+-- Para el sistema de Drops: jugadores que pueden recibir drops al final de ronda
+function MODULE.GetPlayersForDrops()
+    local out = {}
+    for _, v in pairs( player.GetAll() ) do
+        if v:Team() ~= TEAM_SPECTATOR then
+            table.insert( out, v )
+        end
+    end
+    return out
 end
 
 Pointshop2.RegisterModule( MODULE )

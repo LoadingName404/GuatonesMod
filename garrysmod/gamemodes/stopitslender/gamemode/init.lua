@@ -31,10 +31,8 @@ cvars.AddChangeCallback("slender_includemaps", function(cvar, oldvalue, newvalue
 	GAMEMODE.IncludeAvalaibleMaps = util.tobool( newvalue )
 end)
 
-GM.VersusMode = util.tobool( CreateConVar("slender_versusmode", 1, FCVAR_ARCHIVE + FCVAR_NOTIFY, "Allow players to become slenderman, at the round start. Disable this, if you want to always have bot slenderman."):GetInt() )
-cvars.AddChangeCallback("slender_versusmode", function(cvar, oldvalue, newvalue)
-	GAMEMODE.VersusMode = util.tobool( newvalue )
-end)
+-- VersusMode forzado a true siempre (eliminamos el bot, siempre hay jugador humano como slender)
+GM.VersusMode = true
 
 resource.AddWorkshop( "171728689" ) //I know it's silly, but just in case
 resource.AddWorkshop( "142020889" ) //slender_forest
@@ -144,21 +142,47 @@ function GM:EndVoting()
 	TOCHANGE = winner
 
 	for k,v in pairs(player.GetAll()) do
-		v:SendLua("surface.PlaySound(\"buttons/button14.wav\")")
+		v:SendLua("surface.PlaySound(\\\"buttons/button14.wav\\\")")
 		v:ChatPrint("Voting has ended! Next map will be "..TOCHANGE)
 	end
 end
 
+-- MODIFICADO: CheckSlenderman ya no crea un bot. Si no hay slender humano,
+-- busca un jugador humano disponible (que no haya sido slender recientemente)
+-- y lo asigna. Si no hay jugadores suficientes, simplemente espera.
 function GM:CheckSlenderman()
 	
-	if #player.GetAll() <= 1 or #team.GetPlayers(TEAM_SLENDER) <= 0 and #ents.FindByClass("slendy") <=0 then
-		local ent = ents.Create( "slendy" )
-		ent:SetPos(self:GetSlendermanSpawn() or vector_origin)
-		ent:Spawn()
-		ent:Activate()
-		print"Slenderman is bot!"
-		game.GetWorld():SetDTEntity(2,ent)
-		//self.LastSlender = ent
+	-- Si ya hay un slender (jugador) no hacer nada
+	if #team.GetPlayers(TEAM_SLENDER) > 0 then return end
+	
+	local humans = team.GetPlayers(TEAM_HUMENS)
+	
+	-- Si no hay humanos, no hay nadie que pueda ser slender
+	if #humans <= 0 then return end
+	
+	-- Elegir un humano al azar que no haya sido el último slender
+	local candidates = {}
+	for _, pl in ipairs(humans) do
+		if pl ~= self.LastSlender and pl:Alive() then
+			table.insert(candidates, pl)
+		end
+	end
+	
+	-- Si todos fueron el último slender (o solo hay uno), permitir cualquiera
+	if #candidates == 0 then
+		candidates = humans
+	end
+	
+	if #candidates > 0 then
+		local newSlender = candidates[math.random(1, #candidates)]
+		newSlender:SetTeam(TEAM_SLENDER)
+		self.LastSlender = newSlender
+		game.GetWorld():SetDTEntity(2, newSlender)
+		newSlender:CollisionRulesChanged()
+		newSlender:Spawn()
+		for k,v in pairs(player.GetAll()) do
+			v:ChatPrint(newSlender:Nick() .. " is now Slenderman!")
+		end
 	end
 	
 end
@@ -307,7 +331,8 @@ function GM:InitPostEntity()
 	
 	self:CreateFlashLight()
 	
-	local check_time = self.VersusMode and 20 or 5
+	-- MODIFICADO: tiempo de espera para elegir slender (20s para que entren jugadores)
+	local check_time = 20
 	
 	timer.Simple( check_time, function()
 		GAMEMODE:CheckSlenderman()
@@ -363,26 +388,14 @@ util.AddNetworkString( "InitialSpawn" )
 GM.LastSlender = nil
 function GM:PlayerInitialSpawn( pl )
 
+	-- MODIFICADO: no asignamos slender aquí en la primera conexión.
+	-- El slender se asigna mediante CheckSlenderman() con un timer,
+	-- dando tiempo para que más jugadores se unan antes de comenzar.
 	if CurTime() - ROUNDTIME <= 2*60 or #player.GetAll() <= 1 then
 	
-		if #player.GetAll() > 1 and #team.GetPlayers(TEAM_SLENDER) <= 0 and #ents.FindByClass("slendy") <=0 then
-		
-			local slendy = player.GetAll()[math.random(1,#player.GetAll())]
-					
-			if self.VersusMode and !pl:IsBot() and self.LastSlender ~= pl then
-				pl:SetTeam(TEAM_SLENDER)
-				self.LastSlender = pl
-				game.GetWorld():SetDTEntity(2,pl)
-				pl:CollisionRulesChanged()
-			else
-				pl:SetTeam(TEAM_HUMENS)
-				pl:CollisionRulesChanged()
-			end
-			
-		else
-			pl:SetTeam(TEAM_HUMENS)
-			pl:CollisionRulesChanged()			
-		end
+		-- Solo asignar al equipo humano. El slender se elige por CheckSlenderman()
+		pl:SetTeam(TEAM_HUMENS)
+		pl:CollisionRulesChanged()
 		
 	else
 		pl:SetTeam(TEAM_SPECTATOR)
@@ -543,7 +556,7 @@ end
 
 function GM:PlayerReady ( pl )
 	if self:IsNight() then
-		pl:SendLua("SetGlobalBool(\"night\", true)")
+		pl:SendLua("SetGlobalBool(\\\"night\\\", true)")
 	end
 end
 
@@ -713,7 +726,6 @@ function GM:PlayerDeathThink( pl )
 				table.insert(tospec, v) 
 			end
 		end
-		tospec = table.Add( tospec , ents.FindByClass("slendy") )
 		tospec = table.Add( tospec , team.GetPlayers(TEAM_SLENDER) )
 		
 		local spec = tospec[pl.Spectated]

@@ -18,10 +18,28 @@ local gmCommands = {
         "deathrun_round_limit 10",
     },
 
+    extremefootballthrowdown = {
+        --ajustes generales
+        "mf_mindamage 0",
+        "mf_maxdamage 35",
+        "proximity_deadtalk 1",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+    },
+
     guesswho = {
         --ajustes generales
         "mf_mindamage 0",
         "mf_maxdamage 35",
+        "proximity_deadtalk 0",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+    },
+
+    hideandseek = {
+        --ajustes generales
+        "mf_mindamage 0",
+        "mf_maxdamage 0",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -142,23 +160,60 @@ local gmCommands = {
     },
 }
 
-local function ApplyGamemodeCommands()
-    local gm = engine.ActiveGamemode()
-    local cmds = gmCommands[gm]
+-- NUEVO: Configuración por mapa
+local mapCommands = {
+    eft_genesis_v2 = {
+        "eft_scorelimit 1",
+    },
 
-    if not cmds then
-        print("[GM Commands] No hay configuración para:", gm)
-        return
-    end
+    eft_oasis_v2 = {
+        "eft_scorelimit 2",
+    },
 
-    print("[GM Commands] Aplicando configuración para:", gm)
+    eft_soccer_b4 = {
+        "eft_scorelimit 7",
+    },
+}
+
+-- función para ejecutar comandos
+local function RunCommandList(cmds, sourceName, sourceType)
+
+    if not cmds then return end
+
+    print("[GM Commands] Aplicando configuración de "..sourceType..": "..sourceName)
 
     for _, cmd in ipairs(cmds) do
+
         local args = string.Explode(" ", cmd)
         local convar = table.remove(args, 1)
+
         RunConsoleCommand(convar, unpack(args))
+
     end
+
 end
 
-hook.Add("Initialize", "GM_ApplyCommands_OnInit", ApplyGamemodeCommands)
-hook.Add("OnGamemodeLoaded", "GM_ApplyCommands_OnGamemodeLoad", ApplyGamemodeCommands)
+local function ApplyGamemodeAndMapCommands()
+
+    local gm = engine.ActiveGamemode()
+    local map = game.GetMap()
+
+    local gmCmds = gmCommands[gm]
+    local mapCmds = mapCommands[map]
+
+    if not gmCmds then
+        print("[GM Commands] No hay configuración para gamemode:", gm)
+    else
+        RunCommandList(gmCmds, gm, "gamemode")
+    end
+
+    if not mapCmds then
+        print("[GM Commands] No hay configuración para mapa:", map)
+    else
+        RunCommandList(mapCmds, map, "mapa")
+    end
+
+end
+
+hook.Add("Initialize", "GM_ApplyCommands_OnInit", ApplyGamemodeAndMapCommands)
+hook.Add("OnGamemodeLoaded", "GM_ApplyCommands_OnGamemodeLoad", ApplyGamemodeAndMapCommands)

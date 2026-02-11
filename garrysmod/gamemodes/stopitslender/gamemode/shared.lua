@@ -1,5 +1,6 @@
 //Stop, it Slender! by NECROSSIN
 //Originally made to mess around with some friends
+//Modified for multimode server: no bot slender, no human-human collisions
 
 include("obj_player_extend.lua")
 
@@ -38,8 +39,15 @@ function TrueVisible(posa, posb, owner)
 end
 
 function GM:ShouldCollide( ent1, ent2 )
+	-- MODIFICADO: Los humanos no colisionan entre sí (evita que se maten en spawn)
 	if ent1:IsPlayer() and ent2:IsPlayer() then
-		if ent1:IsSlenderman() and !ent1:IsSlenderVisible() and ent2:Team() == TEAM_HUMENS or ent2:IsSlenderman() and !ent2:IsSlenderVisible() and ent1:Team() == TEAM_HUMENS then
+		-- Dos humanos no colisionan entre sí
+		if ent1:Team() == TEAM_HUMENS and ent2:Team() == TEAM_HUMENS then
+			return false
+		end
+		-- Slender invisible no colisiona con humanos
+		if ent1:IsSlenderman() and !ent1:IsSlenderVisible() and ent2:Team() == TEAM_HUMENS or
+		   ent2:IsSlenderman() and !ent2:IsSlenderVisible() and ent1:Team() == TEAM_HUMENS then
 			return false
 		end
 	end

@@ -38,8 +38,12 @@ local function BuildStatusMessage(offline)
     local gm = engine.ActiveGamemode() or "desconocido"
     if gm == "deathrun" then
         gm = "DeathRun` <:deathrun:1466179980722569338>"
+    elseif gm == "extremefootballthrowdown" then
+        gm = "Extreme Football Throwdown` <:eft:1470870082514190369>"
     elseif gm == "guesswho" then
         gm = "Guess Who` <:gw:1466179998254759966>"
+    elseif gm == "hideandseek" then
+        gm = "Hide and Seek`"
     elseif gm == "murder" then
         gm = "Murder` <:murder:1466221013867040841>"
     elseif gm == "prop_hunt" then
