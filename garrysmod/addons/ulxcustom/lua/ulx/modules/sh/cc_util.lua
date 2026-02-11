@@ -78,7 +78,17 @@ if (CLIENT) then
     local enabled = false
     local shoulder = 1 -- 1 = derecha, -1 = izquierda
     local camAngles = Angle()
-    local maxYawDiff = 180
+    local maxYawDiff = 90 -- limite como el segundo sistema
+
+    local trace_wall = {
+        mask = MASK_SOLID_BRUSHONLY,
+        mins = Vector(-6,-6,-6),
+        maxs = Vector(6,6,6)
+    }
+
+    local trace_crosshair = {
+        mask = MASK_SHOT
+    }
 
     concommand.Add("thirdperson_toggle", function()
         enabled = not enabled
@@ -102,23 +112,21 @@ if (CLIENT) then
     end)
 
     hook.Add("InputMouseApply", "OTS_MouseControl", function(cmd, x, y, ang)
-    if not enabled then return end
+        if not enabled then return end
 
-    local ply = LocalPlayer()
-    if not IsValid(ply) or not ply:Alive() then
-        return
-    end
+        local ply = LocalPlayer()
+        if not IsValid(ply) or not ply:Alive() then return end
 
-    camAngles.pitch = math.Clamp(
-        math.NormalizeAngle(camAngles.pitch + y * 0.02),
-        -89, 89
-    )
+        camAngles.pitch = math.Clamp(
+            math.NormalizeAngle(camAngles.pitch + y * 0.02),
+            -89, 89
+        )
 
-    camAngles.yaw = math.NormalizeAngle(camAngles.yaw - x * 0.02)
+        camAngles.yaw = math.NormalizeAngle(camAngles.yaw - x * 0.02)
+        camAngles.roll = ang.roll
 
-    return true
+        return true
     end)
-
 
     hook.Add("CreateMove", "OTS_MovementFix", function(cmd)
         if not enabled then return end
@@ -130,14 +138,14 @@ if (CLIENT) then
 
         local move = Vector(cmd:GetForwardMove(), cmd:GetSideMove(), 0)
         local len = move:Length()
+        if len == 0 then return end
 
-        if len > 0 then
-            local ang = Angle(0, move:Angle().y - offsetYaw, 0)
-            local dir = ang:Forward()
+        local backwards = cmd:GetForwardMove() < 0
 
-            cmd:SetForwardMove(dir.x * len)
-            cmd:SetSideMove(dir.y * len)
-        end
+        local corrected = Angle(0, move:Angle().y - offsetYaw, 0):Forward()
+
+        cmd:SetForwardMove(math.Clamp(corrected.x * len, backwards and -len or 0, len))
+        cmd:SetSideMove(corrected.y * len)
     end)
 
     hook.Add("CalcView", "OTS_View", function(ply, pos, ang, fov)
@@ -145,39 +153,44 @@ if (CLIENT) then
 
         local eyePos = ply:EyePos()
 
-        -- cámara detrás y al lado
+        -- posicion camara igual que tu sistema
         local camPos = eyePos
             - camAngles:Forward() * 30
-            + camAngles:Right() * (shoulder * 15)
+            + camAngles:Right() * (shoulder * 20)
             + camAngles:Up() * 5
 
-        -- evitar atravesar paredes
-        local trace = util.TraceHull({
-            start = eyePos,
-            endpos = camPos,
-            mins = Vector(-7,-7,-7),
-            maxs = Vector(7,7,7),
-            filter = ply
-        })
+        -- evitar atravesar paredes (mejor mascara)
+        trace_wall.start = eyePos
+        trace_wall.endpos = camPos
+        trace_wall.filter = ply
 
-        camPos = trace.HitPos
+        camPos = util.TraceHull(trace_wall).HitPos
 
-        -- calcular punto real del crosshair
-        local aimTrace = util.TraceLine({
-            start = camPos,
-            endpos = camPos + camAngles:Forward() * 32770,
-            filter = ply
-        })
+        -- trace real del crosshair
+        trace_crosshair.start = camPos
+        trace_crosshair.endpos = camPos + camAngles:Forward() * 32768
+        trace_crosshair.filter = ply
 
+        local aimTrace = util.TraceLine(trace_crosshair)
         local targetAng = (aimTrace.HitPos - eyePos):Angle()
 
-        -- suavizado del modelo
+        -- si está en escalera, bloquear rotacion corporal
+        local yawLimit = maxYawDiff
+
+        if ply:GetMoveType() == MOVETYPE_LADDER then
+            yawLimit = 0
+        end
+
+        targetAng.yaw = math.ApproachAngle(camAngles.yaw, targetAng.yaw, yawLimit)
+
+
+        -- suavizado del modelo (mantengo tu estilo)
         local current = ply:EyeAngles()
 
         local smoothYaw = math.ApproachAngle(
             current.yaw,
             targetAng.yaw,
-            FrameTime() * 500 -- velocidad del suavizado
+            FrameTime() * 500
         )
 
         local smoothPitch = math.ApproachAngle(
@@ -188,17 +201,16 @@ if (CLIENT) then
 
         ply:SetEyeAngles(Angle(smoothPitch, smoothYaw, 0))
 
-
         return {
             origin = camPos,
             angles = camAngles,
             fov = fov
         }
     end)
-	
-	hook.Add("PlayerDeath", "OTS_DisableOnDeath", function(victim)
-    if victim == LocalPlayer() then
-        enabled = false
+
+    hook.Add("PlayerDeath", "OTS_DisableOnDeath", function(victim)
+        if victim == LocalPlayer() then
+            enabled = false
         end
     end);
 	net.Receive("ulxcc_sid_information", function ()
