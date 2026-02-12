@@ -89,6 +89,19 @@ local gmCommands = {
         "sv_airaccelerate 10",
     },
 
+    stopitslenderprxe = {
+        --ajustes generales
+        "mf_mindamage 0",
+        "mf_maxdamage 0",
+        "proximity_deadtalk 0",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+
+        --exclusivo del gm
+        "slender_surprisemode 1",
+        
+    },
+
     terrortown = {
         --ajustes generales
         "mf_mindamage 0",

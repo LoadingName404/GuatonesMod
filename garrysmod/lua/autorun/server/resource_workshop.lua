@@ -78,6 +78,11 @@ local WORKSHOP_POR_GAMEMODE = {
         "171728689",
     },
 
+    ["stopitslenderprxedator"] = {
+        "171728689",
+        "294566972",
+    },
+
     ["thehidden"] = {
         "443458575",
     },
