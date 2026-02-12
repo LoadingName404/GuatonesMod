@@ -7,7 +7,11 @@ taunts.Hunter = {
 	["If you See Dr. Breen"]		= 	"vo/k_lab/ba_tellbreen.wav",
 	["Callate Mierda WMV"]			= 	"taunts/guatones/hunters/callate_mierda_wmv.wav",
 	["Homero Chino"]				= 	"taunts/guatones/hunters/homero_chino.wav",
+	["Paco Comase"]					= 	"taunts/guatones/hunters/paco_comase.wav",
+	["Paco pico"]					= 	"taunts/guatones/hunters/paco_pico.wav",
+	["Pendejo de Mierda"]			= 	"taunts/guatones/hunters/pendejo_de_mierda.wav",
 	["Prowler"]						= 	"taunts/guatones/hunters/prowler.wav",
+	["Rata culia asquerosa"]		= 	"taunts/guatones/hunters/rata_culia_asquerosa.wav",
 	["Reglas del Chat"]			    = 	"taunts/guatones/hunters/reglas_del_chat.wav",
 	-- Add more Hunters Taunt here...
 }
@@ -15,15 +19,26 @@ taunts.Hunter = {
 taunts.Props = {
 	["Windows XP Shutdown"]			=	"taunts/ph_enhanced/ext_xp_off.wav",
 	["Windows XP Startup"]			=	"taunts/ph_enhanced/ext_xp_start.wav",
-	["Callate Mierda"]				=	"taunts/guatones/callate_mierda.wav",
-	["Corxea Trololo"]				=	"taunts/guatones/trololo_corxea.wav",
-	["Corxea Gope"]			        =	"taunts/guatones/gope_corxea.wav",
-	["Chupame la Corneta"]			=	"taunts/guatones/chupame_la_corneta.wav",
-	["Estaba viendo Porno"]		    =	"taunts/guatones/estaba_viendo_porno.wav",
-	["Llamada Marulete"]			=	"taunts/guatones/llamada_marulete.wav",
-	["Kike Maraca"]					=	"taunts/guatones/maraca_kike.wav",
-	["German Pendejos de Mierda"]	=	"taunts/guatones/pendejos_de_mierda.wav",
-	["Wena Po"]						=	"taunts/guatones/wena_po.wav",
+
+	["Arde papi"] 					= "taunts/guatones/props/arde_papi.wav",
+	["Callate Mierda"] 				= "taunts/guatones/props/callate_mierda.wav",
+	["Chao Conchetumare"] 			= "taunts/guatones/props/chao_conchetumare.wav",
+	["Chupame La Corneta"] 			= "taunts/guatones/props/chupame_la_corneta.wav",
+	["Durito de PS4"]				= "taunts/guatones/props/durito_de_ps4.wav",
+	["Estaba viendo Porno"] 		= "taunts/guatones/props/estaba_viendo_porno.wav",
+	["Gope Corxea"] 				= "taunts/guatones/props/gope_corxea.wav",
+	["Hungry Nigga"] 				= "taunts/guatones/props/hungry_nigga.wav",
+	["Kill Chicken"] 				= "taunts/guatones/props/killchicken.wav",
+	["Llamada Marulete"] 			= "taunts/guatones/props/llamada_marulete.wav",
+	["Maraca Kike"] 				= "taunts/guatones/props/maraca_kike.wav",
+	["Muuaa"] 						= "taunts/guatones/props/muuaa.wav",
+	["Pendejos de Mierda"] 			= "taunts/guatones/props/pendejos_de_mierda.wav",
+	["Riete un Poquito"] 			= "taunts/guatones/props/riete_un_poquito.wav",
+	["Suspension Permanente"] 		= "taunts/guatones/props/suspension_permanente.wav",
+	["Trololo Corxea"] 				= "taunts/guatones/props/trololo_corxea.wav",
+	["Uyui!"] 						= "taunts/guatones/props/uyui.wav",
+	["Wena Po"] 					= "taunts/guatones/props/wena_po.wav",
+	["Woman Shriek"] 				= "taunts/guatones/props/woman_shriek.wav",
 }
 
 -- if everything's done with above, let's add them as the list. 
