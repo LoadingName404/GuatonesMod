@@ -9,19 +9,18 @@ local gmCommands = {
     deathrun = {
         --ajustes generales
         "mf_mindamage 0",
-        "mf_maxdamage 0",
+        "mf_maxdamage 30",
         "proximity_deadtalk 1",
         "sv_gravity 800",
         "sv_airaccelerate 0",
 
         --exclusivo del gm
-        "deathrun_round_limit 10",
+        "deathrun_round_limit 7",
     },
 
     extremefootballthrowdown = {
         --ajustes generales
-        "mf_mindamage 0",
-        "mf_maxdamage 35",
+        "mf_enabled 0",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -60,7 +59,7 @@ local gmCommands = {
     prop_hunt = {
         --ajustes generales
         "mf_mindamage 0",
-        "mf_maxdamage 0",
+        "mf_maxdamage 30",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -69,7 +68,7 @@ local gmCommands = {
     sandbox = {
         --ajustes generales
         "mf_mindamage 0",
-        "mf_maxdamage 35",
+        "mf_maxdamage 50",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -82,8 +81,7 @@ local gmCommands = {
 
     stopitslender = {
         --ajustes generales
-        "mf_mindamage 0",
-        "mf_maxdamage 0",
+        "mf_enabled 0",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -91,8 +89,7 @@ local gmCommands = {
 
     stopitslenderprxe = {
         --ajustes generales
-        "mf_mindamage 0",
-        "mf_maxdamage 0",
+        "mf_enabled 0",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -105,7 +102,7 @@ local gmCommands = {
     terrortown = {
         --ajustes generales
         "mf_mindamage 0",
-        "mf_maxdamage 35",
+        "mf_maxdamage 32",
         --"proximity_deadtalk 0", desactivado por codigo
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -135,7 +132,7 @@ local gmCommands = {
     thehidden = {
         --ajustes generales
         "mf_mindamage 0",
-        "mf_maxdamage 35",
+        "mf_maxdamage 30",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -144,7 +141,7 @@ local gmCommands = {
     trashcompactor = {
         --ajustes generales
         "mf_mindamage 0",
-        "mf_maxdamage 0",
+        "mf_maxdamage 32",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -153,7 +150,7 @@ local gmCommands = {
     youtoucheditlast = {
         --ajustes generales
         "mf_mindamage 0",
-        "mf_maxdamage 35",
+        "mf_maxdamage 30",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -162,7 +159,7 @@ local gmCommands = {
     zombiesurvival = {
         --ajustes generales
         "mf_mindamage 0",
-        "mf_maxdamage 35",
+        "mf_maxdamage 30",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
