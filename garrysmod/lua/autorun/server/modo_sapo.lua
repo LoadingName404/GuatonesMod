@@ -32,8 +32,8 @@ local function ActivarModoSapo()
     if modoSapoActivo then return end
 
     modoSapoActivo = true
-    PrintMessage(HUD_PRINTTALK, "[MODO SAPO] Activado 🐸")
-    RunConsoleCommand("ulx", "csay", "MODO SAPO ACTIVADO 🐸")
+    PrintMessage(HUD_PRINTTALK, "[MODO SAPO] Activado.")
+    RunConsoleCommand("ulx", "csay", "¡MODO SAPO ACTIVADO!")
 end
 
 local function DesactivarModoSapo()
