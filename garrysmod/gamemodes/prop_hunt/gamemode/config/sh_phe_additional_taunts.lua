@@ -7,11 +7,11 @@ taunts.Hunter = {
 	["If you See Dr. Breen"]		= 	"vo/k_lab/ba_tellbreen.wav",
 	["Callate Mierda WMV"]			= 	"taunts/guatones/hunters/callate_mierda_wmv.wav",
 	["Homero Chino"]				= 	"taunts/guatones/hunters/homero_chino.wav",
-	["Paco Comase"]					= 	"taunts/guatones/hunters/paco_comase.wav",
-	["Paco pico"]					= 	"taunts/guatones/hunters/paco_pico.wav",
+	["Pacos Comida"]					= 	"taunts/guatones/hunters/paco_comase.wav",
+	["Pacos Pico"]					= 	"taunts/guatones/hunters/paco_pico.wav",
 	["Pendejo de Mierda"]			= 	"taunts/guatones/hunters/pendejo_de_mierda.wav",
 	["Prowler"]						= 	"taunts/guatones/hunters/prowler.wav",
-	["Rata culia asquerosa"]		= 	"taunts/guatones/hunters/rata_culia_asquerosa.wav",
+	["Rata Culia Asquerosa"]		= 	"taunts/guatones/hunters/rata_culia_asquerosa.wav",
 	["Reglas del Chat"]			    = 	"taunts/guatones/hunters/reglas_del_chat.wav",
 	-- Add more Hunters Taunt here...
 }
@@ -20,7 +20,7 @@ taunts.Props = {
 	["Windows XP Shutdown"]			=	"taunts/ph_enhanced/ext_xp_off.wav",
 	["Windows XP Startup"]			=	"taunts/ph_enhanced/ext_xp_start.wav",
 
-	["Arde papi"] 					= "taunts/guatones/props/arde_papi.wav",
+	["Arde Papi"] 					= "taunts/guatones/props/arde_papi.wav",
 	["Callate Mierda"] 				= "taunts/guatones/props/callate_mierda.wav",
 	["Chao Conchetumare"] 			= "taunts/guatones/props/chao_conchetumare.wav",
 	["Chupame La Corneta"] 			= "taunts/guatones/props/chupame_la_corneta.wav",
