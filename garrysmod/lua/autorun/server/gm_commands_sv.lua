@@ -8,6 +8,7 @@ util.AddNetworkString("GM_ExecCommands")
 local gmCommands = {
     deathrun = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
         "proximity_deadtalk 1",
@@ -28,6 +29,7 @@ local gmCommands = {
 
     guesswho = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 35",
         "proximity_deadtalk 0",
@@ -37,6 +39,7 @@ local gmCommands = {
 
     hideandseek = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 0",
         "proximity_deadtalk 0",
@@ -46,6 +49,7 @@ local gmCommands = {
 
     murder = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 0",
         "proximity_deadtalk 0",
@@ -58,8 +62,9 @@ local gmCommands = {
 
     prop_hunt = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
-        "mf_maxdamage 30",
+        "mf_maxdamage 10",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -67,6 +72,7 @@ local gmCommands = {
 
     sandbox = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 50",
         "proximity_deadtalk 1",
@@ -101,6 +107,7 @@ local gmCommands = {
 
     terrortown = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 32",
         --"proximity_deadtalk 0", desactivado por codigo
@@ -131,6 +138,7 @@ local gmCommands = {
 
     thehidden = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
         "proximity_deadtalk 0",
@@ -140,6 +148,7 @@ local gmCommands = {
 
     trashcompactor = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 32",
         "proximity_deadtalk 1",
@@ -149,6 +158,7 @@ local gmCommands = {
 
     youtoucheditlast = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
         "proximity_deadtalk 1",
@@ -158,6 +168,7 @@ local gmCommands = {
 
     zombiesurvival = {
         --ajustes generales
+        "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
         "proximity_deadtalk 0",
