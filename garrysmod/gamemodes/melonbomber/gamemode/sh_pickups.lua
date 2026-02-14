@@ -93,7 +93,7 @@ function pick:OnPickup(ply)
 end
 
 
-local pick = addPickup(8, "Patear Bomba", Color(250, 100, 0), "models/props_junk/Shoe001a.mdl")
+local pick = addPickup(8, "Patada", Color(250, 100, 0), "models/props_junk/Shoe001a.mdl")
 pick.AddScale = 1.3
 pick.Chance = 3
 pick.Description = "Permite empujar las bombas."
@@ -120,4 +120,5 @@ function pick:DrawDecor(ent)
 end
 
 // remote detonation
+
 // models/props_rooftop/roof_dish001.mdl
