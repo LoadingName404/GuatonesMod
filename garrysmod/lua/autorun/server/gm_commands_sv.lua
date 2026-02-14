@@ -8,13 +8,11 @@ util.AddNetworkString("GM_ExecCommands")
 local gmCommands = {
     deathrun = {
         --ajustes generales
-<<<<<<< HEAD
         "mf_enabled 1",
-=======
         "mf_enabled 0",
->>>>>>> df71520 (+MelonBomber y -Slashers)
         "mf_mindamage 0",
         "mf_maxdamage 30",
+        "vault_enabled 1",
         "proximity_deadtalk 1",
         "sv_gravity 800",
         "sv_airaccelerate 0",
@@ -28,6 +26,7 @@ local gmCommands = {
         "mf_enabled 0",
         "mf_mindamage 0",
         "mf_maxdamage 0",
+        "vault_enabled 1",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -38,6 +37,7 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 0",
+        "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -48,7 +48,17 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 0",
+        "vault_enabled 1",
         "proximity_deadtalk 0",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+    },
+
+    melonbomber = {
+        --ajustes generales
+        "mf_enabled 0",
+        "vault_enabled 0",
+        "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
     },
@@ -58,6 +68,7 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 0",
+        "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -70,11 +81,9 @@ local gmCommands = {
         --ajustes generales
         "mf_enabled 1",
         "mf_mindamage 0",
-<<<<<<< HEAD
         "mf_maxdamage 10",
-=======
         "mf_maxdamage 32",
->>>>>>> df71520 (+MelonBomber y -Slashers)
+        "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -84,7 +93,8 @@ local gmCommands = {
         --ajustes generales
         "mf_enabled 1",
         "mf_mindamage 0",
-        "mf_maxdamage 32",
+        "mf_maxdamage 50",
+        "vault_enabled 1",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -98,8 +108,7 @@ local gmCommands = {
     stopitslender = {
         --ajustes generales
         "mf_enabled 0",
-        "mf_mindamage 0",
-        "mf_maxdamage 0",
+        "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -108,8 +117,7 @@ local gmCommands = {
     stopitslenderprxe = {
         --ajustes generales
         "mf_enabled 0",
-        "mf_mindamage 0",
-        "mf_maxdamage 0",
+        "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -124,6 +132,7 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 32",
+        "vault_enabled 1",
         --"proximity_deadtalk 0", desactivado por codigo
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -155,6 +164,7 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
+        "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -165,6 +175,7 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 32",
+        "vault_enabled 1",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -175,6 +186,7 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
+        "vault_enabled 1",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
@@ -185,6 +197,7 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
+        "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
