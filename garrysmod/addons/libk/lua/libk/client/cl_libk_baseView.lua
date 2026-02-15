@@ -104,9 +104,11 @@ vnet.Watch( "LibK_StartView", function( packet )
 	
 	local view = viewClass:getInstance( )
 	
-	if not view[func] then
-		error( "Invalid function for view " .. viewClass.name .. ":" .. func )
+	if not isfunction(view[func]) then
+  	  KLogf(1, "[LibK] Invalid function for view %s:%s (ignored)", viewClass.name, func)
+  	  return
 	end
+
 	view[func]( view, unpack( vars ) )
 end, { vnet.OPTION_WATCH_OVERRIDE } )
 
