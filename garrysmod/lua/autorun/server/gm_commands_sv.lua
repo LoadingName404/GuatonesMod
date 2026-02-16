@@ -9,7 +9,6 @@ local gmCommands = {
     deathrun = {
         --ajustes generales
         "mf_enabled 1",
-        "mf_enabled 0",
         "mf_mindamage 0",
         "mf_maxdamage 30",
         "vault_enabled 1",
@@ -18,7 +17,7 @@ local gmCommands = {
         "sv_airaccelerate 0",
 
         --exclusivo del gm
-        "deathrun_round_limit 7",
+        "deathrun_round_limit 5",
     },
 
     extremefootballthrowdown = {
@@ -34,9 +33,7 @@ local gmCommands = {
 
     guesswho = {
         --ajustes generales
-        "mf_enabled 1",
-        "mf_mindamage 0",
-        "mf_maxdamage 0",
+        "mf_enabled 0",
         "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
@@ -82,7 +79,6 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 10",
-        "mf_maxdamage 32",
         "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
@@ -195,8 +191,8 @@ local gmCommands = {
     zombiesurvival = {
         --ajustes generales
         "mf_enabled 1",
-        "mf_mindamage 0",
-        "mf_maxdamage 30",
+        "mf_mindamage 16",
+        "mf_maxdamage 32",
         "vault_enabled 1",
         "proximity_deadtalk 0",
         "sv_gravity 600",
