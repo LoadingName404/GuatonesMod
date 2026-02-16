@@ -388,15 +388,16 @@ function Promise.Delay( delay, funcOrValue )
     local def = Deferred( )
     timer.Simple( delay, function( )
         if type(funcOrValue) == "function" then
-            -- CAll the function and forward results. If the function returns a promise wait for completion and handle resolve and reject
             local results = {funcOrValue()}
+
             if #results == 1 and ispromise( results[1] ) then
-                results[1]:Then( function( ... )
-                    def:Resolve( ... )
-                end, function( ... )
-                    def:Reject( ... )
-                end )
+                results[1]:Then(
+                    function( ... ) def:Resolve( ... ) end,
+                    function( ... ) def:Reject( ... ) end
+                )
+                return -- 🔥 IMPORTANTÍSIMO: no resolver abajo también
             end
+
             def:Resolve( unpack( results ) )
         else
             def:Resolve( funcOrValue )
@@ -404,6 +405,5 @@ function Promise.Delay( delay, funcOrValue )
     end )
     return def:Promise( )
 end
-
 
 return Deferred;
