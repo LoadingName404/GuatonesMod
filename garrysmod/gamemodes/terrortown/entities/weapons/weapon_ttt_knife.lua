@@ -29,7 +29,7 @@ SWEP.Primary.Damage         = 50
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
 SWEP.Primary.Automatic      = true
-SWEP.Primary.Delay          = 1.1
+SWEP.Primary.Delay          = 1
 SWEP.Primary.Ammo           = "none"
 
 SWEP.Secondary.ClipSize     = -1
@@ -219,9 +219,9 @@ function SWEP:SecondaryAttack()
          ang.p = -10 + ang.p * -((90 + 10) / 90)
       end
 
-      local vel = math.Clamp((90 - ang.p) * 5.5, 550, 800)
+      local vel = 3000
 
-      local vfw = ang:Forward()
+      local vfw = ply:GetAimVector()
       local vrt = ang:Right()
 
       local src = ply:GetPos() + (ply:Crouching() and ply:GetViewOffsetDucked() or ply:GetViewOffset())

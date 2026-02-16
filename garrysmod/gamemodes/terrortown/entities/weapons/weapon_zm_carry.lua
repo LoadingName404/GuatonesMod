@@ -20,6 +20,8 @@ SWEP.AutoSpawnable          = false
 
 SWEP.ViewModel              = Model("models/weapons/v_stunbaton.mdl")
 SWEP.WorldModel             = Model("models/weapons/w_stunbaton.mdl")
+SWEP.ViewModelFOV           = 54
+SWEP.UseHands              = true
 
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
