@@ -15,7 +15,9 @@ local WORKSHOP_GLOBAL = {
 
     --Emotes
     "3567487307", --[ActMod] More Emotes
-    "3661114195",--5x30
+    "3661114195", --5x30
+    "3576055105",--Ultimate Animation Pack
+    "3621324076",--ARTIST EMOTE PACK!
 }
 
 for _, id in ipairs(WORKSHOP_GLOBAL) do
