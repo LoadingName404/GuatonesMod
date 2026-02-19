@@ -1,285 +1,450 @@
 -- ========================================
--- ActMod External Animations Fix v2.0
--- VERSIÓN AGRESIVA - Previene eliminación de animaciones
+-- ActMod External Animations Fix v3.1
+-- Soluciona:
+--   1) Animaciones externas que desaparecen tras reload
+--   2) 'Joining error! (Invalid data)' en emotes coop externos
+--   3) '[SV] This act is unknown: fivexthirty' (key sin prefijo)
+-- ========================================
+-- Por qué pasa el problema 3:
+--   GetActString() solo convierte "fivexthirty" -> "amod_cumact_fivexthirty"
+--   si GTabActO["amod_cumact_fivexthirty"] existe Y tiene campos GetName e ID_ACT.
+--   Si no existe, el servidor recibe la key sin prefijo y la rechaza.
+--
+-- Por qué GTabActO tenía 0 protegidas en v3.0:
+--   AA_JetAllAddTabCAct no procesa los archivos am_animc/ en este servidor
+--   (validación de checksum/GFilszFld en Linux bloquea el procesamiento).
+--   El fix tomaba el snapshot cuando las entradas ya estaban ausentes -> 0.
+--
+-- Solución v3.1: construir las entradas de GTabActO Y GTabActCoop directamente
+--   desde los archivos am_animc/*.lua, replicando la lógica de ActMod.
 -- ========================================
 
 if CLIENT then return end
 
 local FIX = {
-    enabled = true,
     debug = true,
-    checkInterval = 1, -- Verificar cada 1 segundo (era 5)
-    protectedAnims = {},
-    lastCount = 0
+    checkInterval = 2,
+    knownExternalKeys  = {},  -- kt -> filename
+    protectedGTabActO  = {},  -- kt -> entry completa con ID_ACT, GetName, etc.
+    protectedGTabCoop  = {},  -- kt -> entry coop
+    lastCountO = 0,
+    lastCountC = 0,
+    initialized = false,
+    lastCheck = 0,
 }
 
 local function Log(msg, level)
-    if not FIX.debug then return end
+    if not FIX.debug and level ~= "ERROR" then return end
     local color = Color(100, 255, 200)
-    if level == "ERROR" then color = Color(255, 100, 100)
-    elseif level == "WARNING" then color = Color(255, 220, 100)
-    elseif level == "SUCCESS" then color = Color(100, 255, 100)
+    if level == "ERROR"   then color = Color(255, 100, 100)
+    elseif level == "WARN"    then color = Color(255, 220, 100)
+    elseif level == "SUCCESS" then color = Color(100, 255, 120)
     end
-    MsgC(color, "[ActMod-Fix-v2] " .. msg .. "\n")
+    MsgC(color, "[ActMod-Fix-v3.1] " .. tostring(msg) .. "\n")
 end
 
--- Esperar a que ActMod cargue
-local function WaitForActMod(callback)
-    if A_AM and A_AM.ActMod and A_AM.ActMod.GTabActO then
+local function WaitForActMod(callback, tries)
+    tries = tries or 0
+    if A_AM and A_AM.ActMod and A_AM.ActMod.GTabActO and A_AM.ActMod.GTabActCoop then
         callback()
+    elseif tries < 120 then
+        timer.Simple(0.5, function() WaitForActMod(callback, tries + 1) end)
     else
-        timer.Simple(0.5, function() WaitForActMod(callback) end)
+        Log("ERROR: ActMod no terminó de cargar (60s timeout)", "ERROR")
     end
 end
 
--- Detectar animaciones externas
-local function IsExternalAnim(key)
-    local patterns = {
-        "fortnite_", "fivexthirty", "emote_", "tiktok_",
-        "amod_cumact_fortnite", "5x30", "more_emote"
+-- ----------------------------------------
+-- Construir entrada de GTabActO desde los datos del archivo .lua
+-- Replica la lógica de AA_JetAllAddTabCAct en am_actmod_act.lua línea 69+
+-- Los campos críticos que GetActString() necesita son: ID_ACT y GetName
+-- ----------------------------------------
+local function BuildGTabActOEntry(k, v)
+    if not istable(v) or not v.Config then return nil end
+    local cfg = v.Config
+    if not cfg.Name or not cfg.Anim then return nil end
+    local anim = tostring(cfg.Anim):gsub("%s+$", "")
+    if anim == "" then return nil end
+
+    local entry = {
+        ID_ACT           = k,          -- key sin prefijo — CRITICO para GetActString()
+        GetName          = cfg.Name,   -- nombre display  — CRITICO para GetActString()
+        RNAnim           = anim,
+        RNAnim_RDuration = true,
+        class            = (isnumber(cfg.class) and cfg.class or 1),
     }
-    for _, pattern in ipairs(patterns) do
-        if string.find(string.lower(key), pattern) then
-            return true
-        end
-    end
-    return false
-end
 
--- Guardar snapshot de animaciones externas
-local function SaveExternalAnims()
-    local saved = 0
-    for k, v in pairs(A_AM.ActMod.GTabActO or {}) do
-        if IsExternalAnim(k) and not FIX.protectedAnims[k] then
-            FIX.protectedAnims[k] = table.Copy(v)
-            saved = saved + 1
-        end
-    end
-    if saved > 0 then
-        Log("Protegidas " .. saved .. " animaciones externas nuevas", "SUCCESS")
-    end
-    return saved
-end
+    if isnumber(cfg.Duration) and cfg.Duration > 0 then entry["time"] = cfg.Duration end
+    if isnumber(cfg.Cycle)    then entry["Cycle"] = cfg.Cycle end
+    if isnumber(cfg.Rate)     then entry["Rate"]  = cfg.Rate  end
 
--- Restaurar animaciones que faltan
-local function RestoreMissingAnims()
-    local restored = 0
-    for k, v in pairs(FIX.protectedAnims) do
-        if not A_AM.ActMod.GTabActO[k] then
-            A_AM.ActMod.GTabActO[k] = table.Copy(v)
-            restored = restored + 1
-        end
+    -- Repeat / noRAgain (misma lógica que ActMod)
+    if cfg.Repeat then
+        entry["AutoReAnim"] = true
+    else
+        entry["noRAgain"] = true
     end
-    if restored > 0 then
-        Log("¡RESTAURADAS " .. restored .. " animaciones que desaparecieron!", "WARNING")
+
+    -- Camera
+    if istable(v.Camera) then
+        if v.Camera.Follow              then entry["CamParent"] = v.Camera.Follow        end
+        if isnumber(v.Camera.Transition) then entry["CamInLerp"] = v.Camera.Transition  end
     end
-    return restored
-end
 
--- Sistema de monitoreo continuo
-local function StartMonitoring()
-    hook.Add("Think", "ActMod_Fix_v2_Monitor", function()
-        if not FIX.lastCheck or CurTime() - FIX.lastCheck > FIX.checkInterval then
-            FIX.lastCheck = CurTime()
-            
-            local currentCount = table.Count(A_AM.ActMod.GTabActO or {})
-            
-            -- Primera vez
-            if FIX.lastCount == 0 and currentCount > 0 then
-                FIX.lastCount = currentCount
-                SaveExternalAnims()
-                Log("Inicializado con " .. currentCount .. " animaciones", "SUCCESS")
-                Log("Protegidas " .. table.Count(FIX.protectedAnims) .. " animaciones externas", "SUCCESS")
-            
-            -- Detectar pérdida de animaciones
-            elseif currentCount < FIX.lastCount then
-                local diff = FIX.lastCount - currentCount
-                Log("¡ALERTA! Se perdieron " .. diff .. " animaciones", "ERROR")
-                
-                -- Intentar restaurar
-                local restored = RestoreMissingAnims()
-                
-                FIX.lastCount = table.Count(A_AM.ActMod.GTabActO)
-                Log("Animaciones actuales: " .. FIX.lastCount, "INFO")
-            
-            -- Detectar nuevas animaciones
-            elseif currentCount > FIX.lastCount then
-                SaveExternalAnims()
-                FIX.lastCount = currentCount
-            end
-        end
-    end)
-    
-    Log("Sistema de monitoreo activo (verificando cada " .. FIX.checkInterval .. "s)", "SUCCESS")
-end
-
--- Cargar animaciones externas forzadamente
-local function ForceLoadExternals()
-    Log("Cargando animaciones externas forzadamente...", "INFO")
-    
-    local files, _ = file.Find("actmod/am_animc/*", "LUA")
-    local loaded = 0
-    
-    for _, fileName in pairs(files) do
-        if string.sub(fileName, -4) == ".lua" then
-            local isExternal = string.find(fileName:lower(), "fortnite") 
-                            or string.find(fileName:lower(), "fivexthirty")
-                            or string.find(fileName:lower(), "5x30")
-                            or string.find(fileName:lower(), "more")
-                            or string.find(fileName:lower(), "emote")
-            
-            if isExternal then
-                Log("  Cargando: " .. fileName, "INFO")
-                
-                local success, data = pcall(function()
-                    return include("actmod/am_animc/" .. fileName)
-                end)
-                
-                if success and istable(data) then
-                    for key, animData in pairs(data) do
-                        local k = string.lower(tostring(key):gsub("%s+$", ""))
-                        
-                        if istable(animData) and animData.Config then
-                            local entry = {
-                                ID_ACT = k,
-                                GetName = animData.Config.Name or k,
-                                RNAnim = animData.Config.Anim or k,
-                                class = isnumber(animData.Config.class) and animData.Config.class or 1,
-                            }
-                            
-                            if isnumber(animData.Config.Duration) and animData.Config.Duration > 0 then
-                                entry.time = animData.Config.Duration
-                            end
-                            
-                            -- Registrar
-                            A_AM.ActMod.GTabActO[k] = entry
-                            FIX.protectedAnims[k] = table.Copy(entry)
-                            loaded = loaded + 1
-                        end
-                    end
-                    
-                    Log("    Cargadas: " .. table.Count(data) .. " animaciones", "SUCCESS")
-                else
-                    Log("    ERROR: " .. tostring(data), "ERROR")
+    -- About (solo si no es el autor original de ActMod)
+    if istable(v.About) and isstring(v.About.Author) then
+        local tName = string.lower(v.About.Author:gsub("%s+$", ""))
+        if tName ~= "ahmedmake400" and not string.find(tName, "ahmedmake400") and tName ~= "am4" then
+            entry.About = { Author = v.About.Author:gsub("%s+$", "") }
+            if isstring(v.About.S64) then
+                local tnum = tonumber(v.About.S64)
+                if isnumber(tnum) and tnum > 0 and v.About.S64 ~= "76561199185837385" then
+                    entry.About.S64 = v.About.S64
                 end
             end
         end
     end
-    
-    Log("Total forzado: " .. loaded .. " animaciones", loaded > 0 and "SUCCESS" or "WARNING")
-    return loaded
+
+    return entry
 end
 
--- Interceptar cuando se intenta limpiar la tabla
-local originalGTabActO = A_AM.ActMod.GTabActO
-local function ProtectTable()
-    -- Crear metatable que previene limpieza masiva
-    local mt = {
-        __newindex = function(t, k, v)
-            if v == nil and FIX.protectedAnims[k] then
-                Log("¡Bloqueado intento de eliminar: " .. k .. "!", "WARNING")
-                rawset(t, k, FIX.protectedAnims[k])
+-- ----------------------------------------
+-- Construir entrada de GTabActCoop
+-- Replica la lógica de AA_JetAllAddTabCAct en am_actmod_act.lua líneas 172-207
+-- ----------------------------------------
+local function BuildGTabActCoopEntry(kt, coopData)
+    local GTab = coopData
+    local entry = {
+        ["joining"]      = true,
+        ["SoundOne"]     = true,
+        ["Sync"]         = GTab.Sync,
+        ["rP1"]          = GTab.ReplaySelf,
+        ["NoRepetition"] = GTab.NoRepetition,
+    }
+
+    -- ani_pl1: animación del jugador que intenta unirse
+    if isstring(GTab.OtherAnim) and GTab.OtherAnim:gsub("%s+$","") ~= "" then
+        entry["ani_pl1"] = string.lower(GTab.OtherAnim:gsub("%s+$",""))
+    else
+        entry["ani_pl1"] = kt
+    end
+
+    -- ani_pl2: animación alternativa para el host
+    if isstring(GTab.YourAnim) and GTab.YourAnim:gsub("%s+$","") ~= "" then
+        entry["ani_pl2"] = string.lower(GTab.YourAnim:gsub("%s+$",""))
+    end
+
+    if isnumber(GTab.MaxPlayers) and GTab.MaxPlayers > 0 then
+        entry["AlPly"] = GTab.MaxPlayers
+    end
+
+    if isnumber(GTab.MaxDist) then
+        entry["MaxDistance"] = GTab.MaxDist
+    end
+
+    if GTab.Reverse or isnumber(GTab.Forward) or isnumber(GTab.Right) or istable(GTab.TryFixPos)
+    or isnumber(GTab.AddAngY_You) or isnumber(GTab.AddAngY_Other) then
+        entry["rPos"] = true
+        entry["rAng"] = true
+        if GTab.Reverse              then entry["r180"]      = GTab.Reverse           end
+        if isnumber(GTab.Forward)    then entry["Forward"]   = GTab.Forward           end
+        if isnumber(GTab.Right)      then entry["Right"]     = GTab.Right             end
+        if isnumber(GTab.AddAngY_You)   then entry["AddAngY_P1"] = GTab.AddAngY_You   end
+        if isnumber(GTab.AddAngY_Other) then entry["AddAngY_P2"] = GTab.AddAngY_Other end
+        if istable(GTab.TryFixPos) and entry["AlPly"] and entry["AlPly"] == 1 then
+            entry["joining"]   = nil
+            entry["TryFixPos"] = GTab.TryFixPos
+        end
+    end
+
+    if GTab.SoundOther then
+        entry["SoundOne"] = nil
+        entry["OnSound"]  = true
+        entry["all_stop"] = true
+        entry["so_2"]     = true
+    end
+
+    return entry
+end
+
+-- ----------------------------------------
+-- Escanear am_animc/ y construir/guardar
+-- todas las entradas de GTabActO y GTabActCoop.
+-- También las inyecta directamente en las tablas live.
+-- ----------------------------------------
+local function ScanAndBuild()
+    local files = file.Find("actmod/am_animc/*", "LUA") or {}
+    FIX.knownExternalKeys = {}
+
+    local builtO  = 0
+    local savedO  = 0
+    local builtC  = 0
+    local savedC  = 0
+    local skipped = 0
+
+    for _, fname in ipairs(files) do
+        if string.sub(fname, -4) == ".lua" then
+            local ok, data = pcall(function()
+                return include("actmod/am_animc/" .. fname)
+            end)
+            if ok and istable(data) then
+                for k, v in pairs(data) do
+                    -- Normalizar key exactamente igual que ActMod
+                    local k2 = string.lower(tostring(k):gsub("%s+$", ""))
+                    local kt = "amod_cumact_" .. k2
+                    FIX.knownExternalKeys[kt] = fname
+
+                    -- ---- GTabActO ----
+                    if A_AM.ActMod.GTabActO[kt] then
+                        local e = A_AM.ActMod.GTabActO[kt]
+                        if e["ID_ACT"] and e["GetName"] then
+                            -- Existe y tiene los campos críticos: snapshot
+                            FIX.protectedGTabActO[kt] = table.Copy(e)
+                            savedO = savedO + 1
+                        else
+                            -- Existe pero incompleta: construir y reemplazar
+                            local entry = BuildGTabActOEntry(k2, v)
+                            if entry then
+                                FIX.protectedGTabActO[kt] = entry
+                                A_AM.ActMod.GTabActO[kt]  = table.Copy(entry)
+                                builtO = builtO + 1
+                            end
+                        end
+                    elseif not FIX.protectedGTabActO[kt] then
+                        -- No existe: construir e inyectar
+                        local entry = BuildGTabActOEntry(k2, v)
+                        if entry then
+                            FIX.protectedGTabActO[kt] = entry
+                            A_AM.ActMod.GTabActO[kt]  = table.Copy(entry)
+                            builtO = builtO + 1
+                        else
+                            skipped = skipped + 1
+                        end
+                    end
+
+                    -- ---- GTabActCoop ----
+                    if istable(v) and istable(v.Coop) then
+                        if A_AM.ActMod.GTabActCoop[kt] then
+                            if not FIX.protectedGTabCoop[kt] then
+                                FIX.protectedGTabCoop[kt] = table.Copy(A_AM.ActMod.GTabActCoop[kt])
+                                savedC = savedC + 1
+                            end
+                        elseif not FIX.protectedGTabCoop[kt] then
+                            local coopEntry = BuildGTabActCoopEntry(kt, v.Coop)
+                            FIX.protectedGTabCoop[kt]   = coopEntry
+                            A_AM.ActMod.GTabActCoop[kt] = table.Copy(coopEntry)
+                            builtC = builtC + 1
+                        end
+                    end
+                end
             else
-                rawset(t, k, v)
+                Log("No se pudo leer: " .. fname .. (ok and "" or (" | " .. tostring(data))), "WARN")
             end
         end
-    }
-    
-    -- NO aplicar metatable ya que podría causar problemas
-    -- En su lugar, monitoreamos activamente
+    end
+
+    Log("Escaneo completo (" .. #files .. " archivos):", "SUCCESS")
+    Log("  GTabActO  - guardadas: " .. savedO .. " | construidas: " .. builtO, "SUCCESS")
+    Log("  GTabActCoop - guardadas: " .. savedC .. " | construidas: " .. builtC, "SUCCESS")
+    if skipped > 0 then Log("  Saltadas (Config invalida): " .. skipped, "WARN") end
+
+    return builtO + savedO, builtC + savedC
 end
 
--- Hook para permitir uso dinámico
-hook.Add("CanUseActMod", "ActMod_Fix_v2_Allow", function(ply, actString)
-    if not FIX.enabled then return end
-    
-    -- Si está en nuestras protegidas pero no en GTabActO, restaurar
-    if FIX.protectedAnims[actString] and not A_AM.ActMod.GTabActO[actString] then
-        Log("Restaurando animación en tiempo real: " .. actString, "WARNING")
-        A_AM.ActMod.GTabActO[actString] = table.Copy(FIX.protectedAnims[actString])
-        return true
-    end
-    
-    -- Si no está registrada pero existe en el modelo
-    if not A_AM.ActMod.GTabActO[actString] then
-        local seq = ply:LookupSequence(actString)
-        if seq > 0 then
-            Log("Registrando dinámicamente: " .. actString, "INFO")
-            local entry = {
-                ID_ACT = actString,
-                GetName = actString,
-                RNAnim = actString,
-                class = 1
-            }
-            A_AM.ActMod.GTabActO[actString] = entry
-            FIX.protectedAnims[actString] = table.Copy(entry)
-            return true
+-- ----------------------------------------
+-- Restaurar entradas faltantes
+-- ----------------------------------------
+local function RestoreMissing()
+    local restoredO = 0
+    local restoredC = 0
+
+    for kt, entry in pairs(FIX.protectedGTabActO) do
+        if not A_AM.ActMod.GTabActO[kt] then
+            A_AM.ActMod.GTabActO[kt] = table.Copy(entry)
+            restoredO = restoredO + 1
         end
+    end
+
+    for kt, entry in pairs(FIX.protectedGTabCoop) do
+        if not A_AM.ActMod.GTabActCoop[kt] then
+            A_AM.ActMod.GTabActCoop[kt] = table.Copy(entry)
+            restoredC = restoredC + 1
+        end
+    end
+
+    if restoredO > 0 then Log("RESTAURADAS GTabActO:    " .. restoredO, "WARN") end
+    if restoredC > 0 then Log("RESTAURADAS GTabActCoop: " .. restoredC, "WARN") end
+
+    return restoredO, restoredC
+end
+
+-- ----------------------------------------
+-- Monitor continuo
+-- ----------------------------------------
+local function StartMonitoring()
+    hook.Remove("Think", "ActMod_Fix_v3_Monitor")
+    hook.Add("Think", "ActMod_Fix_v3_Monitor", function()
+        if CurTime() - FIX.lastCheck < FIX.checkInterval then return end
+        FIX.lastCheck = CurTime()
+        if not A_AM or not A_AM.ActMod then return end
+
+        local curO = table.Count(A_AM.ActMod.GTabActO   or {})
+        local curC = table.Count(A_AM.ActMod.GTabActCoop or {})
+
+        if curO < FIX.lastCountO or curC < FIX.lastCountC then
+            if curO < FIX.lastCountO then
+                Log("ALERTA GTabActO: " .. FIX.lastCountO .. " -> " .. curO, "ERROR")
+            end
+            if curC < FIX.lastCountC then
+                Log("ALERTA GTabActCoop: " .. FIX.lastCountC .. " -> " .. curC, "ERROR")
+            end
+            RestoreMissing()
+            curO = table.Count(A_AM.ActMod.GTabActO   or {})
+            curC = table.Count(A_AM.ActMod.GTabActCoop or {})
+        end
+
+        FIX.lastCountO = table.Count(A_AM.ActMod.GTabActO   or {})
+        FIX.lastCountC = table.Count(A_AM.ActMod.GTabActCoop or {})
+    end)
+    Log("Monitor activo (cada " .. FIX.checkInterval .. "s)", "SUCCESS")
+end
+
+-- ----------------------------------------
+-- Hook en aLoadAllTablAS para restaurar
+-- inmediatamente después de cada reload
+-- ----------------------------------------
+local function HookActModReload()
+    local originalLoad = A_AM.ActMod.aLoadAllTablAS
+    if not isfunction(originalLoad) then
+        Log("No se encontró aLoadAllTablAS para hookear", "WARN")
+        return
+    end
+
+    A_AM.ActMod.aLoadAllTablAS = function(self, ...)
+        local result = {originalLoad(self, ...)}
+        timer.Simple(0.5, function()
+            if not FIX.initialized then return end
+            Log("Reload de ActMod detectado — restaurando y reconstruyendo...", "WARN")
+            RestoreMissing()
+            ScanAndBuild()
+            FIX.lastCountO = table.Count(A_AM.ActMod.GTabActO   or {})
+            FIX.lastCountC = table.Count(A_AM.ActMod.GTabActCoop or {})
+        end)
+        return table.unpack(result)
+    end
+
+    Log("Hook en aLoadAllTablAS instalado", "SUCCESS")
+end
+
+-- ----------------------------------------
+-- Hook CanUseActMod: restaurar en tiempo real
+-- ----------------------------------------
+hook.Add("CanUseActMod", "ActMod_Fix_v3_Allow", function(ply, actString)
+    if not FIX.initialized or not isstring(actString) then return end
+
+    if FIX.protectedGTabActO[actString] and not A_AM.ActMod.GTabActO[actString] then
+        Log("RT-restore GTabActO: " .. actString, "WARN")
+        A_AM.ActMod.GTabActO[actString] = table.Copy(FIX.protectedGTabActO[actString])
+    end
+
+    if FIX.protectedGTabCoop[actString] and not A_AM.ActMod.GTabActCoop[actString] then
+        Log("RT-restore GTabActCoop: " .. actString, "WARN")
+        A_AM.ActMod.GTabActCoop[actString] = table.Copy(FIX.protectedGTabCoop[actString])
     end
 end)
 
--- Inicialización
+-- ----------------------------------------
+-- INICIALIZACIÓN
+-- ----------------------------------------
 WaitForActMod(function()
     Log("========================================", "SUCCESS")
-    Log("ActMod External Animations Fix v2.0", "SUCCESS")
+    Log("ActMod External Animations Fix v3.1", "SUCCESS")
     Log("========================================", "SUCCESS")
-    
-    -- Esperar a que ActMod termine de cargar (después de 6 segundos según logs)
-    timer.Simple(6, function()
-        Log("Iniciando protección...", "INFO")
-        
-        -- Guardar estado actual
-        SaveExternalAnims()
-        FIX.lastCount = table.Count(A_AM.ActMod.GTabActO)
-        
-        Log("Estado inicial: " .. FIX.lastCount .. " animaciones", "INFO")
-        Log("Protegidas: " .. table.Count(FIX.protectedAnims) .. " animaciones externas", "SUCCESS")
-        
-        -- Forzar carga si no hay suficientes externas
-        if table.Count(FIX.protectedAnims) < 60 then
-            Log("Pocas animaciones externas detectadas, forzando carga...", "WARNING")
-            ForceLoadExternals()
+
+    timer.Simple(8, function()
+        if not A_AM or not A_AM.ActMod then
+            Log("ActMod desapareció durante la espera inicial", "ERROR")
+            return
         end
-        
-        -- Iniciar monitoreo
+
+        Log("GTabActO inicial:    " .. table.Count(A_AM.ActMod.GTabActO   or {}), "SUCCESS")
+        Log("GTabActCoop inicial: " .. table.Count(A_AM.ActMod.GTabActCoop or {}), "SUCCESS")
+
+        ScanAndBuild()
+
+        Log("Estado post-scan:", "SUCCESS")
+        Log("  GTabActO:    "           .. table.Count(A_AM.ActMod.GTabActO)   .. " animaciones", "SUCCESS")
+        Log("  GTabActCoop: "           .. table.Count(A_AM.ActMod.GTabActCoop) .. " entradas coop", "SUCCESS")
+        Log("  Protegidas GTabActO:    " .. table.Count(FIX.protectedGTabActO), "SUCCESS")
+        Log("  Protegidas GTabActCoop: " .. table.Count(FIX.protectedGTabCoop), "SUCCESS")
+
+        HookActModReload()
+
+        FIX.lastCountO  = table.Count(A_AM.ActMod.GTabActO   or {})
+        FIX.lastCountC  = table.Count(A_AM.ActMod.GTabActCoop or {})
+        FIX.lastCheck   = CurTime()
+        FIX.initialized = true
+
         StartMonitoring()
-        
+
         Log("Sistema completamente activo", "SUCCESS")
         Log("========================================", "SUCCESS")
     end)
 end)
 
--- Comandos
+-- ----------------------------------------
+-- Comandos de consola
+-- ----------------------------------------
 concommand.Add("actmod_fix_status", function(ply)
     if IsValid(ply) and not ply:IsSuperAdmin() then return end
-    
     Log("========================================")
-    Log("ESTADO DEL FIX v2.0")
-    Log("Total en GTabActO: " .. table.Count(A_AM.ActMod.GTabActO or {}))
-    Log("Protegidas: " .. table.Count(FIX.protectedAnims))
-    Log("Verificación cada: " .. FIX.checkInterval .. "s")
-    
-    local external = 0
-    for k, _ in pairs(A_AM.ActMod.GTabActO or {}) do
-        if IsExternalAnim(k) then external = external + 1 end
-    end
-    Log("Externas activas: " .. external)
+    Log("ESTADO FIX v3.1")
+    Log("Inicializado: " .. tostring(FIX.initialized))
+    Log("GTabActO actual:    " .. table.Count(A_AM.ActMod.GTabActO   or {}))
+    Log("GTabActCoop actual: " .. table.Count(A_AM.ActMod.GTabActCoop or {}))
+    Log("Protegidas GTabActO:    " .. table.Count(FIX.protectedGTabActO))
+    Log("Protegidas GTabActCoop: " .. table.Count(FIX.protectedGTabCoop))
+    Log("Keys externas conocidas: " .. table.Count(FIX.knownExternalKeys))
     Log("========================================")
 end)
 
 concommand.Add("actmod_fix_restore", function(ply)
     if IsValid(ply) and not ply:IsSuperAdmin() then return end
-    Log("Restaurando manualmente...", "INFO")
-    local restored = RestoreMissingAnims()
-    Log("Restauradas: " .. restored, "SUCCESS")
+    Log("Restaurando manualmente...", "WARN")
+    RestoreMissing()
 end)
 
-concommand.Add("actmod_fix_reload", function(ply)
+concommand.Add("actmod_fix_rescan", function(ply)
     if IsValid(ply) and not ply:IsSuperAdmin() then return end
-    Log("Recargando forzadamente...", "INFO")
-    ForceLoadExternals()
-    SaveExternalAnims()
-    Log("Hecho", "SUCCESS")
+    Log("Re-escaneando am_animc/ completo...", "WARN")
+    ScanAndBuild()
+    FIX.lastCountO = table.Count(A_AM.ActMod.GTabActO   or {})
+    FIX.lastCountC = table.Count(A_AM.ActMod.GTabActCoop or {})
+    Log("Listo. GTabActO: " .. FIX.lastCountO .. " | GTabActCoop: " .. FIX.lastCountC, "SUCCESS")
 end)
 
-Log("Fix v2.0 cargado. Comandos: actmod_fix_status, actmod_fix_restore, actmod_fix_reload")
+-- Diagnóstico de una animación específica
+concommand.Add("actmod_fix_check", function(ply, cmd, args)
+    if IsValid(ply) and not ply:IsSuperAdmin() then return end
+    local key = args[1]
+    if not key then
+        Log("Uso: actmod_fix_check <key>  (ej: fivexthirty  o  amod_cumact_fivexthirty)")
+        return
+    end
+    local kt = (string.sub(key, 1, 12) == "amod_cumact_") and key or ("amod_cumact_" .. key)
+    Log("Comprobando: " .. kt)
+    Log("  GTabActO:     " .. (A_AM.ActMod.GTabActO[kt]   and "SI" or "NO"))
+    Log("  GTabActCoop:  " .. (A_AM.ActMod.GTabActCoop[kt] and "SI" or "NO"))
+    Log("  Protegida O:  " .. (FIX.protectedGTabActO[kt]   and "SI" or "NO"))
+    Log("  Protegida C:  " .. (FIX.protectedGTabCoop[kt]   and "SI" or "NO"))
+    Log("  Archivo origen: " .. tostring(FIX.knownExternalKeys[kt]))
+    if A_AM.ActMod.GTabActO[kt] then
+        local e = A_AM.ActMod.GTabActO[kt]
+        Log("  ID_ACT:  " .. tostring(e["ID_ACT"]))
+        Log("  GetName: " .. tostring(e["GetName"]))
+        Log("  RNAnim:  " .. tostring(e["RNAnim"]))
+    end
+end)
+
+Log("Fix v3.1 cargado. Esperando ActMod...")
+Log("Comandos: actmod_fix_status | actmod_fix_restore | actmod_fix_rescan | actmod_fix_check <key>")

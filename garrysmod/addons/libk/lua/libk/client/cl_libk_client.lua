@@ -1,4 +1,12 @@
-LibK.InitPostEntityPromise = Deferred( )
-hook.Add( "InitPostEntity", "LibK_InitPostEntity", function( )
-	LibK.InitPostEntityPromise:Resolve( )
-end )
+-- InitPostEntityPromise is already created and handled in shared/2_sh_libk.lua
+-- which runs before this file on the client. That file:
+--   1. Creates the deferred with `LibK.InitPostEntityPromise or Deferred()` (won't overwrite if already set)
+--   2. Resolves it guarded by getPromiseState == "pending" (safe against double-resolve)
+--   3. Calls hook.Remove after resolving (prevents double-firing under ulib's hook stacking)
+--
+-- The original three lines below were removed because they caused:
+--   - LibK.InitPostEntityPromise = Deferred()  →  unconditionally overwrote the shared deferred
+--   - hook.Add same name "LibK_InitPostEntity"  →  ulib stacks hooks instead of replacing them,
+--     so both the shared handler AND this one fired on InitPostEntity
+--   - second Resolve() call on an already-resolved/rejected deferred  →  crash:
+--     "Tried to resolve an already rejected deferred!"
