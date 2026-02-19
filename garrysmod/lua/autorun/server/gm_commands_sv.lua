@@ -8,6 +8,8 @@ util.AddNetworkString("GM_ExecCommands")
 local gmCommands = {
     deathrun = {
         --ajustes generales
+        "d_walldamage_enabled 0",
+        "push_enabled 0",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
@@ -22,6 +24,8 @@ local gmCommands = {
 
     extremefootballthrowdown = {
         --ajustes generales
+        "d_walldamage_enabled 1",
+        "push_enabled 1",
         "mf_enabled 0",
         "mf_mindamage 0",
         "mf_maxdamage 0",
@@ -33,6 +37,8 @@ local gmCommands = {
 
     guesswho = {
         --ajustes generales
+        "d_walldamage_enabled 0",
+        "push_enabled 0",
         "mf_enabled 0",
         "vault_enabled 1",
         "proximity_deadtalk 0",
@@ -42,6 +48,8 @@ local gmCommands = {
 
     hideandseek = {
         --ajustes generales
+        "d_walldamage_enabled 0",
+        "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 0",
@@ -53,6 +61,8 @@ local gmCommands = {
 
     melonbomber = {
         --ajustes generales
+        "d_walldamage_enabled 0",
+        "push_enabled 0",
         "mf_enabled 0",
         "vault_enabled 0",
         "proximity_deadtalk 1",
@@ -62,6 +72,8 @@ local gmCommands = {
 
     murder = {
         --ajustes generales
+        "d_walldamage_enabled 1",
+        "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 0",
@@ -76,6 +88,8 @@ local gmCommands = {
 
     prop_hunt = {
         --ajustes generales
+        "d_walldamage_enabled 0",
+        "push_enabled 0",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 10",
@@ -87,6 +101,8 @@ local gmCommands = {
 
     sandbox = {
         --ajustes generales
+        "d_walldamage_enabled 1",
+        "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 50",
@@ -103,6 +119,8 @@ local gmCommands = {
 
     stopitslender = {
         --ajustes generales
+        "d_walldamage_enabled 0",
+        "push_enabled 1",
         "mf_enabled 0",
         "vault_enabled 1",
         "proximity_deadtalk 0",
@@ -112,6 +130,8 @@ local gmCommands = {
 
     stopitslenderprxe = {
         --ajustes generales
+        "d_walldamage_enabled 0",
+        "push_enabled 1",
         "mf_enabled 0",
         "vault_enabled 1",
         "proximity_deadtalk 0",
@@ -125,6 +145,8 @@ local gmCommands = {
 
     terrortown = {
         --ajustes generales
+        "d_walldamage_enabled 1",
+        "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 32",
@@ -157,6 +179,8 @@ local gmCommands = {
 
     thehidden = {
         --ajustes generales
+        "d_walldamage_enabled 1",
+        "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
@@ -168,6 +192,8 @@ local gmCommands = {
 
     trashcompactor = {
         --ajustes generales
+        "d_walldamage_enabled 1",
+        "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 32",
@@ -179,6 +205,8 @@ local gmCommands = {
 
     youtoucheditlast = {
         --ajustes generales
+        "d_walldamage_enabled 1",
+        "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 30",
@@ -190,6 +218,8 @@ local gmCommands = {
 
     zombiesurvival = {
         --ajustes generales
+        "d_walldamage_enabled 0",
+        "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 16",
         "mf_maxdamage 32",
