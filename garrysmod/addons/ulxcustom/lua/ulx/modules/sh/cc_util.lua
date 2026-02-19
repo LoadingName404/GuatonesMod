@@ -151,12 +151,16 @@ if (CLIENT) then
     hook.Add("CalcView", "OTS_View", function(ply, pos, ang, fov)
         if not enabled or not ply:Alive() then return end
 
+		if ply:GetNWBool("isBlind", false) then
+    	    return -- no interferir con el sistema de cegado
+    	end
+
         local eyePos = ply:EyePos()
 
         -- posicion camara igual que tu sistema
         local camPos = eyePos
             - camAngles:Forward() * 30
-            + camAngles:Right() * (shoulder * 20)
+            + camAngles:Right() * (shoulder * 15)
             + camAngles:Up() * 5
 
         -- evitar atravesar paredes (mejor mascara)
