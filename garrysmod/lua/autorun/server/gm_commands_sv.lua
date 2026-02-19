@@ -179,7 +179,7 @@ local gmCommands = {
 
     thehidden = {
         --ajustes generales
-        "d_walldamage_enabled 1",
+        "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
