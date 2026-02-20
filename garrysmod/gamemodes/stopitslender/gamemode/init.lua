@@ -1,761 +1,664 @@
 AddCSLuaFile("shared.lua")
 AddCSLuaFile("cl_init.lua")
 AddCSLuaFile("obj_player_extend.lua")
+AddCSLuaFile("cl_halos.lua")
 
 include("shared.lua")
 include("options_server.lua")
 
+-- ============================================================
+-- Resource files
+-- ============================================================
+local a,b = file.Find("materials/models/slenderman/*.*" , "GAME")
+for _, filename in pairs(a) do resource.AddFile("materials/models/slenderman/"..string.lower(filename)) end
+local a,b = file.Find("materials/models/jason278/slender/sheets/*.*" , "GAME")
+for _, filename in pairs(a) do resource.AddFile("materials/models/jason278/slender/sheets/"..string.lower(filename)) end
+local a,b = file.Find("models/slenderman/*.*" , "GAME")
+for _, filename in pairs(a) do resource.AddFile("models/slenderman/"..string.lower(filename)) end
+local a,b = file.Find("models/slender/*.*" , "GAME")
+for _, filename in pairs(a) do resource.AddFile("models/slender/"..string.lower(filename)) end
 
-local a,b = file.Find("materials/models/slenderman/*.*" , "GAME") 
-for _, filename in pairs(a) do
-	resource.AddFile("materials/models/slenderman/"..string.lower(filename))
-end
+GM.IncludeAvalaibleMaps = util.tobool(CreateConVar("slender_includemaps", 1, FCVAR_ARCHIVE + FCVAR_NOTIFY, "Should server look up for other 'slender_' maps?"):GetInt())
+cvars.AddChangeCallback("slender_includemaps", function(cvar, oldvalue, newvalue) GAMEMODE.IncludeAvalaibleMaps = util.tobool(newvalue) end)
 
-local a,b = file.Find("materials/models/jason278/slender/sheets/*.*" , "GAME") 
-for _, filename in pairs(a) do
-	resource.AddFile("materials/models/jason278/slender/sheets/"..string.lower(filename))
-end
+GM.VersusMode = util.tobool(CreateConVar("slender_versusmode", 1, FCVAR_ARCHIVE + FCVAR_NOTIFY, "Allow players to become slenderman at round start."):GetInt())
+cvars.AddChangeCallback("slender_versusmode", function(cvar, oldvalue, newvalue) GAMEMODE.VersusMode = util.tobool(newvalue) end)
 
-local a,b = file.Find("models/slenderman/*.*" , "GAME") 
-for _, filename in pairs(a) do
-	resource.AddFile("models/slenderman/"..string.lower(filename))
-end
-
-local a,b = file.Find("models/slender/*.*" , "GAME") 
-for _, filename in pairs(a) do
-	resource.AddFile("models/slender/"..string.lower(filename))
-end
-
-GM.IncludeAvalaibleMaps = util.tobool( CreateConVar("slender_includemaps", 1, FCVAR_ARCHIVE + FCVAR_NOTIFY, "Should server look up for other 'slender_' maps that are not in the map cycle?"):GetInt() )
-cvars.AddChangeCallback("slender_includemaps", function(cvar, oldvalue, newvalue)
-	GAMEMODE.IncludeAvalaibleMaps = util.tobool( newvalue )
-end)
-
-GM.VersusMode = util.tobool( CreateConVar("slender_versusmode", 1, FCVAR_ARCHIVE + FCVAR_NOTIFY, "Allow players to become slenderman, at the round start. Disable this, if you want to always have bot slenderman."):GetInt() )
-cvars.AddChangeCallback("slender_versusmode", function(cvar, oldvalue, newvalue)
-	GAMEMODE.VersusMode = util.tobool( newvalue )
-end)
-
-resource.AddWorkshop( "171728689" ) //I know it's silly, but just in case
-resource.AddWorkshop( "142020889" ) //slender_forest
-resource.AddWorkshop( "172051449" ) //segments
-resource.AddWorkshop( "179792391" ) //mansion v3
-resource.AddWorkshop( "173885481" ) //outland v3
+resource.AddWorkshop("171728689")
+resource.AddWorkshop("142020889")
+resource.AddWorkshop("172051449")
+resource.AddWorkshop("179792391")
+resource.AddWorkshop("173885481")
 
 resource.AddFile("sound/onetwo.wav")
 resource.AddFile("sound/threefour.wav")
 resource.AddFile("sound/fivesix.wav")
 resource.AddFile("sound/seven.wav")
 
-local a,b = file.Find("sound/camera_static/*.*" , "GAME") 
-for _, filename in pairs(a) do
-	resource.AddFile("sound/camera_static/"..string.lower(filename))
+local a,b = file.Find("sound/camera_static/*.*" , "GAME")
+for _, filename in pairs(a) do resource.AddFile("sound/camera_static/"..string.lower(filename)) end
+
+-- ============================================================
+-- ROUND STATES
+-- ============================================================
+ROUND_WAIT   = 1
+ROUND_PREP   = 2
+ROUND_ACTIVE = 3
+ROUND_POST   = 4
+
+GM.RoundState = ROUND_WAIT
+
+local PREP_TIME  = 15
+local POST_TIME  = 10
+
+util.AddNetworkString("SL_RoundState")
+util.AddNetworkString("SL_RoundResult")
+-- Red de slenders: enviamos tabla de entity indexes a todos los clientes
+util.AddNetworkString("SL_SlenderList")
+
+-- Lista global de slenders (player + bot entity indexes)
+GM.SlenderList = {}
+
+function GM:SyncSlenderList()
+    -- Construir lista: players TEAM_SLENDER + slendy bots
+    self.SlenderList = {}
+    for _, pl in ipairs(team.GetPlayers(TEAM_SLENDER)) do
+        if IsValid(pl) then
+            table.insert(self.SlenderList, pl:EntIndex())
+        end
+    end
+    for _, bot in ipairs(ents.FindByClass("slendy")) do
+        if IsValid(bot) then
+            table.insert(self.SlenderList, bot:EntIndex())
+        end
+    end
+
+    -- Mantener DTEntity(2) con el primero (compatibilidad con código viejo)
+    local first = IsValid(team.GetPlayers(TEAM_SLENDER)[1]) and team.GetPlayers(TEAM_SLENDER)[1]
+        or (IsValid(ents.FindByClass("slendy")[1]) and ents.FindByClass("slendy")[1])
+        or NULL
+    game.GetWorld():SetDTEntity(2, first)
+
+    -- Enviar lista completa a clientes
+    net.Start("SL_SlenderList")
+        net.WriteUInt(#self.SlenderList, 8)
+        for _, idx in ipairs(self.SlenderList) do
+            net.WriteUInt(idx, 16)
+        end
+    net.Broadcast()
 end
 
-RTV_NUM = 0
+function GM:SetRoundState(state)
+    self.RoundState = state
+    net.Start("SL_RoundState")
+        net.WriteUInt(state, 4)
+    net.Broadcast()
+end
 
+function GM:GetRoundState() return self.RoundState end
+
+-- ============================================================
+-- SLENDER COUNT por cantidad de humanos
+-- ============================================================
+function GM:GetNeededSlenderCount()
+    local humans = #team.GetPlayers(TEAM_HUMENS)
+    return math.max(1, math.ceil(humans / 10))
+end
+
+-- ============================================================
+-- DEBUG SYSTEM
+-- ============================================================
+util.AddNetworkString("SL_DebugMsg")
+
+local SL_Debug = CreateConVar("slender_debug", 0, FCVAR_ARCHIVE + FCVAR_NOTIFY, "Enable Stop it Slender debug mode (0=off, 1=on)")
+
+function SL_Log(msg, level)
+    if not SL_Debug:GetBool() then return end
+    local prefix = "[SL-DEBUG]"
+    if level == "warn" then prefix = "[SL-WARN]"
+    elseif level == "error" then prefix = "[SL-ERROR]" end
+    local full = prefix .. " " .. tostring(msg)
+    print(full)
+    -- Send to clients with debug convar
+    net.Start("SL_DebugMsg")
+        net.WriteString(full)
+    net.Broadcast()
+end
+
+-- ============================================================
+-- RTV / VOTING
+-- ============================================================
+RTV_NUM = 0
 GM.RTV_Players = {}
 GM.Voted_Players = {}
-
 UPDATE_MAP_LIST = false
 
-function change_map(pl,cmd,args)
-	
-	if !pl:IsAdmin() then return end
-	
-	local map = args[1]
-	if not map then return end
-	
-	game.ConsoleCommand("changelevel "..map.."\n");
-	
-end
-concommand.Add("admin_changelevel",change_map)
-
-util.AddNetworkString( "UpdateVotes" )
-
-concommand.Add("vote_map",function(pl,cmg,args)
-	
-	if GAMEMODE.Voted_Players[pl:SteamID()] then return end
-	local vote = tonumber(args[1])
-	
-	if not vote then return end
-	if not VOTING then return end
-	
-	if GAMEMODE.Maps[vote] then
-		GAMEMODE.Maps[vote].votes = GAMEMODE.Maps[vote].votes + 1
-
-		net.Start( "UpdateVotes" )
-			net.WriteInt( vote, 32 )
-		net.Broadcast()
-		
-		GAMEMODE.Voted_Players[pl:SteamID()] = true
-	end
-	
-	
+concommand.Add("admin_changelevel", function(pl, cmd, args)
+    if !pl:IsAdmin() then return end
+    local map = args[1]
+    if not map then return end
+    game.ConsoleCommand("changelevel "..map.."\n")
 end)
 
-//Used when player is afk and is slenderman at same time
-concommand.Add("afk_slender",function(pl,cmg,args)
-	
-	if pl:Team() ~= TEAM_SLENDER then return end
-	if !pl:Alive() then return end
-	
-	pl:KillSilent()
-	
-	pl:SetTeam(TEAM_SPECTATOR)
-	
-	timer.Simple(3,function()
-		GAMEMODE:CheckSlenderman()
-	end)
+util.AddNetworkString("UpdateVotes")
 
+concommand.Add("vote_map", function(pl, cmg, args)
+    if GAMEMODE.Voted_Players[pl:SteamID()] then return end
+    local vote = tonumber(args[1])
+    if not vote then return end
+    if not VOTING then return end
+    if GAMEMODE.Maps[vote] then
+        GAMEMODE.Maps[vote].votes = GAMEMODE.Maps[vote].votes + 1
+        net.Start("UpdateVotes") net.WriteInt(vote, 32) net.Broadcast()
+        GAMEMODE.Voted_Players[pl:SteamID()] = true
+    end
 end)
 
-function GM:StartVoting( time )
-	
-	if VOTING then return end
-	
-	VOTING = true
-	
-	for k,v in pairs(player.GetAll()) do
-		v:SendLua("ShowVotingMenu( "..time.." )")
-	end
-	
-	timer.Simple(time,function() if self then self:EndVoting() end end)
-	
+concommand.Add("afk_slender", function(pl, cmg, args)
+    if pl:Team() ~= TEAM_SLENDER then return end
+    if !pl:Alive() then return end
+    pl:KillSilent()
+    pl:SetTeam(TEAM_SPECTATOR)
+    timer.Simple(3, function() GAMEMODE:CheckSlenderman() end)
+end)
 
+function GM:StartVoting(time)
+    if VOTING then return end
+    VOTING = true
+    for k, v in pairs(player.GetAll()) do v:SendLua("ShowVotingMenu("..time..")") end
+    timer.Simple(time, function() if self then self:EndVoting() end end)
 end
 
 function GM:EndVoting()
-	
-	VOTING = false
-	
-	
-	local max = 0
-	local winner = "slender_forest"
-	
-	for ind,tbl in pairs(self.Maps) do
-		local current = tbl.votes
-		if current > max then
-			max = current
-			winner = tbl.map
-		end
-	end
-	
-	TOCHANGE = winner
-
-	for k,v in pairs(player.GetAll()) do
-		v:SendLua("surface.PlaySound(\"buttons/button14.wav\")")
-		v:ChatPrint("Voting has ended! Next map will be "..TOCHANGE)
-	end
+    VOTING = false
+    local max = 0
+    local winner = "slender_forest"
+    for ind, tbl in pairs(self.Maps) do
+        if tbl.votes > max then max = tbl.votes; winner = tbl.map end
+    end
+    TOCHANGE = winner
+    for k, v in pairs(player.GetAll()) do
+        v:SendLua("surface.PlaySound(\\\"buttons/button14.wav\\\")")
+        v:ChatPrint("Voting ended! Next map: "..TOCHANGE)
+    end
 end
 
+-- ============================================================
+-- CHECK / SPAWN SLENDERMEN
+-- ============================================================
 function GM:CheckSlenderman()
-	
-	if #player.GetAll() <= 1 or #team.GetPlayers(TEAM_SLENDER) <= 0 and #ents.FindByClass("slendy") <=0 then
-		local ent = ents.Create( "slendy" )
-		ent:SetPos(self:GetSlendermanSpawn() or vector_origin)
-		ent:Spawn()
-		ent:Activate()
-		print"Slenderman is bot!"
-		game.GetWorld():SetDTEntity(2,ent)
-		//self.LastSlender = ent
-	end
-	
+    if self:GetRoundState() ~= ROUND_ACTIVE then return end
+
+    local needed   = self:GetNeededSlenderCount()
+    local plSlenders = team.GetPlayers(TEAM_SLENDER)
+    local botSlenders = ents.FindByClass("slendy")
+    local current  = #plSlenders + #botSlenders
+
+    SL_Log("CheckSlenderman: needed="..needed.." current="..current.." (players="..#plSlenders.." bots="..#botSlenders..")")
+
+    -- Si hay jugadores humanos disponibles para volverse slender adicional
+    if self.VersusMode and current < needed then
+        -- Buscar humano que no sea el LastSlender para asignar
+        local candidates = {}
+        for _, pl in ipairs(team.GetPlayers(TEAM_HUMENS)) do
+            if IsValid(pl) and !pl:IsBot() and pl ~= self.LastSlender then
+                table.insert(candidates, pl)
+            end
+        end
+        -- Asignar jugadores primero antes de usar bots
+        while current < needed and #candidates > 0 do
+            local idx = math.random(1, #candidates)
+            local chosen = table.remove(candidates, idx)
+            if IsValid(chosen) then
+                chosen:SetTeam(TEAM_SLENDER)
+                game.GetWorld():SetDTEntity(2, chosen)
+                chosen:CollisionRulesChanged()
+                chosen:Spawn()  -- respawn como slender
+                SL_Log("Jugador "..chosen:Nick().." se convierte en Slender adicional (player "..current+1.."/"..(needed)..")")
+                current = current + 1
+            end
+        end
+    end
+
+    -- Rellenar con bots si aún faltan
+    while current < needed do
+        local ent = ents.Create("slendy")
+        ent:SetPos(self:GetSlendermanSpawn() or vector_origin)
+        ent:Spawn()
+        ent:Activate()
+        SL_Log("Slender bot creado. Total: "..(current+1).."/"..needed)
+        current = current + 1
+    end
+
+    -- Sincronizar lista con clientes
+    self:SyncSlenderList()
 end
 
-//If you want to add maps on fly or if you are one of these lazy server owners. 
+-- ============================================================
+-- MAP UTILS
+-- ============================================================
 function GM:CheckUnlistedMaps()
-	
-	if !self.IncludeAvalaibleMaps then return end
-	
-	local needed_maps = {}
-	local all_maps = file.Find( "maps/*.bsp", "GAME" )
-	
-	for _,mapname in pairs( all_maps ) do
-		if string.find( mapname, "slender_" ) then
-			local cleanname = string.sub(mapname, 1, -5)
-			table.insert( needed_maps, cleanname )
-		end
-	end
-	
-	local current_maps = {}
-	
-	for k,v in pairs( self.Maps ) do
-		if v and v.map then
-			table.insert( current_maps, v.map )
-		end
-	end
-	
-	for k, v in pairs( needed_maps ) do
-		if !table.HasValue( current_maps, v ) then
-			self.Maps[ #self.Maps + 1 ] = {map = v, votes = 0}
-			UPDATE_MAP_LIST = true
-		end
-	end
-		
+    if !self.IncludeAvalaibleMaps then return end
+    local needed_maps = {}
+    for _, mapname in pairs(file.Find("maps/*.bsp", "GAME")) do
+        if string.find(mapname, "slender_") then
+            table.insert(needed_maps, string.sub(mapname, 1, -5))
+        end
+    end
+    local current_maps = {}
+    for k, v in pairs(self.Maps) do
+        if v and v.map then table.insert(current_maps, v.map) end
+    end
+    for k, v in pairs(needed_maps) do
+        if !table.HasValue(current_maps, v) then
+            self.Maps[#self.Maps + 1] = {map = v, votes = 0}
+            UPDATE_MAP_LIST = true
+        end
+    end
 end
 
 function GM:Initialize()
-	
-	if self.NightMaps and self.NightMaps[game.GetMap()] then
-		self.Night = true
-		self:SetNight(self:IsNight())
-	end
-	
-	self:CheckUnlistedMaps()
-	
+    if self.NightMaps and self.NightMaps[game.GetMap()] then
+        self.Night = true
+        self:SetNight(self:IsNight())
+    end
+    self:CheckUnlistedMaps()
+    self:StartWaitingPhase()
 end
 
-function GM:GetSlendermanSpawn()
-	
-	if self.SlenderSpawn[game.GetMap()] then
-		return self.SlenderSpawn[game.GetMap()][math.random(1,#self.SlenderSpawn[game.GetMap()])]
-	end
-	
-	local spawns = ents.FindByClass("slender_spawn")
-	
-	if #spawns > 0 then
-		return spawns[math.random(1,#spawns)]:GetPos()+vector_up*2
-	end
-	
-	return 	
+-- ============================================================
+-- FASES DE RONDA
+-- ============================================================
+function GM:StartWaitingPhase()
+    self:SetRoundState(ROUND_WAIT)
+    ENDROUND = false
+    SL_Log("Fase: WAITING")
+    for k, v in pairs(player.GetAll()) do v:ChatPrint("[Stop it, Slender!] Esperando jugadores...") end
+
+    timer.Create("slender_waitcheck", 2, 0, function()
+        if GAMEMODE:GetRoundState() ~= ROUND_WAIT then
+            timer.Remove("slender_waitcheck")
+            return
+        end
+        if #player.GetAll() >= 2 then
+            timer.Remove("slender_waitcheck")
+            GAMEMODE:StartPrepPhase()
+        end
+    end)
 end
 
-//Actually it was really stupid idea to avoid adding this from begining
-function GM:GetDefaultPageSpawns()
-	
-	//check for custom model shit and etc
-	
-	local mdl = ents.FindByClass( "page_model" )
-	
-	if #mdl > 0 then
-		local info = mdl[1]
-		
-		if info and info:IsValid() then
-			
-			if info.PageModel then
-				self.OverrideModel = info.PageModel
-			end
-			
-			if info.PageSkin then
-				self.OverrideSkin = info.PageSkin
-			end
-			
-		end
-		
-	end
-	
-	if not self.Pages[game.GetMap()] then
-		
-		//check if we actually have any stuff to collect
-		local spawns = ents.FindByClass( "page_spawn" )
-				
-		if #spawns > 0 then
-			
-			local map = game.GetMap()
-			self.Pages[map] = {}
-			
-			for _, page in pairs( spawns ) do
+function GM:StartPrepPhase()
+    self:SetRoundState(ROUND_PREP)
+    ENDROUND = false
+    SL_Log("Fase: PREP ("..PREP_TIME.."s)")
+    for k, v in pairs(player.GetAll()) do
+        v:ChatPrint("[Stop it, Slender!] La ronda comienza en "..PREP_TIME.." segundos...")
+    end
+    timer.Create("slender_prep2begin", PREP_TIME, 1, function()
+        GAMEMODE:BeginRound()
+    end)
+end
 
-				if page and page:IsValid() and page.Number then
-					
-					self.Pages[map][page.Number] = self.Pages[map][page.Number] or {}
-					local toadd = { page:GetPos(), page:GetAngles() }
-					
-					table.insert( self.Pages[map][page.Number], toadd )
-					
-				end
-			end
-		
-		end
-				
-	end
-	
+function GM:BeginRound()
+    self:SetRoundState(ROUND_ACTIVE)
+    ENDROUND = false
+    SL_Log("Fase: ACTIVE")
+
+    game.CleanUpMap()
+    self:InitPostEntity()
+
+    -- Reset jugadores
+    for k, v in pairs(player.GetAll()) do
+        v:SetTeam(TEAM_SPECTATOR)
+        self:PlayerInitialSpawn(v)
+        v:Spawn()
+    end
+
+    SLENDER_TELEPORT_STEP = DEFAULT_SLENDER_TELEPORT_STEP
+    SLENDER_TELEPORT_FREQUENCY = DEFAULT_SLENDER_TELEPORT_FREQUENCY
+
+    -- Check slender después de que VersusMode tenga tiempo de asignar
+    local check_time = self.VersusMode and 20 or 5
+    timer.Simple(check_time, function()
+        GAMEMODE:CheckSlenderman()
+    end)
+end
+
+function GM:EndRoundResult(winner)
+    if ENDROUND then return end
+    ENDROUND = true
+    self:SetRoundState(ROUND_POST)
+    SL_Log("Fase: POST, ganador: "..tostring(winner))
+
+    net.Start("SL_RoundResult")
+        net.WriteString(winner)
+    net.Broadcast()
+
+    if winner == "slender" then
+        for k, v in ipairs(player.GetAll()) do v:ChatPrint("Slenderman ha detenido a los humanos!") end
+    else
+        for k, v in ipairs(player.GetAll()) do v:ChatPrint("Los humanos han escapado de Slenderman!") end
+    end
+
+    timer.Simple(POST_TIME, function()
+        if GAMEMODE:GetRoundState() == ROUND_POST then
+            GAMEMODE:RestartRound()
+        end
+    end)
 end
 
 function GM:RestartRound()
+    if TOCHANGE then
+        RunConsoleCommand("changelevel", TOCHANGE)
+        timer.Simple(10, function() RunConsoleCommand("changelevel", "slender_forest") end)
+        return
+    end
+    self.SlenderList = {}
+    game.CleanUpMap()
+    for k, v in pairs(player.GetAll()) do
+        v:SetTeam(TEAM_SPECTATOR)
+        self:PlayerInitialSpawn(v)
+        v:Spawn()
+    end
+    self:StartPrepPhase()
+end
 
-	if TOCHANGE then
-		RunConsoleCommand("changelevel",TOCHANGE)
-		//just to prevent round from getting stuck, in case if map is missing
-		timer.Simple( 10, function() RunConsoleCommand("changelevel","slender_forest") end )
-		return
-	end
+-- ============================================================
+-- SPAWN HELPERS
+-- ============================================================
+function GM:GetSlendermanSpawn()
+    if self.SlenderSpawn[game.GetMap()] then
+        return self.SlenderSpawn[game.GetMap()][math.random(1, #self.SlenderSpawn[game.GetMap()])]
+    end
+    local spawns = ents.FindByClass("slender_spawn")
+    if #spawns > 0 then return spawns[math.random(1, #spawns)]:GetPos() + vector_up * 2 end
+    return
+end
 
-	game.CleanUpMap()
-	self:InitPostEntity()
-	
-	for k, v in pairs(player.GetAll()) do
-		v:SetTeam(TEAM_SPECTATOR)
-		self:PlayerInitialSpawn(v)
-		v:Spawn()
-	end
-	
-	SLENDER_TELEPORT_STEP = DEFAULT_SLENDER_TELEPORT_STEP
-	SLENDER_TELEPORT_FREQUENCY = DEFAULT_SLENDER_TELEPORT_FREQUENCY
-	
+function GM:GetDefaultPageSpawns()
+    local mdl = ents.FindByClass("page_model")
+    if #mdl > 0 then
+        local info = mdl[1]
+        if info and info:IsValid() then
+            if info.PageModel then self.OverrideModel = info.PageModel end
+            if info.PageSkin  then self.OverrideSkin  = info.PageSkin  end
+        end
+    end
+    if not self.Pages[game.GetMap()] then
+        local spawns = ents.FindByClass("page_spawn")
+        if #spawns > 0 then
+            local map = game.GetMap()
+            self.Pages[map] = {}
+            for _, page in pairs(spawns) do
+                if page and page:IsValid() and page.Number then
+                    self.Pages[map][page.Number] = self.Pages[map][page.Number] or {}
+                    table.insert(self.Pages[map][page.Number], {page:GetPos(), page:GetAngles()})
+                end
+            end
+        end
+    end
 end
 
 function GM:InitPostEntity()
-	
-	ROUNDTIME = CurTime()
-	ENDROUND = false
-	
-	game.GetWorld():SetDTInt( 1, 0 )
-	
-	FIRST_PAGE = false
-	
-	self:CreateFlashLight()
-	
-	local check_time = self.VersusMode and 20 or 5
-	
-	timer.Simple( check_time, function()
-		GAMEMODE:CheckSlenderman()
-	end)
-	
-	//just in case
-	for k,v in pairs(ents.FindByClass("prop_physics*")) do
-		if IsValid(v) then
-			v:CollisionRulesChanged()
-		end
-	end
+    ROUNDTIME = CurTime()
+    ENDROUND  = false
+    game.GetWorld():SetDTInt(1, 0)
+    FIRST_PAGE = false
+    self:CreateFlashLight()
+    self.SlenderList = {}
 
-	for k,v in pairs(ents.FindByClass("prop_dynamic")) do
-		if v:GetModel() == "models/slender/sheet.mdl" then
-			v:Remove()
-		end
-	end
-	
-	if self.MapPostEntity[game.GetMap()] then
-		self.MapPostEntity[game.GetMap()]()
-	end
-	
-	//check for map placed page spawns
-	self:GetDefaultPageSpawns()
-	
-	if not self.Pages[game.GetMap()] then return end
-	
-	for i=1, #self.Pages[game.GetMap()] do
-		local pagetbl = self.Pages[game.GetMap()][i]
-		
-		local postbl = pagetbl[math.random(1,#pagetbl)]
-		
-		local pos,ang = postbl[1], postbl[2]
-				
-		if pos and ang then
-			local ent = ents.Create( "page" )
-			ent:SetPos(pos)
-			ent:SetAngles(ang)
-			ent:Spawn()
-			ent:Activate()
-		end
-		
-	end
-	
-	game.GetWorld():SetDTInt( 0, #ents.FindByClass("page") )
-	
-	
-	
+    for k, v in pairs(ents.FindByClass("prop_physics*")) do
+        if IsValid(v) then v:CollisionRulesChanged() end
+    end
+    for k, v in pairs(ents.FindByClass("prop_dynamic")) do
+        if v:GetModel() == "models/slender/sheet.mdl" then v:Remove() end
+    end
+    if self.MapPostEntity[game.GetMap()] then self.MapPostEntity[game.GetMap()]() end
+    self:GetDefaultPageSpawns()
+    if not self.Pages[game.GetMap()] then return end
+
+    for i = 1, #self.Pages[game.GetMap()] do
+        local pagetbl = self.Pages[game.GetMap()][i]
+        local postbl  = pagetbl[math.random(1, #pagetbl)]
+        local pos, ang = postbl[1], postbl[2]
+        if pos and ang then
+            local ent = ents.Create("page")
+            ent:SetPos(pos) ent:SetAngles(ang)
+            ent:Spawn() ent:Activate()
+        end
+    end
+    game.GetWorld():SetDTInt(0, #ents.FindByClass("page"))
 end
 
-util.AddNetworkString( "InitialSpawn" )
+util.AddNetworkString("InitialSpawn")
 
 GM.LastSlender = nil
-function GM:PlayerInitialSpawn( pl )
 
-	if CurTime() - ROUNDTIME <= 2*60 or #player.GetAll() <= 1 then
-	
-		if #player.GetAll() > 1 and #team.GetPlayers(TEAM_SLENDER) <= 0 and #ents.FindByClass("slendy") <=0 then
-		
-			local slendy = player.GetAll()[math.random(1,#player.GetAll())]
-					
-			if self.VersusMode and !pl:IsBot() and self.LastSlender ~= pl then
-				pl:SetTeam(TEAM_SLENDER)
-				self.LastSlender = pl
-				game.GetWorld():SetDTEntity(2,pl)
-				pl:CollisionRulesChanged()
-			else
-				pl:SetTeam(TEAM_HUMENS)
-				pl:CollisionRulesChanged()
-			end
-			
-		else
-			pl:SetTeam(TEAM_HUMENS)
-			pl:CollisionRulesChanged()			
-		end
-		
-	else
-		pl:SetTeam(TEAM_SPECTATOR)
-		pl:CollisionRulesChanged()
-	end
-	
-	pl:SetCustomCollisionCheck(true)
+function GM:PlayerInitialSpawn(pl)
+    -- Solo asignar roles si la ronda esta activa
+    if self:GetRoundState() == ROUND_ACTIVE and (CurTime() - ROUNDTIME <= 2*60 or #player.GetAll() <= 1) then
+        local needed   = self:GetNeededSlenderCount()
+        local plSlenders = team.GetPlayers(TEAM_SLENDER)
+        local botSlenders = ents.FindByClass("slendy")
+        local currentSlenderCount = #plSlenders + #botSlenders
 
-	pl:SetFrags(0)
-	pl:SetDeaths(0)
-	
-	pl:SetPages( 0 )
+        -- ¿Necesitamos mas slenders de jugador?
+        if currentSlenderCount < needed and self.VersusMode and !pl:IsBot() and self.LastSlender ~= pl then
+            pl:SetTeam(TEAM_SLENDER)
+            self.LastSlender = pl
+            game.GetWorld():SetDTEntity(2, pl)
+            pl:CollisionRulesChanged()
+            SL_Log("PlayerInitialSpawn: "..pl:Nick().." -> SLENDER ("..currentSlenderCount+1.."/"..(needed)..")")
+        else
+            pl:SetTeam(TEAM_HUMENS)
+            pl:CollisionRulesChanged()
+            SL_Log("PlayerInitialSpawn: "..pl:Nick().." -> HUMANO")
+        end
+    else
+        pl:SetTeam(TEAM_SPECTATOR)
+        pl:CollisionRulesChanged()
+    end
 
-	net.Start( "InitialSpawn" )
-	net.Send(pl)
-	
-	pl:UpdateMaps()
-	
-	pl:SendLua("FixMotionBlur()")
+    pl:SetCustomCollisionCheck(true)
+    pl:SetFrags(0)
+    pl:SetDeaths(0)
+    pl:SetPages(0)
+
+    net.Start("InitialSpawn") net.Send(pl)
+    pl:UpdateMaps()
+    pl:SendLua("FixMotionBlur()")
 end
 
-function GM:PlayerSpray(pl)
-	return true
+function GM:PlayerSpray(pl) return true end
+
+function GM:PlayerSpawn(pl)
+    local name = pl:GetInfo("cl_playermodel")
+    local modelname = player_manager.TranslatePlayerModel(#name == 0 and "models/player/kleiner.mdl" or name)
+    local lowermodelname = string.lower(modelname)
+
+    if lowermodelname == "models/player/zombie_classic.mdl" or lowermodelname == "models/player/chell.mdl" then
+        lowermodelname = "models/player/kleiner.mdl"
+    end
+
+    pl:SetModel(lowermodelname)
+    pl:SetCanZoom(false)
+    pl:Freeze(false)
+
+    if pl:Team() == TEAM_HUMENS then
+        pl:ResetBones()
+        pl:SetRenderMode(RENDERMODE_NORMAL)
+        pl:StripWeapons()
+        pl:ShouldDropWeapon(false)
+        pl:SprintEnable()
+        pl:UnSpectate()
+        pl:SetWalkSpeed(125) pl:SetRunSpeed(190) pl:SetJumpPower(160)
+        pl:SetHealth(100)    pl:SetMaxHealth(100)
+        pl:SetupBattery()
+        pl:Give("camera")
+        pl:ChatPrint("Tired of current map? Type !rtv to rock the vote!")
+    end
+
+    if pl:Team() == TEAM_SLENDER then
+        pl:SetDSP(0)
+        pl:SetModel("models/slenderman/slenderman.mdl")
+        for i = 1, 2 do
+            for k, v in pairs(self.SlenderBoneMods) do
+                local bone = pl:LookupBone(k)
+                if (!bone) then continue end
+                pl:ManipulateBoneScale(bone, v.scale)
+                pl:ManipulateBoneAngles(bone, v.angle)
+                pl:ManipulateBonePosition(bone, v.pos)
+            end
+        end
+        pl:StripWeapons()
+        pl:ShouldDropWeapon(false)
+        pl:SprintEnable()
+        pl:UnSpectate()
+        pl:SetWalkSpeed(260) pl:SetRunSpeed(260) pl:SetJumpPower(210)
+        pl:SetHealth(10000)  pl:SetMaxHealth(10000)
+        pl:Give("slenderman")
+        pl:SetPos(self:GetSlendermanSpawn() or vector_origin)
+        -- Sincronizar lista de slenders al servidor
+        timer.Simple(0.1, function() GAMEMODE:SyncSlenderList() end)
+    end
+
+    if pl:Team() == TEAM_SPECTATOR then
+        pl:SetDSP(0)
+        pl:ResetBones()
+        pl:KillSilent()
+    end
+
+    pl:CollisionRulesChanged()
 end
 
-//DSP:
-// 115, 117, 125
-
-function GM:PlayerSpawn( pl )
-
-	local name = pl:GetInfo("cl_playermodel")
-	local modelname = player_manager.TranslatePlayerModel(#name == 0 and "models/player/kleiner.mdl" or name)
-	local lowermodelname = string.lower(modelname)
-			
-	if lowermodelname == "models/player/zombie_classic.mdl" or lowermodelname == "models/player/chell.mdl" then
-		lowermodelname = "models/player/kleiner.mdl"
-	end
-			
-	pl:SetModel(lowermodelname)
-	pl:SetCanZoom(false)
-	pl:Freeze(false)
-
-	
-	if pl:Team() == TEAM_HUMENS then
-	
-		//pl:SetDSP(115)//115
-		
-		pl:ResetBones()
-		pl:SetRenderMode(RENDERMODE_NORMAL)
-		pl:StripWeapons()
-		pl:ShouldDropWeapon( false )
-		pl:SprintEnable()
-
-		pl:UnSpectate()
-
-		pl:SetWalkSpeed(125)
-		pl:SetRunSpeed(190)
-		
-		pl:SetJumpPower(160)
-			
-		pl:SetHealth( 100 )
-		pl:SetMaxHealth( 100 )
-		
-		pl:SetupBattery()
-		
-		pl:Give("camera")
-		
-		pl:ChatPrint("Tired of current map? Type !rtv to rock the vote!")
-	end
-	
-	if pl:Team() == TEAM_SLENDER then
-		
-		pl:SetDSP(0)
-		
-		pl:SetModel("models/slenderman/slenderman.mdl")
-		
-		for i=1, 2 do
-			for k, v in pairs( self.SlenderBoneMods ) do
-				local bone = pl:LookupBone(k)
-				if (!bone) then continue end
-				pl:ManipulateBoneScale( bone, v.scale  )
-				pl:ManipulateBoneAngles( bone, v.angle  )
-				pl:ManipulateBonePosition( bone, v.pos  )
-			end
-		end
-		
-		pl:StripWeapons()
-		pl:ShouldDropWeapon( false )
-		pl:SprintEnable()
-
-		pl:UnSpectate()
-
-		pl:SetWalkSpeed(260)
-		pl:SetRunSpeed(260)
-		
-		pl:SetJumpPower(210)
-			
-		pl:SetHealth( 10000 )
-		pl:SetMaxHealth( 10000 )
-		
-		pl:Give("slenderman")
-		
-		pl:SetPos(self:GetSlendermanSpawn() or vector_origin)
-		
-	end
-	
-	if pl:Team() == TEAM_SPECTATOR then
-	
-		pl:SetDSP(0)
-		pl:ResetBones()
-		pl:KillSilent()
-	
-	end
-	
-	pl:CollisionRulesChanged()
-	
-end
-
-function GM:AllowPlayerPickup( pl, ent)
-	return self.PickupProps[game.GetMap()] and ent:GetModel() == self.PickupProps[game.GetMap()] and pl:Team() == TEAM_HUMENS
+function GM:AllowPlayerPickup(pl, ent)
+    return self.PickupProps[game.GetMap()] and ent:GetModel() == self.PickupProps[game.GetMap()] and pl:Team() == TEAM_HUMENS
 end
 
 function GM:SetNight(bl)
-
-	self.Night = bl
-	
-	SetGlobalBool("night", self.Night)
-	
-	if bl then
-		local skypaints = ents.FindByClass("env_skypaint")
-		
-		local env_skypaint
-		if #skypaints > 0 then
-			env_skypaint = skypaints[1]
-		else
-			env_skypaint = ents.Create("env_skypaint")
-			env_skypaint:Spawn()
-			env_skypaint:Activate()
-		end
-
-		env_skypaint:SetTopColor(Vector(0,0,0))
-		env_skypaint:SetBottomColor(Vector(0,0,0))
-		env_skypaint:SetDuskIntensity(0)
-		env_skypaint:SetSunColor(Vector(0,0,0))
-		env_skypaint:SetStarScale(1.1)
-	
-	
-		game.ConsoleCommand("sv_skyname painted\n");
-		
-		timer.Simple(1,function() engine.LightStyle(0,"a") end)
-	end
-	
+    self.Night = bl
+    SetGlobalBool("night", self.Night)
+    if bl then
+        local skypaints = ents.FindByClass("env_skypaint")
+        local env_skypaint
+        if #skypaints > 0 then env_skypaint = skypaints[1]
+        else
+            env_skypaint = ents.Create("env_skypaint")
+            env_skypaint:Spawn() env_skypaint:Activate()
+        end
+        env_skypaint:SetTopColor(Vector(0,0,0))
+        env_skypaint:SetBottomColor(Vector(0,0,0))
+        env_skypaint:SetDuskIntensity(0)
+        env_skypaint:SetSunColor(Vector(0,0,0))
+        env_skypaint:SetStarScale(1.1)
+        game.ConsoleCommand("sv_skyname painted\n")
+        timer.Simple(1, function() engine.LightStyle(0, "a") end)
+    end
 end
 
-function GM:IsNight()
-	return self.Night or false
-end
+function GM:IsNight() return self.Night or false end
 
-function GM:PlayerReady ( pl )
-	if self:IsNight() then
-		pl:SendLua("SetGlobalBool(\"night\", true)")
-	end
+function GM:PlayerReady(pl)
+    if self:IsNight() then pl:SendLua("SetGlobalBool(\\\"night\\\", true)") end
+    -- Reenviar lista de slenders al jugador que se conecta
+    timer.Simple(0.5, function() if IsValid(pl) then GAMEMODE:SyncSlenderList() end end)
 end
 
 function GM:CreateFlashLight()
-	local ent = ents.Create("env_projectedtexture")
-	if ent:IsValid() then
-		ent:SetLocalPos(Vector(16000, 16000, 16000))
-		ent:SetKeyValue("enableshadows", 1)
-		ent:SetKeyValue("farz", 500)//1024
-		ent:SetKeyValue("nearz", 8)
-		ent:SetKeyValue("lightfov", 70)//60
-		ent:SetKeyValue("lightcolor", "205 205 205 115")
-		ent:Spawn()
-		ent:Activate()
-		ent:Input("SpotlightTexture", NULL, NULL, "effects/flashlight001")		
-
-		game.GetWorld():SetDTEntity(0,ent)
-	end
-	//second one
-	local ent = ents.Create("env_projectedtexture")
-	if ent:IsValid() then
-		ent:SetLocalPos(Vector(16000, 16000, 16000))
-		ent:SetKeyValue("enableshadows", 1)
-		ent:SetKeyValue("farz", 684)//1024
-		ent:SetKeyValue("nearz", 8)
-		ent:SetKeyValue("lightfov", 20)//60
-		ent:SetKeyValue("lightcolor", "255 255 255 255")
-		ent:Spawn()
-		ent:Activate()
-		ent:Input("SpotlightTexture", NULL, NULL, "effects/flashlight001")
-
-		game.GetWorld():SetDTEntity(1,ent)
-	end
-	//slender
-	local ent = ents.Create("env_projectedtexture")
-	if ent:IsValid() then
-		ent:SetLocalPos(Vector(16000, 16000, 16000))
-		ent:SetKeyValue("enableshadows", 0)
-		ent:SetKeyValue("farz", 2048)//1024
-		ent:SetKeyValue("nearz", 8)
-		ent:SetKeyValue("lightfov", 90)//60
-		ent:SetKeyValue("lightcolor", "255 55 55 255")
-		ent:Spawn()
-		ent:Input("SpotlightTexture", NULL, NULL, "effects/flashlight001")
-
-		game.GetWorld():SetDTEntity(3,ent)
-	end
-	
+    local function makeProjected(pos, enableshadows, farz, fov, color)
+        local ent = ents.Create("env_projectedtexture")
+        if not ent:IsValid() then return end
+        ent:SetLocalPos(pos or Vector(16000, 16000, 16000))
+        ent:SetKeyValue("enableshadows", enableshadows)
+        ent:SetKeyValue("farz", farz)
+        ent:SetKeyValue("nearz", 8)
+        ent:SetKeyValue("lightfov", fov)
+        ent:SetKeyValue("lightcolor", color)
+        ent:Spawn() ent:Activate()
+        ent:Input("SpotlightTexture", NULL, NULL, "effects/flashlight001")
+        return ent
+    end
+    game.GetWorld():SetDTEntity(0, makeProjected(nil, 1, 500,  70,  "205 205 205 115"))
+    game.GetWorld():SetDTEntity(1, makeProjected(nil, 1, 684,  20,  "255 255 255 255"))
+    makeProjected(nil, 0, 2048, 90, "255 55 55 255")  -- slender light, no need to store
 end
 
-function GM:PlayerCanHearPlayersVoice( pListener, pTalker )
-	
-	local sv_alltalk = GetConVar( "sv_alltalk" )
-	
-	local alltalk = sv_alltalk:GetInt()
-	if ( alltalk > 0 ) then return true, alltalk == 2 end
-
-	if pTalker:Team() == TEAM_HUMENS and pListener:Team() == TEAM_HUMENS then
-		return true, true //3d for humans
-	end
-	
-	if pTalker:Team() == TEAM_HUMENS and pListener:Team() == TEAM_SLENDER then
-		return true, false
-	end
-	
-	if pTalker:Team() == TEAM_HUMENS and pListener:Team() == TEAM_SPECTATOR then
-		return true, false
-	end
-	
-	if pTalker:Team() == TEAM_SPECTATOR and pListener:Team() == TEAM_HUMENS then
-		return false, false
-	end
-	
-	if pTalker:Team() == TEAM_SPECTATOR and pListener:Team() == TEAM_SLENDER then
-		return true, false
-	end
-	
-	return pListener:Team() == pTalker:Team(), false
-	
+function GM:PlayerCanHearPlayersVoice(pListener, pTalker)
+    local sv_alltalk = GetConVar("sv_alltalk")
+    local alltalk = sv_alltalk:GetInt()
+    if (alltalk > 0) then return true, alltalk == 2 end
+    if pTalker:Team() == TEAM_HUMENS and pListener:Team() == TEAM_HUMENS   then return true, true end
+    if pTalker:Team() == TEAM_HUMENS and pListener:Team() == TEAM_SLENDER  then return true, false end
+    if pTalker:Team() == TEAM_HUMENS and pListener:Team() == TEAM_SPECTATOR then return true, false end
+    if pTalker:Team() == TEAM_SPECTATOR and pListener:Team() == TEAM_HUMENS then return false, false end
+    if pTalker:Team() == TEAM_SPECTATOR and pListener:Team() == TEAM_SLENDER then return true, false end
+    return pListener:Team() == pTalker:Team(), false
 end
 
-function GM:CanPlayerSuicide( ply )
-	
-	return ply:Team() ~= TEAM_SLENDER
-	
-end
+function GM:CanPlayerSuicide(ply) return ply:Team() ~= TEAM_SLENDER end
+function GM:PlayerDeathSound() return true end
 
-function GM:PlayerDeathSound()
-	return true
-end 
+function GM:DoPlayerDeath(ply, attacker, dmginfo)
+    ply:CreateRagdoll()
+    ply:SetTeam(TEAM_SPECTATOR)
+    ply:CollisionRulesChanged()
+    ply:Spectate(OBS_MODE_ROAMING)
+    ply:Freeze(false)
+    sound.Play(self.DeathSounds[math.random(1, #self.DeathSounds)], ply:GetPos(), 500, 100, 1)
+    -- Sync slender list (ply puede haber sido slender)
+    timer.Simple(0.1, function() GAMEMODE:SyncSlenderList() end)
 
-function GM:DoPlayerDeath( ply, attacker, dmginfo )
-	
-	ply:CreateRagdoll()
-	
-	ply:SetTeam(TEAM_SPECTATOR)	
-	
-	ply:CollisionRulesChanged()
-	
-	ply:Spectate(OBS_MODE_ROAMING)
-	
-	ply:Freeze(false)
-	
-	sound.Play( self.DeathSounds[math.random(1,#self.DeathSounds)], ply:GetPos(), 500, 100, 1 )
-	
-	local humens = team.GetPlayers(TEAM_HUMENS)
-	
-	if #humens <= 0 then
-		
-		for k,v in ipairs(player.GetAll()) do
-			v:ChatPrint("Slenderman has stopped silly humens! Restarting round...")
-		end
-		
-		ENDROUND = true
-		
-		timer.Simple(5,function() if ENDROUND then GAMEMODE:RestartRound() end end)
-		
-	end
-	
+    local humens = team.GetPlayers(TEAM_HUMENS)
+    if #humens <= 0 then self:EndRoundResult("slender") end
 end
 
 function GM:PlayerDisconnected(pl)
-
-	if pl:Team() == TEAM_SLENDER then
-		timer.Simple(3,function()
-			self:CheckSlenderman()
-		end)
-	end
-	
-	timer.Simple(1, function()
-	
-		local humens = team.GetPlayers(TEAM_HUMENS)
-		if #humens <= 0 then
-			
-			for k,v in ipairs(player.GetAll()) do
-				v:ChatPrint("Slenderman has stopped silly humens! Restarting round...")
-			end
-			
-			ENDROUND = true
-			
-			timer.Simple(5,function() if ENDROUND then GAMEMODE:RestartRound() end end)
-			
-		end
-	end)
-	
+    if pl:Team() == TEAM_SLENDER then
+        timer.Simple(3, function() self:CheckSlenderman() end)
+    end
+    timer.Simple(1, function()
+        GAMEMODE:SyncSlenderList()
+        local humens = team.GetPlayers(TEAM_HUMENS)
+        if #humens <= 0 then self:EndRoundResult("slender") end
+    end)
 end
 
-function GM:PlayerDeath( Victim, Inflictor, Attacker )
+function GM:PlayerDeath(Victim, Inflictor, Attacker) end
 
-end
+hook.Add("PlayerShouldTaunt", "Disable Acts", function(ply) return false end)
 
-hook.Add( "PlayerShouldTaunt", "Disable Acts", function( ply )
-    return false
-end )
-
-function GM:PlayerDeathThink( pl )
-	
-	if pl:Team() ~= TEAM_SPECTATOR then return end
-	
-	if pl:KeyPressed( IN_ATTACK ) then
-	
-		pl.Spectated = (pl.Spectated or 0) + 1
-		
-		local tospec = {}
-		for k, v in pairs(team.GetPlayers(TEAM_HUMENS)) do
-			if v:Alive() then 
-				table.insert(tospec, v) 
-			end
-		end
-		tospec = table.Add( tospec , ents.FindByClass("slendy") )
-		tospec = table.Add( tospec , team.GetPlayers(TEAM_SLENDER) )
-		
-		local spec = tospec[pl.Spectated]
-		
-		if spec then
-			if spec:IsPlayer() then
-				pl:Spectate(OBS_MODE_IN_EYE)
-			else
-				pl:Spectate(OBS_MODE_CHASE)
-			end
-			
-			pl:SpectateEntity(spec)
-		else
-			pl:Spectate(OBS_MODE_ROAMING)
-			pl:SpectateEntity(NULL)
-			pl.Spectated = nil
-		end
-		
-	end
-	
+function GM:PlayerDeathThink(pl)
+    if pl:Team() ~= TEAM_SPECTATOR then return end
+    if pl:KeyPressed(IN_ATTACK) then
+        pl.Spectated = (pl.Spectated or 0) + 1
+        local tospec = {}
+        for k, v in pairs(team.GetPlayers(TEAM_HUMENS)) do
+            if v:Alive() then table.insert(tospec, v) end
+        end
+        tospec = table.Add(tospec, ents.FindByClass("slendy"))
+        tospec = table.Add(tospec, team.GetPlayers(TEAM_SLENDER))
+        local spec = tospec[pl.Spectated]
+        if spec then
+            pl:Spectate(spec:IsPlayer() and OBS_MODE_IN_EYE or OBS_MODE_CHASE)
+            pl:SpectateEntity(spec)
+        else
+            pl:Spectate(OBS_MODE_ROAMING)
+            pl:SpectateEntity(NULL)
+            pl.Spectated = nil
+        end
+    end
 end
 
 function GM:PlayerSay(ply, text, team_only)
-	if not IsValid(ply) then return end
-	
-	if string.lower(string.sub(text,1, 4)) == "!rtv" then
-		ply:UseRTV()
-	end
-
-	if ply:Team() == TEAM_HUMENS and team_only then
-		return ""
-	end
-   
-	if ply:Team() == TEAM_SPECTATOR and !team_only then
-		return ""
-	end
-   
-   return text
+    if not IsValid(ply) then return end
+    if string.lower(string.sub(text, 1, 4)) == "!rtv" then ply:UseRTV() end
+    if ply:Team() == TEAM_HUMENS   and team_only  then return "" end
+    if ply:Team() == TEAM_SPECTATOR and !team_only then return "" end
+    return text
 end
 
-function GM:PlayerNoClip( pl, on )
-	
-	return false
-	
-end
+function GM:PlayerNoClip(pl, on) return false end
+
+hook.Add("SlenderAllPagesCollected", "CheckHumanWin", function()
+    GAMEMODE:EndRoundResult("humans")
+end)
