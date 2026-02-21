@@ -1,5 +1,5 @@
 -- ========================================
--- ActMod External Animations Fix v3.1
+-- ActMod External Animations Fix v3.3
 -- Soluciona:
 --   1) Animaciones externas que desaparecen tras reload
 --   2) 'Joining error! (Invalid data)' en emotes coop externos
@@ -78,11 +78,33 @@ local function BuildGTabActOEntry(k, v)
     if isnumber(cfg.Cycle)    then entry["Cycle"] = cfg.Cycle end
     if isnumber(cfg.Rate)     then entry["Rate"]  = cfg.Rate  end
 
-    -- Repeat / noRAgain (misma lógica que ActMod)
+    -- Repeat / noRAgain / AutoReAnim (replica lógica de AA_JetAllAddTabCAct)
+    -- Con Repeat=true:  AutoReAnim=true  -> loops con PlySLoop==1 o PlySLoop==2
+    -- Sin Repeat:       noRAgain=true + AutoReAnim=true -> loops con PlySLoop==2 (default)
+    --                   (noRAgain solo bloquea el loop si es un numero, bool true lo permite)
+    -- NOTA: No poner solo noRAgain=true sin AutoReAnim porque con PlySLoop==2 (default)
+    --       el emote no repetiría: condicion es (PlySLoop==2 AND GokTableB/AutoReAnim)
     if cfg.Repeat then
         entry["AutoReAnim"] = true
     else
-        entry["noRAgain"] = true
+        entry["noRAgain"]   = true
+        entry["AutoReAnim"] = true  -- necesario para que PlySLoop==2 (default) repita
+    end
+
+    -- Movement (replica exactamente la lógica de AA_JetAllAddTabCAct líneas 151-170)
+    -- IMPORTANTE: MoveDir y MoveSpeed son necesarios para que el jugador se mueva
+    -- durante el emote. Sin ellos el jugador queda quieto aunque la animación avance.
+    -- GTabActWlk se llena en ScanAndBuild() después de crear la entrada, porque
+    -- necesita la key "kt" con prefijo que no está disponible aquí.
+    if istable(v.Movement) then
+        local mvType  = v.Movement.Type
+        local mvSpeed = v.Movement.Speed
+        if isnumber(mvType) and isnumber(mvSpeed) then
+            local tt_MoveDir = math.Clamp(math.Round(mvType), 1, 3)
+            entry["MoveDir"]   = tt_MoveDir == 3 and 5 or tt_MoveDir
+            entry["MoveSpeed"] = mvSpeed
+            -- AalowAnim y GTabActWlk para tipo 3 con Motion se manejan en ScanAndBuild
+        end
     end
 
     -- Camera
@@ -198,7 +220,16 @@ local function ScanAndBuild()
                     if A_AM.ActMod.GTabActO[kt] then
                         local e = A_AM.ActMod.GTabActO[kt]
                         if e["ID_ACT"] and e["GetName"] then
-                            -- Existe y tiene los campos críticos: snapshot
+                            -- Existe y tiene los campos criticos: completar Movement si falta
+                            if istable(v.Movement) and isnumber(v.Movement.Type) and isnumber(v.Movement.Speed) and not e["MoveDir"] then
+                                local tt_MoveDir = math.Clamp(math.Round(v.Movement.Type), 1, 3)
+                                e["MoveDir"]   = tt_MoveDir == 3 and 5 or tt_MoveDir
+                                e["MoveSpeed"] = v.Movement.Speed
+                            end
+                            -- Asegurar AutoReAnim para que PlySLoop==2 (default) repita el emote
+                            if e["noRAgain"] and not e["AutoReAnim"] then
+                                e["AutoReAnim"] = true
+                            end
                             FIX.protectedGTabActO[kt] = table.Copy(e)
                             savedO = savedO + 1
                         else
@@ -219,6 +250,29 @@ local function ScanAndBuild()
                             builtO = builtO + 1
                         else
                             skipped = skipped + 1
+                        end
+                    end
+
+                    -- ---- GTabActWlk (tipo 3 con Motion: animaciones walk/static) ----
+                    -- Replica AA_JetAllAddTabCAct lineas 160-168
+                    if istable(v.Movement) and isnumber(v.Movement.Type) and math.Round(v.Movement.Type) == 3 then
+                        local mot = v.Movement.Motion
+                        if istable(mot) and isstring(mot.Walk) and isstring(mot.Static) then
+                            local awalk   = mot.Walk:gsub("%s+$", "")
+                            local astatic = mot.Static:gsub("%s+$", "")
+                            if awalk ~= "" and astatic ~= "" then
+                                if not A_AM.ActMod.GTabActWlk then A_AM.ActMod.GTabActWlk = {} end
+                                if not A_AM.ActMod.GTabActWlk[kt] then
+                                    A_AM.ActMod.GTabActWlk[kt] = { static = astatic, walk = awalk }
+                                    -- AalowAnim activa ThinkChingAni que alterna walk<->static segun movimiento
+                                    if A_AM.ActMod.GTabActO[kt] then
+                                        A_AM.ActMod.GTabActO[kt]["AalowAnim"] = true
+                                    end
+                                    if FIX.protectedGTabActO[kt] then
+                                        FIX.protectedGTabActO[kt]["AalowAnim"] = true
+                                    end
+                                end
+                            end
                         end
                     end
 
@@ -337,6 +391,60 @@ local function HookActModReload()
 end
 
 -- ----------------------------------------
+-- Proteccion contra corte falso por OnGround() en emotes con MoveDir.
+-- Cuando un jugador hace un emote tipo conga (tipo 1, avance lineal) el
+-- motor fisico puede soltar brevemente el contacto con el suelo durante
+-- el paso de la animacion. El Think de ActMod corta el emote en ese frame.
+-- Solucion: hookear A_ActMod_OffActing para vetarlo si el emote tiene
+-- MoveDir y el jugador lleva menos de 0.5s sin suelo.
+-- ----------------------------------------
+local groundLostAt = {}  -- SteamID64 -> timestamp cuando perdio suelo
+
+local function HookGroundCutProtection()
+    hook.Remove("Think", "ActMod_Fix_v3_GroundTrack")
+    hook.Add("Think", "ActMod_Fix_v3_GroundTrack", function()
+        if GetConVarNumber("actmod_sv_a_ground") ~= 1 then return end
+        local now = CurTime()
+        for _, pl in player.Iterator() do
+            if IsValid(pl) and pl:A_ActMod_GetIsAct() then
+                local sid = pl:SteamID64()
+                if not pl:OnGround() then
+                    if not groundLostAt[sid] then groundLostAt[sid] = now end
+                else
+                    groundLostAt[sid] = nil
+                end
+            end
+        end
+    end)
+
+    local originalOff = A_AM.ActMod.A_ActMod_OffActing
+    if not isfunction(originalOff) then
+        Log("No se encontro A_ActMod_OffActing para hookear", "WARN")
+        return
+    end
+
+    A_AM.ActMod.A_ActMod_OffActing = function(self, ply, ...)
+        if IsValid(ply) and ply:IsPlayer() and ply:A_ActMod_GetIsAct() then
+            local tmpDir = ply:GetNWString("A_ActMod.TmpDir", "")
+            if tmpDir ~= "" then
+                local entry = A_AM.ActMod.GTabActO[tmpDir]
+                if entry and (entry["MoveDir"] or 0) > 0 then
+                    local sid = ply:SteamID64()
+                    local lostAt = groundLostAt[sid]
+                    if lostAt and (CurTime() - lostAt) < 0.5 then
+                        -- Suelo perdido hace menos de 0.5s en emote con Movement -> ignorar corte
+                        return
+                    end
+                end
+            end
+        end
+        return originalOff(self, ply, ...)
+    end
+
+    Log("Hook OnGround-cut protection instalado (gracia 0.5s para emotes con MoveDir)", "SUCCESS")
+end
+
+-- ----------------------------------------
 -- Hook CanUseActMod: restaurar en tiempo real
 -- ----------------------------------------
 hook.Add("CanUseActMod", "ActMod_Fix_v3_Allow", function(ply, actString)
@@ -358,7 +466,7 @@ end)
 -- ----------------------------------------
 WaitForActMod(function()
     Log("========================================", "SUCCESS")
-    Log("ActMod External Animations Fix v3.1", "SUCCESS")
+    Log("ActMod External Animations Fix v3.3", "SUCCESS")
     Log("========================================", "SUCCESS")
 
     timer.Simple(8, function()
@@ -379,6 +487,7 @@ WaitForActMod(function()
         Log("  Protegidas GTabActCoop: " .. table.Count(FIX.protectedGTabCoop), "SUCCESS")
 
         HookActModReload()
+        HookGroundCutProtection()
 
         FIX.lastCountO  = table.Count(A_AM.ActMod.GTabActO   or {})
         FIX.lastCountC  = table.Count(A_AM.ActMod.GTabActCoop or {})
@@ -448,3 +557,56 @@ end)
 
 Log("Fix v3.1 cargado. Esperando ActMod...")
 Log("Comandos: actmod_fix_status | actmod_fix_restore | actmod_fix_rescan | actmod_fix_check <key>")
+
+-- ----------------------------------------
+-- Diagnóstico de duración de secuencias (temporal)
+-- Uso: actmod_diag_seq <key>
+-- Ejemplo: actmod_diag_seq amod_cumact_tf2_heavy_conga
+-- ----------------------------------------
+concommand.Add("actmod_diag_seq", function(ply, cmd, args)
+    if IsValid(ply) and not ply:IsSuperAdmin() then return end
+    local key = args[1]
+    if not key then
+        -- Si no se da key, usar el emote actual del primer jugador activo
+        for _, pl in ipairs(player.GetAll()) do
+            if IsValid(pl) and pl:A_ActMod_GetIsAct() then
+                key = pl:GetNWString("A_ActMod.TmpDir", "")
+                break
+            end
+        end
+    end
+    if not key or key == "" then MsgC(Color(255,100,100), "[Diag] No hay emote activo ni key dada\n") return end
+
+    local entry = A_AM and A_AM.ActMod and A_AM.ActMod.GTabActO and A_AM.ActMod.GTabActO[key]
+    if not entry then MsgC(Color(255,100,100), "[Diag] No existe GTabActO['" .. key .. "']\n") return end
+
+    local anim = entry["RNAnim"] or ""
+    MsgC(Color(255,255,100), "[Diag] key=" .. key .. "\n")
+    MsgC(Color(200,200,255), "[Diag] RNAnim='" .. anim .. "'\n")
+    MsgC(Color(200,200,255), "[Diag] RNAnim_RDuration=" .. tostring(entry["RNAnim_RDuration"]) .. "\n")
+    MsgC(Color(200,200,255), "[Diag] noRAgain=" .. tostring(entry["noRAgain"]) .. "\n")
+    MsgC(Color(200,200,255), "[Diag] AutoReAnim=" .. tostring(entry["AutoReAnim"]) .. "\n")
+    MsgC(Color(200,200,255), "[Diag] NoStop=" .. tostring(entry["NoStop"]) .. "\n")
+    MsgC(Color(200,200,255), "[Diag] time=" .. tostring(entry["time"]) .. "\n")
+
+    -- Probar la duración de secuencia desde la perspectiva del servidor
+    -- usando el primer jugador disponible como referencia de modelo
+    local testPly = IsValid(ply) and ply:IsPlayer() and ply or nil
+    if not testPly then
+        for _, pl in ipairs(player.GetAll()) do
+            if IsValid(pl) then testPly = pl break end
+        end
+    end
+
+    if testPly and anim ~= "" then
+        local seq = testPly:LookupSequence(anim)
+        local dur = testPly:SequenceDuration(seq)
+        local col = (seq > 0 and dur > 0) and Color(100,255,120) or Color(255,100,100)
+        MsgC(col, "[Diag] En jugador '" .. testPly:Nick() .. "': LookupSequence='" .. tostring(seq) .. "' SequenceDuration=" .. tostring(dur) .. "\n")
+        if seq <= 0 then
+            MsgC(Color(255,150,50), "[Diag] >> PROBLEMA: secuencia no encontrada en el servidor (seq=" .. tostring(seq) .. ")\n")
+            MsgC(Color(255,150,50), "[Diag] >> time=0 -> timer AA_TEnd expira instantaneamente\n")
+            MsgC(Color(255,150,50), "[Diag] >> El emote para apenas empieza aunque AutoReAnim=true\n")
+        end
+    end
+end)

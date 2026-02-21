@@ -2,7 +2,9 @@
 
 ## Gamemodes
 - [DeathRun](https://github.com/Arizard/deathrun)
-- [GuessWho](https://github.com/lolleko/guesswho/)
+- [Extreme Football Throwdown](https://github.com/JetBoom/extremefootballthrowdown)
+- [Hide And Seek](https://steamcommunity.com/sharedfiles/filedetails/?id=266512527)
+- [Melon Bomber](https://steamcommunity.com/sharedfiles/filedetails/?l=spanish&id=237537750)
 - [Murder](https://github.com/MechanicalMind/murder)
 - [Prop Hunt](https://github.com/MrLuckyGamer/prophuntenhanced)
 - [Sandbox](https://github.com/Facepunch/garrysmod/tree/master/garrysmod/gamemodes/sandbox) - Solo para desarrollo/debug
@@ -14,21 +16,25 @@
 - [Zombie Survival](https://github.com/jetboom/zombiesurvival)
 
 ## Addons de terceros
+- [5x30](https://steamcommunity.com/sharedfiles/filedetails/?id=3661114195)
 - [ActMod](https://steamcommunity.com/workshop/filedetails/?id=2538387266)
 - [Base Anim-AM4](https://steamcommunity.com/workshop/filedetails/?id=2615656036)
+- [ARTIST EMOTE PACK! +50](https://steamcommunity.com/sharedfiles/filedetails/?id=3621324076)
 - [Enhanced Proximity Voice Chat](https://steamcommunity.com/sharedfiles/filedetails/?id=3293939372) (Ligeramente modificado)
 - [Libk](https://github.com/ValentinFunk/LibK)
-- [[ActMod] More Emotes](https://steamcommunity.com/workshop/filedetails/?id=3567487307)
+- [More Emotes](https://steamcommunity.com/workshop/filedetails/?id=3567487307)
 - [Pac3](https://github.com/CapsAdmin/pac3)
 - [Pointshop2](https://github.com/ValentinFunk/Pointshop2)
 - [Pointshop2 Achievements](https://github.com/Phoenixf129-2/pointshop2-achievements/)
 - [Pointshop2 Texthats](https://github.com/Kamshak/ps2-texthat)
-- [ULX](https://github.com/TeamUlysses/ulx)
 - [ULib](https://github.com/TeamUlysses/ulib)
+- [Ultimate Animation Pack](https://steamcommunity.com/sharedfiles/filedetails/?id=3576055105)
+- [ULX](https://github.com/TeamUlysses/ulx)
 - [Custom ULX Commands](https://steamcommunity.com/sharedfiles/filedetails/?id=718665054)
 
 ## Features (creaciones propias)
 - Fix para cuerpos de TTT cuando usan el ActMod
+- Fix para ActMod para poder usar emotes externos
 - AFK Kicker
 - AFK Killer para TTT
 - Webhook send para discord

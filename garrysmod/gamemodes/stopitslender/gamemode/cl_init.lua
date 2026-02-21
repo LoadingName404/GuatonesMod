@@ -1,4 +1,134 @@
 include( 'shared.lua' )
+include( 'cl_halos.lua' )
+
+-- ============================================================
+-- ROUND STATES
+-- ============================================================
+ROUND_WAIT   = 1
+ROUND_PREP   = 2
+ROUND_ACTIVE = 3
+ROUND_POST   = 4
+
+GM.RoundState = ROUND_WAIT
+function GetRoundState() return GAMEMODE.RoundState end
+
+net.Receive("SL_RoundState", function()
+	GAMEMODE.RoundState = net.ReadUInt(4)
+end)
+
+-- Resultado de ronda para pantalla de victoria
+local RoundResultWinner = nil
+local RoundResultTime   = 0
+local POST_DISPLAY_TIME = 10
+net.Receive("SL_RoundResult", function()
+	RoundResultWinner = net.ReadString()
+	RoundResultTime   = CurTime() + POST_DISPLAY_TIME
+end)
+
+-- ============================================================
+-- LISTA DE SLENDERS (multi-slender support)
+-- Tabla que contiene todas las entidades slender activas
+-- (tanto jugadores TEAM_SLENDER como bots "slendy")
+-- ============================================================
+SL_Slenders = {}  -- tabla global; se actualiza via red
+
+net.Receive("SL_SlenderList", function()
+	SL_Slenders = {}
+	local count = net.ReadUInt(8)
+	for i = 1, count do
+		local idx = net.ReadUInt(16)
+		local ent = Entity(idx)
+		if IsValid(ent) then
+			table.insert(SL_Slenders, ent)
+		end
+	end
+end)
+
+-- Fallback: si la lista esta vacia, reconstruirla localmente con datos disponibles
+local function GetAllSlenders()
+	-- Primero preferir la lista sincronizada del servidor
+	local valid = {}
+	for _, ent in ipairs(SL_Slenders) do
+		if IsValid(ent) then table.insert(valid, ent) end
+	end
+	if #valid > 0 then return valid end
+
+	-- Fallback: buscar por team y clase
+	for _, pl in ipairs(player.GetAll()) do
+		if IsValid(pl) and pl:Team() == TEAM_SLENDER then
+			table.insert(valid, pl)
+		end
+	end
+	for _, bot in ipairs(ents.FindByClass("slendy")) do
+		if IsValid(bot) then table.insert(valid, bot) end
+	end
+	return valid
+end
+
+-- ============================================================
+-- DEBUG (cliente)
+-- ============================================================
+local SL_DebugLog = {}
+local SL_DebugShow = false
+
+net.Receive("SL_DebugMsg", function()
+	local msg = net.ReadString()
+	table.insert(SL_DebugLog, {t = CurTime(), msg = msg})
+	-- Mantener solo los ultimos 40 mensajes
+	if #SL_DebugLog > 40 then table.remove(SL_DebugLog, 1) end
+end)
+
+concommand.Add("sl_debug_toggle", function()
+	SL_DebugShow = not SL_DebugShow
+	chat.AddText(Color(100, 210, 255), "[SL Debug] Panel " .. (SL_DebugShow and "activado" or "desactivado"))
+end)
+
+-- Dibujar panel de debug
+local function DrawDebugPanel()
+	if not SL_DebugShow then return end
+	local w, h = ScrW(), ScrH()
+	local pw, ph = 520, math.min(#SL_DebugLog * 16 + 90, 500)
+	local px, py = 10, h / 2 - ph / 2
+
+	-- Fondo
+	surface.SetDrawColor(Color(0, 0, 0, 200))
+	surface.DrawRect(px, py, pw, ph)
+	surface.SetDrawColor(Color(100, 210, 255, 180))
+	surface.DrawOutlinedRect(px, py, pw, ph)
+
+	draw.SimpleText("[ SL DEBUG ]  F: sl_debug_toggle", "DermaDefault", px + 6, py + 4, Color(100, 210, 255))
+	draw.SimpleText("Round State: " .. tostring(GAMEMODE.RoundState), "DermaDefault", px + 6, py + 20, Color(255, 230, 80))
+
+	-- Slenders activos
+	local slenders = GetAllSlenders()
+	local slenderInfo = "Slenders (" .. #slenders .. "): "
+	for i, s in ipairs(slenders) do
+		local name = s.Nick and s:Nick() or ("bot#"..s:EntIndex())
+		local vis = ""
+		if s.IsPlayer and s:IsPlayer() then
+			local wep = IsValid(s:GetActiveWeapon()) and s:GetActiveWeapon():GetClass() == "slenderman" and s:GetActiveWeapon()
+			vis = (wep and wep.IsVisible) and (wep:IsVisible() and "[VIS]" or "[INVIS]") or ""
+		end
+		slenderInfo = slenderInfo .. name .. vis .. (i < #slenders and ", " or "")
+	end
+	draw.SimpleText(slenderInfo, "DermaDefault", px + 6, py + 36, Color(220, 80, 80))
+
+	-- Humanos
+	local humans = team.GetPlayers(TEAM_HUMENS)
+	draw.SimpleText("Humanos: " .. #humans, "DermaDefault", px + 6, py + 52, Color(80, 220, 80))
+
+	-- Log de mensajes
+	local logY = py + 68
+	for i = math.max(1, #SL_DebugLog - 20), #SL_DebugLog do
+		local entry = SL_DebugLog[i]
+		if entry and logY < py + ph - 4 then
+			local age = CurTime() - entry.t
+			local alpha = math.Clamp(255 - age * 8, 60, 255)
+			draw.SimpleText(string.format("[%.1f] %s", entry.t, entry.msg), "DermaDefault", px + 6, logY, Color(200, 200, 200, alpha))
+			logY = logY + 14
+		end
+	end
+end
 
 surface.CreateFont( "Tahoma_lines50", { font = "Tahoma", size = 50, weight = 500, scanlines = 3, antialias = true} )
 surface.CreateFont( "Tahoma_lines30", { font = "Tahoma", size = 30, weight = 700, scanlines = 3, antialias = true} )
@@ -289,7 +419,57 @@ function GM:Think()
 end
 
 function GM:HUDPaint()
-	//empty!
+	local w, h = ScrW(), ScrH()
+	local state = self.RoundState or ROUND_WAIT
+
+	local function CenteredOutline(text, font, x, y, col)
+		draw.SimpleText(text, font, x+2, y+2, Color(0,0,0,180), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(text, font, x-2, y-2, Color(0,0,0,180), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(text, font, x+2, y-2, Color(0,0,0,180), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(text, font, x-2, y+2, Color(0,0,0,180), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		draw.SimpleText(text, font, x, y, col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	end
+
+	-- WAITING
+	if state == ROUND_WAIT then
+		surface.SetDrawColor(Color(0,0,0,130))
+		surface.DrawRect(0, h/2-80, w, 160)
+		CenteredOutline("ESPERANDO JUGADORES...", "Tahoma_lines60", w/2, h/2-25, Color(255,220,80))
+		CenteredOutline("Se necesitan al menos 2 jugadores.", "Tahoma_lines30", w/2, h/2+40, Color(190,190,190))
+		DrawDebugPanel()
+		return
+	end
+
+	-- PREP
+	if state == ROUND_PREP then
+		surface.SetDrawColor(Color(0,0,0,120))
+		surface.DrawRect(0, h/2-60, w, 120)
+		CenteredOutline("PREPARANDO RONDA...", "Tahoma_lines60", w/2, h/2-10, Color(100,210,255))
+		CenteredOutline("El juego comienza pronto. Preparense.", "Tahoma_lines30", w/2, h/2+45, Color(190,190,190))
+		DrawDebugPanel()
+		return
+	end
+
+	-- POST (victoria)
+	if state == ROUND_POST and RoundResultWinner then
+		local timeLeft = math.max(0, math.ceil(RoundResultTime - CurTime()))
+		surface.SetDrawColor(RoundResultWinner == "slender" and Color(80,0,0,160) or Color(0,60,0,160))
+		surface.DrawRect(0, h/2-110, w, 220)
+
+		if RoundResultWinner == "slender" then
+			CenteredOutline("SLENDERMAN GANA", "Tahoma_lines130", w/2, h/2-30, Color(220,30,30))
+			CenteredOutline("Los humanos no lograron escapar...", "Tahoma_lines30", w/2, h/2+65, Color(200,150,150))
+		else
+			CenteredOutline("HUMANOS GANAN", "Tahoma_lines130", w/2, h/2-30, Color(80,220,80))
+			CenteredOutline("Lograron recolectar todas las notas!", "Tahoma_lines30", w/2, h/2+65, Color(150,220,150))
+		end
+		CenteredOutline("Nueva ronda en "..timeLeft.." segundos", "Tahoma_lines23", w/2, h/2+100, Color(220,220,220))
+		DrawDebugPanel()
+		return
+	end
+
+	-- Durante ronda activa: solo mostrar debug panel
+	DrawDebugPanel()
 end
 
 //local lens = Material("models/props_c17/fisheyelens")//
@@ -451,78 +631,87 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 		surface.DrawOutlinedRect(sX,sY,sW,sH)
 		surface.DrawOutlinedRect(sX-1,sY-1,sW+2,sH+2)
 		
-		
 		draw.SimpleText(math.random(40) == 1 and "NO DATA" or "Stop it, Slender! by NECROSSIN", "Tahoma_lines23",sX+sW-6,sY+4-23*2-8, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
 		draw.SimpleText(math.random(40) == 1 and "NO DATA" or "version "..(self.Version or "error"), "Tahoma_lines23",sX+sW-6,sY+4-23-6, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
 		
 		local offsetY = 0
 		
-		local slender = Entity(0):GetDTEntity(2) or NULL
-		
-		if IsValid(slender) then
-		
-			local name = slender.Nick and slender:Nick() or slender.PrintName.." (BOT)" or "NONE"
-			local ping = slender.Ping and slender:Ping() or ""
-			local muted = slender.IsMuted and slender:IsMuted() or false
-			
-			draw.SimpleText(name, "Tahoma_lines23",sX+6,sY+4, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_LEFT,TEXT_ALIGN_TOP)
-			draw.SimpleText(ping, "Tahoma_lines23",sX+sW-6,sY+4, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
-			draw.SimpleText(muted and "MUTED" or "", "Tahoma_lines23",sX+sW-6-45,sY+4+offsetY, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
-			
-			local mx,my = gui.MousePos()
+		local origin = (EyePos()-ang:Up()*forw-ang:Right()*(h*scale)/2-ang:Forward()*(w*scale)/2):ToScreen()
 
-			local origin = (EyePos()-ang:Up()*forw-ang:Right()*(h*scale)/2-ang:Forward()*(w*scale)/2):ToScreen()
-		
+		-- ============================================================
+		-- SCOREBOARD MULTI-SLENDER:
+		-- Primero mostrar TODOS los jugadores en TEAM_SLENDER (en rojo)
+		-- Luego todos los demas (humanos/specs) en blanco
+		-- ============================================================
+		local slenderPlayers = {}
+		for _, pl in ipairs(player.GetAll()) do
+			if pl:Team() == TEAM_SLENDER then
+				table.insert(slenderPlayers, pl)
+			end
+		end
+
+		-- Dibujar slenders (jugadores)
+		for _, slender in ipairs(slenderPlayers) do
+			local name  = slender:Nick()
+			local ping  = slender:Ping() or ""
+			local muted = slender:IsMuted()
+
+			draw.SimpleText("[SLENDER] "..name, "Tahoma_lines23", sX+6, sY+4+offsetY, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			draw.SimpleText(ping,                "Tahoma_lines23", sX+sW-6, sY+4+offsetY, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
+			draw.SimpleText(muted and "MUTED" or "", "Tahoma_lines23", sX+sW-6-45, sY+4+offsetY, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
+
+			local mx, my = gui.MousePos()
 			if mx > origin.x+sX and mx < origin.x+sX+sW and my > origin.y+sY+offsetY and my < origin.y+sY+offsetY+25 then
-			
-				if input.IsMouseDown( MOUSE_LEFT ) and nextclick <= CurTime() and slender:IsPlayer() then
-					slender:SetMuted( !muted )
+				if input.IsMouseDown(MOUSE_LEFT) and nextclick <= CurTime() then
+					slender:SetMuted(!muted)
 					nextclick = CurTime() + 1
 				end
-				
-				draw.SimpleText(name, "Tahoma_lines23",sX+6,sY+4, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_LEFT,TEXT_ALIGN_TOP)
-				draw.SimpleText(ping, "Tahoma_lines23",sX+sW-6,sY+4, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
-				draw.SimpleText(muted and "MUTED" or "", "Tahoma_lines23",sX+sW-6-45,sY+4+offsetY, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
-
 			end
-			
-			
 			offsetY = offsetY + 23 + 6
 		end
-		
-		for _,pl in ipairs(player.GetAll()) do
-		
-			if pl == slender then continue end
-			
-			local name = pl:Nick()
-			local ping = pl:Ping() or ""
-			
-			draw.SimpleText(!pl:Alive() and math.random(30) == 1 and "NO DATA" or name, "Tahoma_lines23",sX+6,sY+4+offsetY, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_LEFT,TEXT_ALIGN_TOP)
-			draw.SimpleText(ping, "Tahoma_lines23",sX+sW-6,sY+4+offsetY, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
-			draw.SimpleText(pl:IsMuted() and "MUTED" or "", "Tahoma_lines23",sX+sW-6-45,sY+4+offsetY, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
 
-			local mx,my = gui.MousePos()
-			local origin = (EyePos()-ang:Up()*forw-ang:Right()*(h*scale)/2-ang:Forward()*(w*scale)/2):ToScreen()
-		
+		-- Dibujar bots slendy (si los hay)
+		for _, bot in ipairs(ents.FindByClass("slendy")) do
+			if IsValid(bot) then
+				draw.SimpleText("[SLENDER] " .. (bot.PrintName or "Slenderman") .. " (BOT)", "Tahoma_lines23", sX+6, sY+4+offsetY, Color(180,10,10,scoreboard_alpha), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+				offsetY = offsetY + 23 + 6
+			end
+		end
+
+		-- Separador
+		if #slenderPlayers > 0 or #ents.FindByClass("slendy") > 0 then
+			surface.SetDrawColor(Color(215,15,15,scoreboard_alpha * 0.5))
+			surface.DrawRect(sX+4, sY+4+offsetY, sW-8, 1)
+			offsetY = offsetY + 6
+		end
+
+		-- Dibujar humanos y specs (todos los que NO son slender)
+		for _, pl in ipairs(player.GetAll()) do
+			if pl:Team() == TEAM_SLENDER then continue end
+
+			local name  = pl:Nick()
+			local ping  = pl:Ping() or ""
+			local muted = pl:IsMuted()
+			local col   = pl:Team() == TEAM_SPECTATOR and Color(150,150,150,scoreboard_alpha) or Color(255,255,255,scoreboard_alpha)
+			local prefix = pl:Team() == TEAM_SPECTATOR and "[SPEC] " or ""
+
+			draw.SimpleText(!pl:Alive() and math.random(30) == 1 and "NO DATA" or prefix..name, "Tahoma_lines23", sX+6, sY+4+offsetY, col, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			draw.SimpleText(ping,                "Tahoma_lines23", sX+sW-6, sY+4+offsetY, col, TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
+			draw.SimpleText(muted and "MUTED" or "", "Tahoma_lines23", sX+sW-6-45, sY+4+offsetY, col, TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
+
+			local mx, my = gui.MousePos()
 			if mx > origin.x+sX and mx < origin.x+sX+sW and my > origin.y+sY+offsetY and my < origin.y+sY+offsetY+25 then
-			
-				if input.IsMouseDown( MOUSE_LEFT ) and nextclick <= CurTime() then
-					pl:SetMuted( !pl:IsMuted() )
+				if input.IsMouseDown(MOUSE_LEFT) and nextclick <= CurTime() then
+					pl:SetMuted(!muted)
 					nextclick = CurTime() + 1
 				end
-				draw.SimpleText(!pl:Alive() and math.random(30) == 1 and "NO DATA" or name, "Tahoma_lines23",sX+6,sY+4+offsetY, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_LEFT,TEXT_ALIGN_TOP)
-				draw.SimpleText(ping, "Tahoma_lines23",sX+sW-6,sY+4+offsetY, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
-				draw.SimpleText(pl:IsMuted() and "MUTED" or "", "Tahoma_lines23",sX+sW-6-45,sY+4+offsetY, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
-		
 			end
-	
 			offsetY = offsetY + 23 + 2
 		end
 		
 		draw.SimpleText("Click on squeaky player to mute!", "Tahoma_lines23",sX+4,sY+sH-4, Color(255,255,255,scoreboard_alpha), TEXT_ALIGN_LEFT,TEXT_ALIGN_BOTTOM)
 		
 		local mx,my = gui.MousePos()
-		local origin = (EyePos()-ang:Up()*forw-ang:Right()*(h*scale)/2-ang:Forward()*(w*scale)/2):ToScreen()
 		
 		draw.SimpleText("X", "Tahoma_lines23",mx+origin.x,my+origin.y, Color(215,15,15,scoreboard_alpha), TEXT_ALIGN_CENTER,TEXT_ALIGN_CENTER)
 		
@@ -638,140 +827,146 @@ function MakeBlur(x,y,f,spin,time)
 end
 
 function GM:HUDPaintBackground()
-	
+
 	local MySelf = LocalPlayer()
-	
-	local w,h = ScrW(), ScrH()
-	
+	local w, h   = ScrW(), ScrH()
+
 	if not staticloop then
-		staticloop = CreateSound( MySelf, staticsound )
+		staticloop = CreateSound(MySelf, staticsound)
 	end
 
-	local slender = Entity(0):GetDTEntity(2) ~= MySelf and Entity(0):GetDTEntity(2) or NULL
+	local ToWatch = IsValid(MySelf:GetObserverTarget())
+		and MySelf:GetObserverTarget():IsPlayer()
+		and MySelf:GetObserverTarget():Team() == TEAM_HUMENS
+		and MySelf:GetObserverTarget()
+		or MySelf
 
-	local visible = true
-	
-	if IsValid(slender) and slender:IsPlayer() then
-		local wep = IsValid(slender:GetActiveWeapon()) and slender:GetActiveWeapon():GetClass() == "slenderman" and slender:GetActiveWeapon()
-		
-		if wep and wep.IsVisible then
-			visible =  wep:IsVisible()
-		end
-	end
-	
-	local ToWatch = IsValid(MySelf:GetObserverTarget()) and MySelf:GetObserverTarget():IsPlayer() and MySelf:GetObserverTarget():Team() == TEAM_HUMENS and MySelf:GetObserverTarget() or MySelf
-	
 	local addstatic = 0
-	
-	local am = math.Clamp(ToWatch:Health()/100,0,1)
-	
+	local staticX, staticY = w/2, h/2
+
+	-- Estatica por salud baja
+	local am = math.Clamp(ToWatch:Health() / 100, 0, 1)
 	if am <= 0.3 and am > 0 then
-		addstatic = math.Clamp(0.5 - am,0,0.5)
+		addstatic = math.Clamp(0.5 - am, 0, 0.5)
 	end
-	
-	local staticX, staticY = w/2,h/2
-	
-	if IsValid(slender) and visible and ToWatch:Alive() and (ToWatch:GetPos():Distance(slender:GetPos()) <= 650 and ToWatch:SyncAngles():Forward():Dot((ToWatch:GetPos()-slender:GetPos()):GetNormal()) < -0.3 and TrueVisible(EyePos(),slender:NearestPoint(EyePos()),ToWatch) or ToWatch:GetPos():Distance(slender:GetPos()) <= 100) then
-		addstatic = math.Clamp( ((650-ToWatch:GetPos():Distance(slender:GetPos()))/650)^(1/1.1), 0, 1 )
-		
-		local dist = ToWatch:GetPos():Distance(slender:GetPos())
-		
-		local pos = (slender:GetPos()+vector_up*60):ToScreen()
-		
-		if pos.x > 110 and pos.x < w-110 and pos.y > 110 and pos.y < h-110 then	
-			staticX, staticY = pos.x, pos.y
-			if not spazzplayed then
-				local toplay = nil
-				for _ = 1, #SpazzSounds do
-					local tbl = SpazzSounds[_]
-					if dist <= tbl.max and dist >= tbl.min then
-						toplay = tbl.snd and tbl.snd[math.random(1,#tbl.snd)]
-						addstatic = _/3
-						break
+
+	-- ============================================================
+	-- MULTI-SLENDER: iterar sobre TODOS los slenders activos
+	-- Cada uno contribuye independientemente a la estatica.
+	-- Se toma el maximo (el slender mas cercano manda).
+	-- ============================================================
+	local slenders = GetAllSlenders()
+
+	for _, slenderEnt in ipairs(slenders) do
+		if not IsValid(slenderEnt) then continue end
+
+		-- Determinar visibilidad individual de cada slender
+		local visible = true
+		if slenderEnt:IsPlayer() then
+			local wep = IsValid(slenderEnt:GetActiveWeapon())
+				and slenderEnt:GetActiveWeapon():GetClass() == "slenderman"
+				and slenderEnt:GetActiveWeapon()
+			if wep and wep.IsVisible then
+				visible = wep:IsVisible()
+			end
+		end
+		-- Los bots slendy siempre son "visibles" para el calculo de estatica
+
+		if not visible then continue end
+		if not ToWatch:Alive() then continue end
+
+		local distVec   = ToWatch:GetPos() - slenderEnt:GetPos()
+		local dist      = distVec:Length()
+		local facingDot = ToWatch:SyncAngles():Forward():Dot(-distVec:GetNormal())
+		local canSee    = TrueVisible(EyePos(), slenderEnt:NearestPoint(EyePos()), ToWatch)
+
+		local inRange = (dist <= 650 and facingDot < -0.3 and canSee) or dist <= 100
+
+		if inRange then
+			local contribution = math.Clamp(((650 - dist) / 650) ^ (1/1.1), 0, 1)
+
+			-- Solo actualizar posicion y sonido del slender MAS CERCANO (mayor contribution)
+			if contribution > addstatic then
+				addstatic = contribution
+
+				local pos = (slenderEnt:GetPos() + vector_up * 60):ToScreen()
+				if pos.x > 110 and pos.x < w-110 and pos.y > 110 and pos.y < h-110 then
+					staticX, staticY = pos.x, pos.y
+
+					if not spazzplayed then
+						local toplay = nil
+						for _ = 1, #SpazzSounds do
+							local tbl = SpazzSounds[_]
+							if dist <= tbl.max and dist >= tbl.min then
+								toplay   = tbl.snd and tbl.snd[math.random(1, #tbl.snd)]
+								addstatic = _ / 3
+								break
+							end
+						end
+						if toplay and ToWatch:Health() > 1 then
+							local pitch = math.random(90, 105)
+							LocalPlayer():EmitSound(toplay, 150, pitch, 1)
+							LocalPlayer():EmitSound(toplay, 0,   pitch, 1)
+							LocalPlayer():EmitSound(toplay, 0,   pitch, 1)
+							spazzplayed      = true
+							nextsoundspazz   = CurTime() + math.random(5, 7)
+						end
+					end
+				else
+					if nextsoundspazz <= CurTime() then
+						spazzplayed    = false
+						nextsoundspazz = CurTime() + 10
 					end
 				end
-				
-				if toplay and ToWatch:Health() > 1 then
-					local pitch = math.random(90,105)
-					LocalPlayer():EmitSound( toplay,150, pitch,1 )
-					LocalPlayer():EmitSound( toplay,0, pitch,1 )
-					LocalPlayer():EmitSound( toplay,0, pitch,1 )
-					spazzplayed = true
-					nextsoundspazz = CurTime() + math.random(5,7)
-				end
-			end
-		else
-			if nextsoundspazz <= CurTime() then
-				spazzplayed = false
-				nextsoundspazz = CurTime() + 10
 			end
 		end
-		
 	end
-	
+	-- ============================================================
+
 	if GAMEMODE.CloseupTime and GAMEMODE.CloseupTime + 3 > CurTime() then
-		local l = math.Clamp((CurTime() - GAMEMODE.CloseupTime)/3, 0, 1)
-		addstatic = 0.5 * l
+		local l = math.Clamp((CurTime() - GAMEMODE.CloseupTime) / 3, 0, 1)
+		addstatic = math.max(addstatic, 0.5 * l)
 	end
-	
+
 	local nodistort = false
-	
 	if screenblackout and screenblackout >= CurTime() then
 		addstatic = 3
 		nodistort = true
 	end
-	
-	staticamount = math.Approach ( staticamount, addstatic, FrameTime()/2 )
-	local adddistort = math.Rand(-0.09,0.09)*staticamount
-	
-	distortamount = math.Approach ( math.Clamp(distortamount,-0.09,0.09), adddistort, FrameTime()*10 )
+
+	staticamount  = math.Approach(staticamount, addstatic, FrameTime() / 2)
+	local adddistort = math.Rand(-0.09, 0.09) * staticamount
+	distortamount = math.Approach(math.Clamp(distortamount, -0.09, 0.09), adddistort, FrameTime() * 10)
 
 	if staticloop then
-		staticloop:PlayEx(staticamount^1.1,math.Rand(75,145))
+		staticloop:PlayEx(staticamount ^ 1.1, math.Rand(75, 145))
 	end
 
 	local distortions = render.GetDXLevel() > 81
-	
-	if util.tobool(GetConVarNumber("slender_filmgrain")) then
-		distortions = false
-	end
-	
+	if util.tobool(GetConVarNumber("slender_filmgrain")) then distortions = false end
 
 	if distortions then
 		if staticamount > 0 and !nodistort then
-			
-			lens:SetFloat("$refractamount",	distortamount)
-			
-			surface.SetMaterial( lens )
-			surface.SetDrawColor(Color(255,255,255,1))
-			surface.DrawTexturedRectRotated(staticX+math.Rand(-15,15),staticY+math.Rand(-15,15),w*math.Rand(0.8,2),h*math.Rand(0.8,2),0)//w*math.Rand(0.8,2),h*math.Rand(0.8,2)
+			lens:SetFloat("$refractamount", distortamount)
+			surface.SetMaterial(lens)
+			surface.SetDrawColor(Color(255, 255, 255, 1))
+			surface.DrawTexturedRectRotated(staticX + math.Rand(-15, 15), staticY + math.Rand(-15, 15), w * math.Rand(0.8, 2), h * math.Rand(0.8, 2), 0)
 		end
 	else
 		if staticamount > 0 and !nodistort then
-			surface.SetTexture( static )
-			surface.SetDrawColor(Color(255,255,255,staticamount * 10 ))
+			surface.SetTexture(static)
+			surface.SetDrawColor(Color(255, 255, 255, staticamount * 10))
 			for x = 0, w, 1024 do
 				for y = 0, h, 512 do
-					surface.DrawTexturedRect( x, y, 1024, 512 )
+					surface.DrawTexturedRect(x, y, 1024, 512)
 				end
 			end
 		end
 	end
-	
+
 	if LocalPlayer():Team() ~= TEAM_SLENDER then
-		DrawBloom( 0.03, 0.75, 6, 0, 1, 1, 47/255, 196/255, 255/255 )
+		DrawBloom(0.03, 0.75, 6, 0, 1, 1, 47/255, 196/255, 255/255)
 	end
-	
-	
-	//TODO: Enable this for dx8 users
-	
-	//surface.SetTexture( static )
-	//surface.SetDrawColor(Color(255,255,255,/*staticamount * 60 + */(am <= 0.5 and 3*(1-am) or 0)))
-	//for x = 0, w, 1024 do
-		//for y = 0, h, 512 do
-			//surface.DrawTexturedRect( x, y, 1024, 512 )
-		//end
-	//end
 end
 
 hook.Add("AdjustMouseSensitivity", "DontLook", function(default_sensitivity)
@@ -1014,7 +1209,9 @@ local function CloseupCalcView(pl, origin, angles, fov, znear, zfar)
 	
 		local topos, toang
 		
-		local slender = Entity(0):GetDTEntity(2) ~= MySelf and Entity(0):GetDTEntity(2) or NULL
+		-- Usar el primer slender valido de la lista
+		local slenders = GetAllSlenders()
+		local slender = #slenders > 0 and slenders[1] or NULL
 		
 		if IsValid(slender) then
 			local bone = slender:LookupBone("ValveBiped.Bip01_Head1")
@@ -1165,3 +1362,24 @@ end)
 function GM:IsNight()
 	return GetGlobalBool("night")
 end
+
+-- ============================================================
+-- HALOS PARA LAS NOTAS (contorno igual que los loots de Murder)
+-- ============================================================
+hook.Add("PreDrawMurderHalos", "SlenderPageHalos", function(Add)
+	local client = LocalPlayer()
+	if not IsValid(client) then return end
+	if client:Team() ~= TEAM_HUMENS then return end
+	if not client:Alive() then return end
+
+	local halos = {}
+	for k, v in pairs(ents.FindByClass("page")) do
+		if IsValid(v) then
+			table.insert(halos, {ent = v, color = 1})
+		end
+	end
+
+	if #halos > 0 then
+		Add(halos, {Color(255, 230, 50)}, 6, 6, 4, true, false)
+	end
+end)

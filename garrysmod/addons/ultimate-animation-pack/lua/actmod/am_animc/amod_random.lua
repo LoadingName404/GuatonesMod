@@ -630,33 +630,33 @@ return{
 			}
 		}
 	},
-	["over_the_top"] = {
-		Config = {
-			Anim = "amod_over_the_top"
-			,Name = "Over the Top Dance"
-			,class = 2
-			,isNew = true
-		}
-		,Camera = {
-			Follow = false
-			,Transition = 1.5
-		}
-		,Custom = {
-			Anim = {
-				Time1 = 32.089
-				,Cycle = 0
-			}
-			,Sound = {
-				Time1 = 32.089
-			}
-		}
-		,Sounds = {
-			Start = {
-				Sound = "actmod/wos/overthetop.mp3"
-				,Delay = 0
-			}
-		}
-	},
+--	["over_the_top"] = {
+--		Config = {
+--			Anim = "amod_over_the_top"
+--			,Name = "Over the Top Dance"
+--			,class = 2
+--			,isNew = true
+--		}
+--		,Camera = {
+--			Follow = false
+--			,Transition = 1.5
+--		}
+--		,Custom = {
+--			Anim = {
+--				Time1 = 32.089
+--				,Cycle = 0
+--			}
+--			,Sound = {
+--				Time1 = 32.089
+--			}
+--		}
+--		,Sounds = {
+--			Start = {
+--				Sound = "actmod/wos/overthetop.mp3"
+--				,Delay = 0
+--			}
+--		}
+--	},
 	["rickroll"] = {
 		Config = {
 			Anim = "amod_rickroll"
