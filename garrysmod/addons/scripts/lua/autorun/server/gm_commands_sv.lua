@@ -68,6 +68,9 @@ local gmCommands = {
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
+
+        --exclusivo del gm
+        "mb_round_limit 7",
     },
 
     murder = {

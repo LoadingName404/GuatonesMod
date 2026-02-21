@@ -57,6 +57,7 @@ GM.MapScale = CreateConVar("mb_map_scale", 20, {FCVAR_NOTIFY,FCVAR_ARCHIVE}, "Si
 GM.MapMaxArea = CreateConVar("mb_map_maxarea", 500, {FCVAR_NOTIFY,FCVAR_ARCHIVE}, "Max area of map squared" )
 GM.DeathBlocksTime = CreateConVar("mb_deathblocks_time", 2 * 60, {FCVAR_NOTIFY,FCVAR_ARCHIVE}, "Amount of time before death blocks start decreasing the map size" )
 GM.StartWaitTime = CreateConVar("ph_mapstartwait", 30, {FCVAR_NOTIFY,FCVAR_ARCHIVE}, "Number of seconds to wait for players on map start before starting round" )
+GM.RoundLimit = CreateConVar("mb_round_limit", 0, {FCVAR_NOTIFY,FCVAR_ARCHIVE}, "Number of rounds before a map vote is triggered (0 = disabled)" )
 
 function GM:Initialize() 
 	self.RoundWaitForPlayers = CurTime()

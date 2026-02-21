@@ -563,10 +563,10 @@ end
 function GM:CreateTeams()
 	if not GAMEMODE.TeamBased then return end
 
-	team.SetUp(TEAM_RED, "Red Rhinos", Color(255, 20, 20))
+	team.SetUp(TEAM_RED, "Colo Colo", Color(255, 255, 255))
 	team.SetSpawnPoint(TEAM_RED, {"info_player_red"}, true)
 
-	team.SetUp(TEAM_BLUE, "Blue Bulls", Color(20, 20, 255))
+	team.SetUp(TEAM_BLUE, "Universidad de Chile", Color(20, 20, 255))
 	team.SetSpawnPoint(TEAM_BLUE, {"info_player_blue"}, true)
 
 	team.SetUp(TEAM_SPECTATOR, "Spectators", Color(200, 200, 200), true)

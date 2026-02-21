@@ -205,6 +205,21 @@ function GM:EndRound(reason, winner)
 	end
 	self:AddRoundStatistic(self:GetStateRunningTime(), #self:GetPlayingPlayers())
 	hook.Run("OnEndRound", self.Rounds)
+
+	local roundLimit = self.RoundLimit:GetInt()
+	if roundLimit > 0 and self.Rounds >= roundLimit then
+		if MapVote and MapVote.Start then
+			local ct = ChatText()
+			ct:Add("Se alcanzó el límite de rondas (" .. roundLimit .. "). Iniciando votación de mapa...")
+			ct:SendAll()
+			timer.Simple(5, function()
+				PMapVote.Start()
+			end)
+			self:SetGameState(3)
+			return
+		end
+	end
+
 	self:SetGameState(3)
 end
 
