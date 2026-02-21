@@ -11,6 +11,7 @@ SWEP.Slot = 0
 SWEP.SlotPos = 1
 SWEP.DrawAmmo = true
 SWEP.DrawCrosshair = true
+SWEP.UseHands = true
 
 SWEP.ViewModel	= "models/weapons/c_arms.mdl"
 SWEP.WorldModel	= ""
@@ -39,7 +40,7 @@ function SWEP:CalcViewModelView(vm, opos, oang, pos, ang)
 	
 	// iron sights
 	local pos2 = Vector(-35, 0, 0)
-	addangle(ang, Angle(-90, 0, 0))
+	--addangle(ang, Angle(-90, 0, 0))
 	pos2:Rotate(ang)
 	return pos + pos2, ang
 end
