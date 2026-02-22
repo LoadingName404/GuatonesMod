@@ -21,10 +21,31 @@ NEXT_TRASHMAN = nil
 BOUGHT_TRASHMAN = nil
 PREV_TRASHMAN = nil
 
+-- =============================================
+-- SISTEMA DE LÍMITE DE RONDAS Y TIEMPO
+-- tc_roundlimit  0 = desactivado, >0 = límite de rondas antes de votar mapa
+-- tc_timelimit   0 = desactivado, >0 = límite en MINUTOS antes de votar mapa
+-- =============================================
+CreateConVar("tc_roundlimit", "0", FCVAR_NOTIFY, "Límite de rondas antes de iniciar votación de mapa. 0 = desactivado.")
+CreateConVar("tc_timelimit",  "0", FCVAR_NOTIFY, "Límite de tiempo en minutos antes de iniciar votación de mapa. 0 = desactivado.")
+
+local currentRound = 0
+local timeLimitEnd  = 0   -- CurTime() al que se acaba el tiempo límite
+
 function Init()
 	local RoundTime = GetConVarNumber( "tc_roundtime" )
 	RoundTimer = RoundTime * 60
 	AmountOfTimeInRound = RoundTime * 60
+
+	-- Reiniciar contadores al recargar el mapa
+	currentRound = 0
+
+	local tl = GetConVarNumber("tc_timelimit")
+	if tl > 0 then
+		timeLimitEnd = CurTime() + (tl * 60)
+	else
+		timeLimitEnd = 0
+	end
 end 
 hook.Add("InitPostEntity","Init",Init)
 
@@ -33,6 +54,42 @@ function GM:OnReloaded()
 	CURRENTROUNDSTATE = ROUND_STARTING
 	SaveAllPropLocations()
 	TRASHMAN_AFKTIMER = 0
+end
+
+-- Comprueba si se alcanzó el límite de rondas o de tiempo y dispara el mapvote
+local function CheckLimitsAndMapvote()
+	local roundLimit = GetConVarNumber("tc_roundlimit")
+	local timeLimit  = GetConVarNumber("tc_timelimit")
+
+	-- Comprobar límite de tiempo
+	if timeLimit > 0 and timeLimitEnd > 0 and CurTime() >= timeLimitEnd then
+		if MapVote and MapVote.Start then
+			local ct = ChatText()
+			ct:Add("Se alcanzó el límite de tiempo (" .. timeLimit .. " min). Iniciando votación de mapa...")
+			ct:SendAll()
+			timer.Simple(5, function()
+				PMapVote.Start()
+			end)
+			CURRENTROUNDSTATE = ROUND_ENDED
+			return true
+		end
+	end
+
+	-- Comprobar límite de rondas
+	if roundLimit > 0 and currentRound >= roundLimit then
+		if MapVote and MapVote.Start then
+			local ct = ChatText()
+			ct:Add("Se alcanzó el límite de rondas (" .. roundLimit .. "). Iniciando votación de mapa...")
+			ct:SendAll()
+			timer.Simple(5, function()
+				PMapVote.Start()
+			end)
+			CURRENTROUNDSTATE = ROUND_ENDED
+			return true
+		end
+	end
+
+	return false
 end
 
 function Update()
@@ -178,6 +235,13 @@ function RoundEnd()
 	umsg.End()
 	
 	if (CurTime() >= RoundRestartTimer) then
+
+		-- Incrementar contador de rondas
+		currentRound = currentRound + 1
+
+		-- Comprobar límites antes de reiniciar
+		if CheckLimitsAndMapvote() then return end
+
 		CURRENTROUNDSTATE = ROUND_STARTING
 		StartRoundDelayInt = CurTime() + 4
 		
@@ -364,9 +428,6 @@ function SpawnAllProps()
 			ent:SetPos(PROP_LIST[k][1])
 			ent:SetAngles(PROP_LIST[k][3])
 			
-			--if (IsValid(PROP_LIST[k][1])) then ent:SetPos(PROP_LIST[k][1]) else print("Error: No Position Set for prop "..k) end
-			--if (IsValid(PROP_LIST[k][3])) then ent:SetAngles(PROP_LIST[k][3]) else print("Error: No Angles Set for prop "..k)  end
-			--ent:SetCustomCollisionCheck( true )
 			ent:Spawn()
 		
 		else
@@ -382,7 +443,6 @@ end
 
 function TrashmanWin()
 	if(WINNER_CHOSEN == false) then
-		--print("TRASHMEN WINS")
 		RoundTimer = -2
 		WINNER_CHOSEN = true
 		PREV_TRASHMAN = CURRENT_TRASHMAN
@@ -394,7 +454,6 @@ end
 
 function VictimsWin()
 	if(WINNER_CHOSEN == false) then
-		--print("VICTIMS WINS")
 		RoundTimer = -2
 		WINNER_CHOSEN = true
 		PREV_TRASHMAN = CURRENT_TRASHMAN

@@ -3,7 +3,5 @@
 	"base"		"base"
 	"title"		"Stop it Slender"
 	"maps"		"^slender_"
-	"menusystem"	"1"
-	"workshopid" 	"171728689"
-
+	"menusystem"	"0"
 }

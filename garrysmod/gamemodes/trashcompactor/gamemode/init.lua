@@ -234,12 +234,11 @@ function GM:PlayerSpawn( ply )
 		umsg.End()
 		ply:RemoveFlags(FL_ATCONTROLS)
 	
-		if(!GAMEMODE.Config.PointshopModels || ply:GetModel() == "models/player.mdl") then
-			skin = player_manager.TranslatePlayerModel(DefaultModels[math.random(#DefaultModels)]  )
-			
-			--ply:SetModel("models/player/Group01/male_01.mdl")
-
-
+		-- Se asigna modelo aleatorio solo si el jugador no tiene skin de PS2 equipada
+		-- (detectado por tener el player.mdl generico)
+		if ply:GetModel() == "models/player.mdl" then
+			local randomModel = player_manager.TranslatePlayerModel(DefaultModels[math.random(#DefaultModels)])
+			ply:SetModel(randomModel)
 		end
 	
 	else

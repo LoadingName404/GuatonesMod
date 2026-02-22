@@ -105,7 +105,7 @@ function meta:ResetBones()
 	end
 end
 
-//Useful fix by Deco Da Man to prevent physics from breaking (using the version from zs)
+--Useful fix by Deco Da Man to prevent physics from breaking (using the version from zs)
 function meta:CollisionRulesChanged()
 	if not self.m_OldCollisionGroup then self.m_OldCollisionGroup = self:GetCollisionGroup() end
 	self:SetCollisionGroup(self.m_OldCollisionGroup == COLLISION_GROUP_DEBRIS and COLLISION_GROUP_WORLD or COLLISION_GROUP_DEBRIS)

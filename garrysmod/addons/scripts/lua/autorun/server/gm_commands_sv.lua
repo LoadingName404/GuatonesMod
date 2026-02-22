@@ -39,19 +39,6 @@ local gmCommands = {
         "sv_airaccelerate 10",
     },
 
-    guesswho = {
-        --ajustes generales
-        "gib_aq_enable 0",
-        "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
-        "push_enabled 0",
-        "mf_enabled 0",
-        "vault_enabled 1",
-        "proximity_deadtalk 0",
-        "sv_gravity 600",
-        "sv_airaccelerate 10",
-    },
-
     hideandseek = {
         --ajustes generales
         "gib_aq_enable 0",
@@ -147,23 +134,6 @@ local gmCommands = {
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
-    },
-
-    stopitslenderprxe = {
-        --ajustes generales
-        "gib_aq_enable 1",
-        "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
-        "push_enabled 1",
-        "mf_enabled 0",
-        "vault_enabled 1",
-        "proximity_deadtalk 0",
-        "sv_gravity 600",
-        "sv_airaccelerate 10",
-
-        --exclusivo del gm
-        "slender_surprisemode 1",
-        
     },
 
     terrortown = {
@@ -269,8 +239,20 @@ local gmCommands = {
 
 -- NUEVO: Configuración por mapa
 local mapCommands = {
+    eft_gauntlet_v1 = {
+        "eft_scorelimit 3",
+    },
+
     eft_genesis_v2 = {
         "eft_scorelimit 1",
+    },
+
+    eft_hexa_v5 = {
+        "eft_scorelimit 3",
+    },
+
+    eft_legoland_v1 = {
+        "eft_scorelimit 2",
     },
 
     eft_oasis_v2 = {

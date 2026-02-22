@@ -26,6 +26,21 @@ net.Receive("SL_RoundResult", function()
 end)
 
 -- ============================================================
+-- LIMITE DE RONDAS / TIEMPO (cliente: recibe y muestra)
+-- ============================================================
+local SL_RoundCount   = 0
+local SL_RoundLimit   = 0
+local SL_MapStartTime = 0
+local SL_TimeLimit    = 0  -- en segundos, 0 = sin limite
+
+net.Receive("SL_LimitInfo", function()
+	SL_RoundCount   = net.ReadUInt(16)
+	SL_RoundLimit   = net.ReadUInt(16)
+	SL_MapStartTime = net.ReadFloat()
+	SL_TimeLimit    = net.ReadFloat()
+end)
+
+-- ============================================================
 -- LISTA DE SLENDERS (multi-slender support)
 -- Tabla que contiene todas las entidades slender activas
 -- (tanto jugadores TEAM_SLENDER como bots "slendy")
@@ -117,6 +132,18 @@ local function DrawDebugPanel()
 	local humans = team.GetPlayers(TEAM_HUMENS)
 	draw.SimpleText("Humanos: " .. #humans, "DermaDefault", px + 6, py + 52, Color(80, 220, 80))
 
+	-- Limites
+	local roundInfo = "Ronda: " .. SL_RoundCount .. (SL_RoundLimit > 0 and ("/" .. SL_RoundLimit) or " (sin limite)")
+	local timeInfo  = "Tiempo: "
+	if SL_TimeLimit > 0 and SL_MapStartTime > 0 then
+		local remaining = math.max(0, SL_TimeLimit - (CurTime() - SL_MapStartTime))
+		timeInfo = timeInfo .. string.FormattedTime(remaining, "%02i:%02i") .. " / " .. string.FormattedTime(SL_TimeLimit, "%02i:%02i")
+	else
+		timeInfo = timeInfo .. "sin limite"
+	end
+	draw.SimpleText(roundInfo, "DermaDefault", px + 6 + 200, py + 36, Color(255, 180, 50))
+	draw.SimpleText(timeInfo,  "DermaDefault", px + 6 + 200, py + 52, Color(255, 180, 50))
+
 	-- Log de mensajes
 	local logY = py + 68
 	for i = math.max(1, #SL_DebugLog - 20), #SL_DebugLog do
@@ -140,7 +167,7 @@ surface.CreateFont( "Tahoma_lines80", { font = "Tahoma", size = 80, weight = 700
 surface.CreateFont( "Tahoma_lines130", { font = "Tahoma", size = 130, weight = 700, scanlines = 3, antialias = true} )
 
 
-//Pretty much zs based ambient/beat system
+--Pretty much zs based ambient/beat system
 local Ambient = {}
 Ambient[1] = "onetwo.wav"
 Ambient[2] = "onetwo.wav"
@@ -183,7 +210,7 @@ local CurrentSprint = MaxSprint
 local SprintDrain = 0.1
 local SprintRecharge = 1
 
-local AFKTime = 70 //How much seconds player should be allowed to be idle before being slayed
+local AFKTime = 70 --How much seconds player should be allowed to be idle before being slayed
 local CurrentAFKTime = 0
 local LastAFKPos = vector_origin
 
@@ -196,7 +223,7 @@ local decaltime = 0
 
 local vote_cur_page = 1
 
-//Check how many voting pages we need. Max 8 maps per page.
+--Check how many voting pages we need. Max 8 maps per page.
 local function voting_get_max_pages()
 	local max = 1
 	for i=1, #GAMEMODE.Maps do
@@ -213,9 +240,11 @@ function GM:PaintStuff()
 	if not LocalPlayer():Alive() then return end
 	if decaltime >= CurTime() then return end
 	
-	decaltime = CurTime() + math.random(1,3) + math.Clamp( 4 - LocalPlayer():GetPages(),0,4)
+	local _lp = LocalPlayer()
+	local _lpg = _lp.GetPages and _lp:GetPages() or 0
+	decaltime = CurTime() + math.random(1,3) + math.Clamp( 4 - _lpg,0,4)
 	
-	//local test = LocalPlayer():GetEyeTrace()
+	--local test = LocalPlayer():GetEyeTrace()
 	
 	tr.start = EyePos()
 	tr.endpos = VectorRand() * 1300
@@ -250,7 +279,7 @@ function GM:InitialSpawn()
 	staticamount = 0
 	CurrentAFKTime = CurTime() + AFKTime
 	
-	//just in case
+	--just in case
 	if GetGlobalBool("night") and !redownloaded_lightmaps then
 		timer.Simple(1, function()
 			render.RedownloadAllLightmaps( true ) 
@@ -262,7 +291,7 @@ function GM:InitialSpawn()
 end
 
 function FixMotionBlur()
-	//Preventing distortion glitch
+	--Preventing distortion glitch
 	if render.GetDXLevel() > 81 then
 		RunConsoleCommand("mat_motion_blur_enabled", "1")
 	end
@@ -299,7 +328,7 @@ function GM:CheckAFK()
 	
 end
 
-//Once again zs based ambient sounds
+--Once again zs based ambient sounds
 function GM:PlayAmbient(am)	
 	
 	if not util.tobool(GetConVarNumber("slender_beats")) then return end
@@ -361,12 +390,13 @@ local nextsprint = 0
 function GM:Think()
 	
 	local MySelf = LocalPlayer()
+	if not IsValid(MySelf) or not MySelf.IsSlenderman then return end
 	
-	if MySelf and not checked_first_initial then
+	if not checked_first_initial then
 		self:InitialSpawn()
 	end
 	
-	local am = Entity(0):GetDTInt( 1 ) or MySelf:GetPages()
+	local am = Entity(0):GetDTInt( 1 ) or (MySelf.GetPages and MySelf:GetPages()) or 0
 	
 	self:PlayAmbient(am)
 	
@@ -470,9 +500,25 @@ function GM:HUDPaint()
 
 	-- Durante ronda activa: solo mostrar debug panel
 	DrawDebugPanel()
+
+	-- Contador de rondas y tiempo (esquina superior izquierda, sutil)
+	if state == ROUND_ACTIVE then
+		local xpos, ypos = 8, 8
+		if SL_RoundLimit > 0 then
+			draw.SimpleText("Ronda " .. SL_RoundCount .. "/" .. SL_RoundLimit,
+				"Tahoma_lines18", xpos, ypos, Color(200,200,200,160), TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+			ypos = ypos + 20
+		end
+		if SL_TimeLimit > 0 and SL_MapStartTime > 0 then
+			local remaining = math.max(0, SL_TimeLimit - (CurTime() - SL_MapStartTime))
+			local col = remaining < 120 and Color(255,80,80,200) or Color(200,200,200,160)
+			draw.SimpleText(string.FormattedTime(remaining, "%02i:%02i"),
+				"Tahoma_lines18", xpos, ypos, col, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+		end
+	end
 end
 
-//local lens = Material("models/props_c17/fisheyelens")//
+--local lens = Material("models/props_c17/fisheyelens")--
 local lens = Material( "effects/strider_pinch_dudv" )
 local current = 0
 local screenblackout = 0
@@ -487,12 +533,13 @@ function BlackOut( time )
 end
 
 local nextclick = 0
-function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables	
+function GM:PreDrawOpaqueRenderables()--HUDPaint()PostDrawOpaqueRenderables	
 	
 	drawhud = true
 	
 
 	local MySelf = LocalPlayer()
+	if not IsValid(MySelf) or not MySelf.IsSlenderman then return end
 	
 	local w,h = ScrW(), ScrH()
 	local gap = w/21.4
@@ -505,7 +552,7 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 	local scale = 0.01
 	
 	
-	//hate calculating this shit to fit all resolutions, so hopefully this will work	
+	--hate calculating this shit to fit all resolutions, so hopefully this will work	
 	cam.Start3D(EyePos(),EyeAngles(),GetConVarNumber("fov_desired"), 0, 0,w,h)
 	
 	local forw = ((w+gap*4)*scale)/2
@@ -518,13 +565,13 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 	
 		surface.SetDrawColor(Color(255,255,255,70))
 		
-		//frame
+		--frame
 		surface.DrawRect(gap*0.8+2, gap, w-2*(gap*0.8), 2)
 		surface.DrawRect(gap*0.8, h-gap, w-2*(gap*0.8), 2)
 		surface.DrawRect(gap*0.8, gap, 2,  h-2*gap)
 		surface.DrawRect(w-gap*0.8, gap+2, 2,  h-2*gap)
 		
-		//battery
+		--battery
 		local batX,batY = gap*1.3, gap*1.3
 		local batW,batH = 110, 45
 		
@@ -543,13 +590,13 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 		surface.DrawRect(batX+batW+1,batY+batH/4,6,batH/2)
 		
 		
-		local dead = target.BatteryDead and !target:IsSlenderman() and target:BatteryDead()
+		local dead = target.BatteryDead and (not target.IsSlenderman or not target:IsSlenderman()) and target:BatteryDead()
 		
 		if dead then
 			draw.SimpleText("BATTERY DEAD", "Tahoma_lines18",batX, batY+batH+5, Color(215,15,15,100), TEXT_ALIGN_LEFT,TEXT_ALIGN_TOP)
 		end
 		
-		//Rec
+		--Rec
 		local txt = MySelf:Alive() and "REC" or "PLAY"
 		local red = MySelf:Alive() and 215 or 15
 		local green = MySelf:Alive() and 15 or 215
@@ -559,14 +606,16 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 		draw.SimpleText(time, "Tahoma_lines18",w-gap*1.3, gap*1.2+45, Color(255,255,255,100), TEXT_ALIGN_RIGHT,TEXT_ALIGN_TOP)
 		
 	end
-	//spectator thingy
+	--spectator thingy
 	if IsValid(MySelf:GetObserverTarget()) then
 	
 		local name = MySelf:GetObserverTarget().Nick and MySelf:GetObserverTarget():Nick() or MySelf:GetObserverTarget().PrintName or "NONE"
 		draw.SimpleText("Spectating "..name, "Tahoma_lines18",w-gap*1.3, h-gap*1.3-23, Color(255,255,255,100), TEXT_ALIGN_RIGHT,TEXT_ALIGN_BOTTOM)
 		
-		local pages = MySelf:GetObserverTarget():IsPlayer() and MySelf:GetObserverTarget():GetPages() or 0
-		draw.SimpleText("Pages "..pages.."/"..MySelf:GetMaxPages(), "Tahoma_lines18",w-gap*1.3, h-gap*1.3, Color(255,255,255,100), TEXT_ALIGN_RIGHT,TEXT_ALIGN_BOTTOM)
+		local _obsT = MySelf:GetObserverTarget()
+		local _pg = _obsT:IsPlayer() and _obsT.GetPages and _obsT:GetPages() or 0
+		local _mpg = MySelf.GetMaxPages and MySelf:GetMaxPages() or 0
+		draw.SimpleText("Pages ".._pg.."/".._mpg, "Tahoma_lines18",w-gap*1.3, h-gap*1.3, Color(255,255,255,100), TEXT_ALIGN_RIGHT,TEXT_ALIGN_BOTTOM)
 		
 	else
 		if MySelf:Team() == TEAM_SPECTATOR then
@@ -584,11 +633,13 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 			end
 		end
 		if MySelf:Team() ~= TEAM_SLENDER then
-			draw.SimpleText("Pages "..MySelf:GetPages().."/"..MySelf:GetMaxPages(), "Tahoma_lines18",w-gap*1.3, h-gap*1.3, Color(255,255,255,100), TEXT_ALIGN_RIGHT,TEXT_ALIGN_BOTTOM)
+			local _pg2 = MySelf.GetPages and MySelf:GetPages() or 0
+			local _mpg2 = MySelf.GetMaxPages and MySelf:GetMaxPages() or 0
+			draw.SimpleText("Pages ".._pg2.."/".._mpg2, "Tahoma_lines18",w-gap*1.3, h-gap*1.3, Color(255,255,255,100), TEXT_ALIGN_RIGHT,TEXT_ALIGN_BOTTOM)
 		end
 	end
 	
-	//zoom
+	--zoom
 	local wep = IsValid(MySelf:GetActiveWeapon()) and MySelf:GetActiveWeapon():GetClass() == "camera" and MySelf:GetActiveWeapon()
 		
 	if wep and wep.Zoom then
@@ -604,7 +655,7 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 		surface.DrawRect((zoomX+3)+(zoomW-6-zoom_barW)*(wep.Zoom/40),zoomY+3,zoom_barW,zoomH-6)
 	end
 	
-	//scoreboard
+	--scoreboard
 	if MySelf:KeyDown(IN_SCORE) then
 		if scoreboard_alpha ~= 100 then
 			scoreboard_alpha = math.Approach ( scoreboard_alpha, 100, FrameTime()*200 )
@@ -767,19 +818,7 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 		
 	end
 	
-	if screenblackout and screenblackout >= CurTime() then
-		
-		surface.SetDrawColor(Color(0,0,0,255))
-		surface.DrawRect(-w/4,-h/4,w*2,h*2)
-		
-		surface.SetTexture( static )
-		surface.SetDrawColor(Color(255,255,255,15))
-
-		surface.DrawTexturedRect( -w/4,-h/4,w*2,h*2 )
-
-		
-		draw.SimpleText("The tape ends there", "Tahoma_lines80",w/2, h/2, Color(255,255,255,100), TEXT_ALIGN_CENTER,TEXT_ALIGN_CENTER)
-	end
+	-- [FIX BUG1] screenblackout movido a hook HUDPaint independiente
 	
 	
 	
@@ -791,8 +830,20 @@ function GM:PreDrawOpaqueRenderables()//HUDPaint()PostDrawOpaqueRenderables
 	
 end
 
-//For some reason when you have flashlight on - some props will be drawn over the hud, no matter what
+--For some reason when you have flashlight on - some props will be drawn over the hud, no matter what
 GM.PostDrawOpaqueRenderables = GM.PreDrawOpaqueRenderables
+
+-- [FIX BUG1] Blackout de pantalla en 2D puro, sin contexto 3D2D
+hook.Add("HUDPaint", "SL_ScreenBlackout", function()
+	if not screenblackout or screenblackout < CurTime() then return end
+	local w, h = ScrW(), ScrH()
+	surface.SetDrawColor(Color(0, 0, 0, 255))
+	surface.DrawRect(0, 0, w, h)
+	surface.SetTexture(static)
+	surface.SetDrawColor(Color(255, 255, 255, 15))
+	surface.DrawTexturedRect(0, 0, w, h)
+	draw.SimpleText("The tape ends there", "Tahoma_lines80", w/2, h/2, Color(255,255,255,100), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+end)
 
 
 local slender = NULL
@@ -803,7 +854,7 @@ local staticloop
 
 local SpazzSounds = {
 	[1] = {min = 401, max = 600, snd = { Sound("camera_static/single1.wav"), Sound("camera_static/single2.wav"), Sound("camera_static/single5.wav") } },
-	[2] = {min = 201, max = 400, snd = { Sound("camera_static/single4.wav"),  Sound("camera_static/single6.wav") } },//Sound("camera_static/single3.wav"),
+	[2] = {min = 201, max = 400, snd = { Sound("camera_static/single4.wav"),  Sound("camera_static/single6.wav") } },--Sound("camera_static/single3.wav"),
 	[3] = {min = 0, max = 200, snd = { Sound("camera_static/single_big1.wav"), Sound("camera_static/single_big2.wav"), Sound("camera_static/single_big3.wav") } },
 }
 
@@ -812,7 +863,7 @@ local closeup_sound = Sound("camera_static/closeup_short.wav")
 local nextsoundspazz = 0
 local spazzplayed = false
 
-//TODO: Remove this blur thingy
+--TODO: Remove this blur thingy
 local blur = {x = 0, y = 0, f = 0, spin = 0, time = 0}
 
 function MakeBlur(x,y,f,spin,time)
@@ -829,6 +880,7 @@ end
 function GM:HUDPaintBackground()
 
 	local MySelf = LocalPlayer()
+	if not IsValid(MySelf) or not MySelf.IsSlenderman then return end
 	local w, h   = ScrW(), ScrH()
 
 	if not staticloop then
@@ -859,6 +911,8 @@ function GM:HUDPaintBackground()
 
 	for _, slenderEnt in ipairs(slenders) do
 		if not IsValid(slenderEnt) then continue end
+		-- [FIX BUG2] El slender no se afecta con su propia estatica
+		if slenderEnt == LocalPlayer() then continue end
 
 		-- Determinar visibilidad individual de cada slender
 		local visible = true
@@ -970,7 +1024,8 @@ function GM:HUDPaintBackground()
 end
 
 hook.Add("AdjustMouseSensitivity", "DontLook", function(default_sensitivity)
-	if LocalPlayer():Alive() and LocalPlayer():Team() == TEAM_HUMENS and staticamount and staticamount > 0 then
+	local _lp = LocalPlayer()
+	if IsValid(_lp) and _lp.IsSlenderman and _lp:Alive() and _lp:Team() == TEAM_HUMENS and staticamount and staticamount > 0 then
 		return math.Clamp( 1 - staticamount, 0.4,1)
 	end
 end)
@@ -988,7 +1043,7 @@ local function GetMotionBlurValues( x, y, fwd, spin )
 
 	return x,y,blur.f*blur_am, spin+blur.spin*blur_am
 end
-//hook.Add( "GetMotionBlurValues", "SlenderBlur", GetMotionBlurValues )
+--hook.Add( "GetMotionBlurValues", "SlenderBlur", GetMotionBlurValues )
 
 
 local NotToDraw = { "CHudHealth","CHudBattery", "CHudSecondaryAmmo","CHudAmmo","CHudCrosshair","CHudVoiceStatus"}
@@ -1118,7 +1173,9 @@ local drawnight = false
 
 hook.Add("Think","SlenderFog",function()
 	
-	if LocalPlayer():IsSlenderman() then
+	local _lp = LocalPlayer()
+	if not IsValid(_lp) or not _lp.IsSlenderman then return end
+	if _lp:IsSlenderman() then
 		if drawnight then
 			hook.Remove( "SetupWorldFog","AddNightFog" )
 			hook.Remove( "SetupSkyboxFog","AddNightFogSkybox" )
@@ -1151,7 +1208,8 @@ local vector_down = vector_up * -1
 
 function GM:PrePlayerDraw(pl)
 	
-	if LocalPlayer():IsSlenderman() and pl:Team() == TEAM_HUMENS then
+	local _lp2 = LocalPlayer()
+	if IsValid(_lp2) and _lp2.IsSlenderman and _lp2:IsSlenderman() and pl:Team() == TEAM_HUMENS then
 		colormodulation = true
 		local health = pl:Health() / 100
 		cam.IgnoreZ(true)
@@ -1296,7 +1354,7 @@ function ShowVotingMenu( time )
 end
 
 
-//TODO: Add support for multiple rtv pages on 0 button
+--TODO: Add support for multiple rtv pages on 0 button
 local inputs = {
 	[KEY_1] = 1, [KEY_2] = 2, [KEY_3] = 3, [KEY_4] = 4, [KEY_5] = 5, [KEY_6] = 6, [KEY_7] = 7, [KEY_8] = 8,
 }
@@ -1308,13 +1366,13 @@ function GM:CheckVoting()
 	if VotingTime <= CurTime() then return end
 	
 	if button_delay <= CurTime() then
-		//prev
+		--prev
 		if input.IsKeyDown( KEY_9 ) and vote_cur_page > 1 then
 			vote_cur_page = math.Clamp( vote_cur_page - 1, 1, voting_get_max_pages() )
 			surface.PlaySound("UI/hint.wav")
 			button_delay = CurTime() + 0.5
 		end
-		//next
+		--next
 		if input.IsKeyDown( KEY_0 ) and vote_cur_page < voting_get_max_pages() then
 			vote_cur_page = math.Clamp( vote_cur_page + 1, 1, voting_get_max_pages() )
 			surface.PlaySound("UI/hint.wav")
@@ -1364,22 +1422,22 @@ function GM:IsNight()
 end
 
 -- ============================================================
--- HALOS PARA LAS NOTAS (contorno igual que los loots de Murder)
+-- HALOS PARA LAS NOTAS
 -- ============================================================
-hook.Add("PreDrawMurderHalos", "SlenderPageHalos", function(Add)
+hook.Add("PreDrawHalos", "SlenderPageHalos", function()
 	local client = LocalPlayer()
 	if not IsValid(client) then return end
 	if client:Team() ~= TEAM_HUMENS then return end
 	if not client:Alive() then return end
 
-	local halos = {}
+	local pages = {}
 	for k, v in pairs(ents.FindByClass("page")) do
 		if IsValid(v) then
-			table.insert(halos, {ent = v, color = 1})
+			table.insert(pages, v)
 		end
 	end
 
-	if #halos > 0 then
-		Add(halos, {Color(255, 230, 50)}, 6, 6, 4, true, false)
+	if #pages > 0 then
+		halo.Add(pages, Color(255, 230, 50), 6, 6, 4, true, false)
 	end
 end)

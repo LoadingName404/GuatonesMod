@@ -51,6 +51,68 @@ GM.RoundState = ROUND_WAIT
 local PREP_TIME  = 15
 local POST_TIME  = 10
 
+-- ============================================================
+-- LIMITES DE RONDA Y TIEMPO
+-- ============================================================
+local cvar_roundlimit = CreateConVar("slender_round_limit", 0, FCVAR_ARCHIVE + FCVAR_NOTIFY,
+    "Limite de rondas por mapa. 0 = sin limite.")
+local cvar_timelimit  = CreateConVar("slender_time_limit",  0, FCVAR_ARCHIVE + FCVAR_NOTIFY,
+    "Limite de tiempo del mapa en minutos. 0 = sin limite.")
+
+GM.RoundCount     = 0
+GM.MapStartTime   = 0
+
+util.AddNetworkString("SL_LimitInfo")  -- para mostrar contador en cliente
+
+local function SyncLimitInfo()
+    local roundLimit = cvar_roundlimit:GetInt()
+    local timeLimit  = cvar_timelimit:GetInt()
+    net.Start("SL_LimitInfo")
+        net.WriteUInt(GAMEMODE.RoundCount, 16)
+        net.WriteUInt(roundLimit, 16)
+        net.WriteFloat(GAMEMODE.MapStartTime)
+        net.WriteFloat(timeLimit * 60)
+    net.Broadcast()
+end
+
+local function CheckLimits()
+    local roundLimit = cvar_roundlimit:GetInt()
+    local timeLimit  = cvar_timelimit:GetInt()
+
+    -- Chequeo de limite de tiempo
+    if timeLimit > 0 and GAMEMODE.MapStartTime > 0 then
+        local elapsed = CurTime() - GAMEMODE.MapStartTime
+        if elapsed >= timeLimit * 60 then
+            SL_Log("Limite de TIEMPO alcanzado ("..timeLimit.." min). Iniciando MapVote.", "warn")
+            if MapVote and MapVote.Start then
+                for _, v in ipairs(player.GetAll()) do
+                    v:ChatPrint("Se alcanzó el límite de tiempo ("..timeLimit.." min). Iniciando votación de mapa...")
+                end
+                timer.Simple(5, function() MapVote.Start() end)
+            else
+                RunConsoleCommand("changelevel", game.GetMap())
+            end
+            return true
+        end
+    end
+
+    -- Chequeo de limite de rondas
+    if roundLimit > 0 and GAMEMODE.RoundCount >= roundLimit then
+        SL_Log("Limite de RONDAS alcanzado ("..roundLimit.."). Iniciando MapVote.", "warn")
+        if MapVote and MapVote.Start then
+            for _, v in ipairs(player.GetAll()) do
+                v:ChatPrint("Se alcanzó el límite de rondas ("..roundLimit.."). Iniciando votación de mapa...")
+            end
+            timer.Simple(5, function() MapVote.Start() end)
+        else
+            RunConsoleCommand("changelevel", game.GetMap())
+        end
+        return true
+    end
+
+    return false
+end
+
 util.AddNetworkString("SL_RoundState")
 util.AddNetworkString("SL_RoundResult")
 -- Red de slenders: enviamos tabla de entity indexes a todos los clientes
@@ -187,6 +249,7 @@ end
 -- CHECK / SPAWN SLENDERMEN
 -- ============================================================
 function GM:CheckSlenderman()
+    hook.Run("SL_CheckSlenderman")
     if self:GetRoundState() ~= ROUND_ACTIVE then return end
 
     local needed   = self:GetNeededSlenderCount()
@@ -214,7 +277,7 @@ function GM:CheckSlenderman()
                 game.GetWorld():SetDTEntity(2, chosen)
                 chosen:CollisionRulesChanged()
                 chosen:Spawn()  -- respawn como slender
-                SL_Log("Jugador "..chosen:Nick().." se convierte en Slender adicional (player "..current+1.."/"..(needed)..")")
+                SL_Log("Jugador "..chosen:Nick().." se convierte en Slender adicional (player "..(current+1).."/"..(needed)..")")
                 current = current + 1
             end
         end
@@ -263,6 +326,8 @@ function GM:Initialize()
         self:SetNight(self:IsNight())
     end
     self:CheckUnlistedMaps()
+    self.RoundCount   = 0
+    self.MapStartTime = CurTime()
     self:StartWaitingPhase()
 end
 
@@ -303,6 +368,7 @@ function GM:BeginRound()
     self:SetRoundState(ROUND_ACTIVE)
     ENDROUND = false
     SL_Log("Fase: ACTIVE")
+    hook.Run("SL_BeginRound")
 
     game.CleanUpMap()
     self:InitPostEntity()
@@ -328,11 +394,14 @@ function GM:EndRoundResult(winner)
     if ENDROUND then return end
     ENDROUND = true
     self:SetRoundState(ROUND_POST)
-    SL_Log("Fase: POST, ganador: "..tostring(winner))
+    self.RoundCount = (self.RoundCount or 0) + 1
+    SL_Log("Fase: POST, ganador: "..tostring(winner).." | Ronda #"..self.RoundCount)
 
     net.Start("SL_RoundResult")
         net.WriteString(winner)
     net.Broadcast()
+
+    SyncLimitInfo()
 
     if winner == "slender" then
         for k, v in ipairs(player.GetAll()) do v:ChatPrint("Slenderman ha detenido a los humanos!") end
@@ -342,6 +411,8 @@ function GM:EndRoundResult(winner)
 
     timer.Simple(POST_TIME, function()
         if GAMEMODE:GetRoundState() == ROUND_POST then
+            -- Verificar limites antes de continuar
+            if CheckLimits() then return end
             GAMEMODE:RestartRound()
         end
     end)
@@ -448,7 +519,7 @@ function GM:PlayerInitialSpawn(pl)
             self.LastSlender = pl
             game.GetWorld():SetDTEntity(2, pl)
             pl:CollisionRulesChanged()
-            SL_Log("PlayerInitialSpawn: "..pl:Nick().." -> SLENDER ("..currentSlenderCount+1.."/"..(needed)..")")
+            SL_Log("PlayerInitialSpawn: "..pl:Nick().." -> SLENDER ("..(currentSlenderCount+1).."/"..(needed)..")")
         else
             pl:SetTeam(TEAM_HUMENS)
             pl:CollisionRulesChanged()
@@ -560,9 +631,23 @@ function GM:IsNight() return self.Night or false end
 
 function GM:PlayerReady(pl)
     if self:IsNight() then pl:SendLua("SetGlobalBool(\\\"night\\\", true)") end
-    -- Reenviar lista de slenders al jugador que se conecta
-    timer.Simple(0.5, function() if IsValid(pl) then GAMEMODE:SyncSlenderList() end end)
+    -- Reenviar lista de slenders y limite info al jugador que se conecta
+    timer.Simple(0.5, function()
+        if IsValid(pl) then
+            GAMEMODE:SyncSlenderList()
+            SyncLimitInfo()
+        end
+    end)
 end
+
+-- Timer periódico para chequear límite de tiempo durante la ronda
+timer.Create("slender_timelimit_check", 30, 0, function()
+    if GAMEMODE:GetRoundState() == ROUND_ACTIVE then
+        if CheckLimits() then
+            GAMEMODE:EndRoundResult("slender") -- forzar fin de ronda para activar el POST
+        end
+    end
+end)
 
 function GM:CreateFlashLight()
     local function makeProjected(pos, enableshadows, farz, fov, color)

@@ -1,31 +1,31 @@
 
-//Hello there. 
-//If you reading this - you probably have figured out how to use GMad to unpack the addon.
+--Hello there. 
+--If you reading this - you probably have figured out how to use GMad to unpack the addon.
 
-//I'm not gonna stop you from modding, however here are few tips on how NOT to ruin server/gamemode:
+--I'm not gonna stop you from modding, however here are few tips on how NOT to ruin server/gamemode:
 
-//*1. Avoid using PointShop. I have nothing against that addon, but this is not a goddamn DarkRP or "custom" TTT with 100 shit addons that make it "better". Really, don't.
+--*1. Avoid using PointShop. I have nothing against that addon, but this is not a goddamn DarkRP or "custom" TTT with 100 shit addons that make it "better". Really, don't.
 
-//*2. Don't set server slots to anything above 12-14, because it WILL be a clusterfuck. As well as a lot of accidents with people getting stuck in each other.
+--*2. Don't set server slots to anything above 12-14, because it WILL be a clusterfuck. As well as a lot of accidents with people getting stuck in each other.
 
-//*3. Keep voice/chat setting as it it - it's more suited for the atmosphere of gamemode.
+--*3. Keep voice/chat setting as it it - it's more suited for the atmosphere of gamemode.
 
-//Oh yeah,  don't reupload this shit on workshop, in case if you changed three numbers and slapped a "custommmmm!!1" sticker on it's face.
+--Oh yeah,  don't reupload this shit on workshop, in case if you changed three numbers and slapped a "custommmmm!!1" sticker on it's face.
 
-//Some settings regarding bot slenderman. Setting it higher than those is not recommended.
+--Some settings regarding bot slenderman. Setting it higher than those is not recommended.
 DEFAULT_SLENDER_TELEPORT_STEP = 90
 DEFAULT_SLENDER_TELEPORT_FREQUENCY = 1.35
 
 SLENDER_TELEPORT_STEP = DEFAULT_SLENDER_TELEPORT_STEP
 SLENDER_TELEPORT_FREQUENCY = DEFAULT_SLENDER_TELEPORT_FREQUENCY
 
-//Duration of rock the vote
+--Duration of rock the vote
 VOTING_TIME = 20
 
-//I need this to prevent stupidly long rounds where one kid runs around the map for 40 mins.
+--I need this to prevent stupidly long rounds where one kid runs around the map for 40 mins.
 BATTERY_LIMIT = 105
 
-//Random sounds when someone dies
+--Random sounds when someone dies
 GM.DeathSounds = {
 	Sound( "ambient/creatures/town_child_scream1.wav" ),
 	Sound( "ambient/creatures/town_muffled_cry1.wav" ),
@@ -34,7 +34,7 @@ GM.DeathSounds = {
 }
 
 
-//Useful functions to block  some exploits or freeze some props
+--Useful functions to block  some exploits or freeze some props
 GM.MapPostEntity = {}
 
 GM.MapPostEntity["slender_forest"] = function()
@@ -47,7 +47,7 @@ GM.MapPostEntity["slender_forest"] = function()
 		ent:Spawn()
 	end
 	
-	//timer.Simple(2, function()
+	--timer.Simple(2, function()
 		for k,v in pairs(ents.GetAll()) do
 			if v:GetClass() == "prop_physics" then
 				local phys = v:GetPhysicsObject()
@@ -56,7 +56,7 @@ GM.MapPostEntity["slender_forest"] = function()
 				end
 			end
 		end
-	//end)
+	--end)
 end
 
 GM.MapPostEntity["ttt_slender_v2"] = function()	
@@ -123,7 +123,7 @@ GM.MapPostEntity["de_school"] = function()
 	end)
 end
 
-//Damn your doors, Darkness!
+--Damn your doors, Darkness!
 GM.MapPostEntity["slender_outland_v3"] = function()
 		local ent = ents.Create("prop_dynamic_override")
 		if ent:IsValid() then
@@ -156,24 +156,24 @@ GM.MapPostEntity["slender_outland_v3"] = function()
 end
 
 
-//Page models
+--Page models
 GM.PageModels = {}
 
 GM.PageModels["slender_outland_v3"] = "models/props_lab/clipboard.mdl"
 GM.PageModels["ttt_slender_v2"] = "models/props_lab/clipboard.mdl"
 
-//To be added
+--To be added
 GM.PickupProps = {}
 GM.PickupProps["slender_outland_v3"] = "models/props_junk/cardboard_box004a.mdl"
 
-//Pages locations
+--Pages locations
 
-//Note, that there are currently 4 maps in workshop version. If you know how to add more - go ahead. Otherwise I'll try to make some nice dev tools later.
+--Note, that there are currently 4 maps in workshop version. If you know how to add more - go ahead. Otherwise I'll try to make some nice dev tools later.
 
 GM.Pages = {}
 
 GM.Pages["slender_forest"] = {
-	[1] = { //spawn
+	[1] = { --spawn
 		{Vector(-3374.1867675781,-3463.3740234375,60.582160949707), Angle(5.1726503372192,-0.40122389793396,150.63398742676)},
 		{Vector(-3709.7268066406,-3556.994140625,64.34790802002), Angle(2.427592754364,-99.150344848633,154.65054321289)},
 		{Vector(-3772.2836914063,-3473.0773925781,60.221515655518), Angle(1.8956991434097,173.60562133789,155.5588684082)},
@@ -185,7 +185,7 @@ GM.Pages["slender_forest"] = {
 		{Vector(-2492.8620605469,-3863.8359375,61.713935852051), Angle(-0.60893481969833,3.1339416503906,153.88357543945)},
 		{Vector(-4822.2358398438,-3622.8159179688,46.461894989014), Angle(11.342256546021,-53.834625244141,-149.66156005859)},
 	},
-	[2] = {//tube
+	[2] = {--tube
 		{Vector(-3549.2365722656,4171.2529296875,64.144104003906), Angle(-28.569709777832,-97.390693664551,160.73921203613)},
 		{Vector(-2978.9631347656,4171.3676757813,64.185981750488), Angle(-27.463098526001,-95.868103027344,169.40852355957)},
 		{Vector(-2962.1638183594,5000.7377929688,60.580272674561), Angle(-24.782060623169,87.187377929688,-153.42308044434)},
@@ -198,7 +198,7 @@ GM.Pages["slender_forest"] = {
 		{Vector(-2741.3132324219,4115.2954101563,51.900966644287), Angle(34.381679534912,88.074806213379,-151.8462677002)},
 		{Vector(-3800.919921875,5025.908203125,57.106639862061), Angle(4.8806176185608,-4.4377484321594,-175.3830871582)},
 	},
-	[3] = {//containers
+	[3] = {--containers
 		{Vector(2664.4016113281,4388.880859375,58.96346282959), Angle(1.56047976017,-70.033546447754,149.84468078613)},
 		{Vector(3018.3859863281,4462.7080078125,56.324359893799), Angle(0.52994632720947,-159.13676452637,145.55517578125)},
 		{Vector(3381.7873535156,4309.248046875,62.120838165283), Angle(1.2278784513474,-33.765235900879,143.3740234375)},
@@ -215,12 +215,12 @@ GM.Pages["slender_forest"] = {
 		{Vector(3778.474609375,2908.2651367188,183.66134643555), Angle(6.178614616394,73.548179626465,-152.79168701172)},
 		{Vector(2307.890625,3300.138671875,66.451820373535), Angle(6.3360829353333,-108.50564575195,-148.55308532715)},
 		{Vector(2016.1115722656,3364.7001953125,68.727378845215), Angle(5.9834098815918,67.875267028809,-157.58100891113)}, 
-		//{Vector(1926.0895996094,3835.0971679688,63.564002990723), Angle(7.9013981819153,104.12209320068,-142.25933837891)},
+		--{Vector(1926.0895996094,3835.0971679688,63.564002990723), Angle(7.9013981819153,104.12209320068,-142.25933837891)},
 		{Vector(3048.8488769531,5076.0932617188,63.733936309814), Angle(4.7380313873291,59.088760375977,-159.25454711914)},
-		//{Vector(1618.6151123047,2870.7453613281,57.651271820068), Angle(6.3997540473938,156.19262695313,-160.88037109375)},
+		--{Vector(1618.6151123047,2870.7453613281,57.651271820068), Angle(6.3997540473938,156.19262695313,-160.88037109375)},
 		{Vector(3746.8100585938,4088.41796875,63.76806640625), Angle(7.5130839347839,43.864570617676,-160.0426940918)},
 	},
-	[4] = {//cemetery
+	[4] = {--cemetery
 		{Vector(-2297.9299316406,1449.2830810547,36.658176422119), Angle(5.1833128929138,70.753303527832,-169.79690551758)},
 		{Vector(-2540.9150390625,1848.2000732422,62.449756622314), Angle(6.9807910919189,175.98640441895,-178.79119873047)},
 		{Vector(-2327.5593261719,2180.6813964844,42.770801544189), Angle(4.4108104705811,-4.9671339988708,-178.88662719727)},
@@ -231,21 +231,21 @@ GM.Pages["slender_forest"] = {
 		{Vector(-2538.4094238281,885.76348876953,36.852119445801), Angle(3.3576655387878,174.11445617676,173.13589477539)},
 		{Vector(-2555.2678222656,1021.6747436523,36.763763427734), Angle(4.9724984169006,175.3101348877,-175.15754699707)}, 
 		{Vector(-2562.4020996094,1849.3336181641,61.951564788818), Angle(6.4614405632019,-5.29221534729,177.67070007324)},
-		//{Vector(-2263.4509277344,1798.5206298828,82.806304931641), Angle(6.8029417991638,75.859634399414,-154.43798828125)},
-		//{Vector(-2574.3486328125,1715.4132080078,84.97452545166), Angle(6.1137399673462,-146.2067565918,-164.79067993164)},
-		//{Vector(-2799.5568847656,2372.3781738281,61.395004272461), Angle(5.8223204612732,32.297218322754,-167.8983001709)},
+		--{Vector(-2263.4509277344,1798.5206298828,82.806304931641), Angle(6.8029417991638,75.859634399414,-154.43798828125)},
+		--{Vector(-2574.3486328125,1715.4132080078,84.97452545166), Angle(6.1137399673462,-146.2067565918,-164.79067993164)},
+		--{Vector(-2799.5568847656,2372.3781738281,61.395004272461), Angle(5.8223204612732,32.297218322754,-167.8983001709)},
 		{Vector(-2205.083984375,2017.3200683594,26.202936172485), Angle(5.8750267028809,176.98667907715,-161.68898010254)},
-		//{Vector(-2395.5671386719,1187.6668701172,18.825189590454), Angle(-82.874702453613,-136.18263244629,-132.72941589355)},
-		//{Vector(-2341.8427734375,1008.7634887695,15.813747406006), Angle(-88.051124572754,-169.86004638672,-140.76588439941)},
+		--{Vector(-2395.5671386719,1187.6668701172,18.825189590454), Angle(-82.874702453613,-136.18263244629,-132.72941589355)},
+		--{Vector(-2341.8427734375,1008.7634887695,15.813747406006), Angle(-88.051124572754,-169.86004638672,-140.76588439941)},
 		{Vector(-2387.517578125,871.46771240234,20.003562927246), Angle(-7.108181476593,3.6570630073547,20.91117477417)},
-		//{Vector(-4650.3056640625,-3779.5480957031,48.791477203369), Angle(-1.3021982908249,-32.54829788208,-4.3380432128906)},
-		//{Vector(-4750.533203125,-3773.3156738281,58.23849105835), Angle(-21.404041290283,-118.00061035156,-12.220153808594)},
+		--{Vector(-4650.3056640625,-3779.5480957031,48.791477203369), Angle(-1.3021982908249,-32.54829788208,-4.3380432128906)},
+		--{Vector(-4750.533203125,-3773.3156738281,58.23849105835), Angle(-21.404041290283,-118.00061035156,-12.220153808594)},
 		{Vector(4808.28515625,2007.6219482422,58.132987976074), Angle(-5.2980098724365,-16.564947128296,-16.044799804688)},
 		{Vector(4929.5771484375,2112.4304199219,55.707626342773), Angle(-4.1551694869995,-16.946653366089,-30.418029785156)},
 		{Vector(4933.666015625,2144.8127441406,73.699203491211), Angle(11.237278938293,72.385223388672,-23.643493652344)},
-		//{Vector(4688.0083007813,1819.5725097656,59.934970855713), Angle(10.913434028625,36.248153686523,-23.841735839844)},
+		--{Vector(4688.0083007813,1819.5725097656,59.934970855713), Angle(10.913434028625,36.248153686523,-23.841735839844)},
 	},
-	[5] = {//blue truck
+	[5] = {--blue truck
 		{Vector(-1400.3631591797,-307.78604125977,53.021339416504), Angle(36.098972320557,-36.636070251465,-164.06875610352)},
 		{Vector(-1354.2559814453,-248.16065979004,57.612442016602), Angle(6.5879969596863,-27.527425765991,-159.9647064209)},
 		{Vector(-1297.7581787109,-355.11288452148,45.750057220459), Angle(6.1886749267578,-115.65042114258,-160.19010925293)},
@@ -253,7 +253,7 @@ GM.Pages["slender_forest"] = {
 		{Vector(-1386.3541259766,-396.14508056641,51.624565124512), Angle(5.9863901138306,51.092540740967,177.67268371582)},
 		{Vector(-1526.6704101563,-476.11904907227,55.811695098877), Angle(4.697437286377,-155.42161560059,178.57002258301)},
 	},
-	[6] = {//tanks
+	[6] = {--tanks
 		{Vector(1610.0437011719,-1831.1768798828,64.264282226563), Angle(0.97182095050812,84.605133056641,-178.02931213379)},
 		{Vector(1624.2239990234,-1929.3879394531,63.802337646484), Angle(-12.202547073364,-95.117950439453,-177.59939575195)},
 		{Vector(1832.7087402344,-1941.3541259766,62.06510925293), Angle(4.5814437866211,-4.5737328529358,-173.12377929688)},
@@ -262,10 +262,10 @@ GM.Pages["slender_forest"] = {
 		{Vector(1927.7092285156,-2213.2421875,62.980484008789), Angle(-11.083982467651,86.447799682617,-165.27026367188)},
 		{Vector(2141.1086425781,-1778.8992919922,63.278469085693), Angle(5.2404713630676,175.75714111328,-174.16741943359)},
 		{Vector(2075.5769042969,-1625.0307617188,64.211235046387), Angle(-1.2090966701508,84.337272644043,174.27021789551)},
-		//{Vector(1802.7340087891,-2371.1828613281,56.199642181396), Angle(5.5891623497009,-32.471473693848,175.15454101563)},
+		--{Vector(1802.7340087891,-2371.1828613281,56.199642181396), Angle(5.5891623497009,-32.471473693848,175.15454101563)},
 		{Vector(1994.4422607422,-1732.6600341797,63.530555725098), Angle(-11.686479568481,-94.354507446289,-174.98876953125)},
 	},
-	[7] = {//house
+	[7] = {--house
 		{Vector(2961.2807617188,-1828.2963867188,59.10424041748), Angle(6.3880977630615,0.25873282551765,-134.7272644043)},
 		{Vector(2864.2294921875,-1983.2783203125,59.147373199463), Angle(6.3821144104004,-90.721214294434,-144.40667724609)},
 		{Vector(2688.7138671875,-1941.9129638672,60.773094177246), Angle(6.1824378967285,177.24610900879,-154.85328674316)},
@@ -284,7 +284,7 @@ GM.Pages["slender_forest"] = {
 		{Vector(3392.6105957031,-2258.17578125,58.30729675293), Angle(4.6865830421448,175.69836425781,175.11126708984)},
 		{Vector(3719.6882324219,-1874.8001708984,47.771545410156), Angle(1.1043335199356,148.53503417969,174.76252746582)},
 	},
-	[8] = {//underground
+	[8] = {--underground
 		{Vector(3832.2971191406,-1818.0783691406,-48.485404968262), Angle(4.4483804702759,-4.5777907371521,164.34547424316)},
 		{Vector(3625.3122558594,-1943.2757568359,-48.322948455811), Angle(3.0816361904144,-95.66577911377,160.96211242676)},
 		{Vector(3733.74609375,-2242.291015625,-47.605163574219), Angle(2.5697944164276,-96.068008422852,156.68246459961)},
@@ -973,7 +973,7 @@ GM.Pages["slender_infirmary"] = {
 	},
 }
 
-//Where slenderman should spawn (if map has "slender_spawn" entity - it will use the entity instead)
+--Where slenderman should spawn (if map has "slender_spawn" entity - it will use the entity instead)
 GM.SlenderSpawn = {}
 
 GM.SlenderSpawn["slender_forest"] = {
@@ -998,7 +998,7 @@ GM.SlenderSpawn["de_school"] = {
 
 GM.SlenderSpawn["zs_last_mansion_v3"] = GM.SlenderSpawn["zs_last_mansion_r"]
 
-//Converts day/bright map into night version
+--Converts day/bright map into night version
 GM.NightMaps = {
 	["gm_forestofnowhere"] = true,
 	["zs_clav_segments_v2"] = true,
