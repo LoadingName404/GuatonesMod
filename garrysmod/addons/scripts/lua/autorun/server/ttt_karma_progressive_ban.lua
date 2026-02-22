@@ -4,7 +4,7 @@
 -- Fix 1: Ban progresivo real (15m -> 30m -> 1h -> 2h -> ...)
 -- Fix 2: Detecta RDM + disconnect y aplica ban x10
 
-if not SERVER then return end
+if engine.ActiveGamemode() ~= "terrortown" then return end
 
 local DATA_FOLDER = "ttt_karma_bans"
 
