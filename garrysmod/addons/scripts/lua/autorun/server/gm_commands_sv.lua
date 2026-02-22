@@ -8,7 +8,9 @@ util.AddNetworkString("GM_ExecCommands")
 local gmCommands = {
     deathrun = {
         --ajustes generales
+        "gib_aq_enable 1",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 0",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -24,7 +26,9 @@ local gmCommands = {
 
     extremefootballthrowdown = {
         --ajustes generales
+        "gib_aq_enable 0",
         "d_walldamage_enabled 1",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
         "mf_mindamage 0",
@@ -37,7 +41,9 @@ local gmCommands = {
 
     guesswho = {
         --ajustes generales
+        "gib_aq_enable 0",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 0",
         "mf_enabled 0",
         "vault_enabled 1",
@@ -48,7 +54,9 @@ local gmCommands = {
 
     hideandseek = {
         --ajustes generales
+        "gib_aq_enable 0",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -61,7 +69,9 @@ local gmCommands = {
 
     melonbomber = {
         --ajustes generales
+        "gib_aq_enable 0",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 0",
         "mf_enabled 0",
         "vault_enabled 0",
@@ -75,7 +85,9 @@ local gmCommands = {
 
     murder = {
         --ajustes generales
+        "gib_aq_enable 1",
         "d_walldamage_enabled 1",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -91,7 +103,9 @@ local gmCommands = {
 
     prop_hunt = {
         --ajustes generales
+        "gib_aq_enable 0",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 0",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -104,7 +118,9 @@ local gmCommands = {
 
     sandbox = {
         --ajustes generales
+        "gib_aq_enable 1",
         "d_walldamage_enabled 1",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -122,7 +138,9 @@ local gmCommands = {
 
     stopitslender = {
         --ajustes generales
+        "gib_aq_enable 1",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
         "vault_enabled 1",
@@ -133,7 +151,9 @@ local gmCommands = {
 
     stopitslenderprxe = {
         --ajustes generales
+        "gib_aq_enable 1",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
         "vault_enabled 1",
@@ -148,7 +168,9 @@ local gmCommands = {
 
     terrortown = {
         --ajustes generales
+        "gib_aq_enable 0",
         "d_walldamage_enabled 1",
+        "dph_sv_crouchjump_fix 1",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -182,7 +204,9 @@ local gmCommands = {
 
     thehidden = {
         --ajustes generales
+        "gib_aq_enable 0",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -195,7 +219,9 @@ local gmCommands = {
 
     trashcompactor = {
         --ajustes generales
+        "gib_aq_enable 1",
         "d_walldamage_enabled 1",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -208,7 +234,9 @@ local gmCommands = {
 
     youtoucheditlast = {
         --ajustes generales
+        "gib_aq_enable 1",
         "d_walldamage_enabled 1",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -221,7 +249,9 @@ local gmCommands = {
 
     zombiesurvival = {
         --ajustes generales
+        "gib_aq_enable 0",
         "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 16",
