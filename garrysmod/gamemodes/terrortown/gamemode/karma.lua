@@ -13,7 +13,6 @@ KARMA.cv.starting    = CreateConVar("ttt_karma_starting", "1000")
 KARMA.cv.max         = CreateConVar("ttt_karma_max", "1000")
 KARMA.cv.ratio       = CreateConVar("ttt_karma_ratio", "0.001")
 KARMA.cv.killpenalty = CreateConVar("ttt_karma_kill_penalty", "15")
-KARMA.cv.teamkiller_grace = CreateConVar("ttt_karma_teamkiller_grace", "60")
 KARMA.cv.roundheal   = CreateConVar("ttt_karma_round_increment", "5")
 KARMA.cv.clean  = CreateConVar("ttt_karma_clean_bonus", "30")
 KARMA.cv.tbonus = CreateConVar("ttt_karma_traitorkill_bonus", "40")
@@ -152,57 +151,25 @@ function KARMA.Killed(attacker, victim, dmginfo)
    if attacker == victim then return end
    if not attacker:IsPlayer() or not victim:IsPlayer() then return end
 
-   local attackerIsTraitor = attacker:GetTraitor()
-   local victimIsTraitor   = victim:GetTraitor()
-
-   -- ===============================
-   -- INNOCENT killed INNOCENT
-   -- ===============================
-   if not attackerIsTraitor and not victimIsTraitor then
-
-      -- If victim is flagged and flag is still active
-      if victim.karma_teamkiller_until and CurTime() < victim.karma_teamkiller_until then
-         if IsDebug() then
-            print(Format("%s killed flagged teamkiller %s (no penalty, timer active)",
-               attacker:Nick(), victim:Nick()))
-         end
-         return
-      end
-
+   if attacker:GetTraitor() == victim:GetTraitor() then
+      -- don't penalise attacker for stupid victims
       if WasAvoidable(attacker, victim, dmginfo) then return end
 
       local penalty = KARMA.GetKillPenalty(victim:GetLiveKarma())
 
       KARMA.GivePenalty(attacker, penalty, victim)
+
       attacker:SetCleanRound(false)
 
-      -- Flag attacker for 60 seconds
-      attacker.karma_teamkiller_until = CurTime() + config.teamkiller_grace:GetInt()
-
       if IsDebug() then
-         print(Format("%s (%f) killed innocent %s (%f) and was penalised %f (flagged 60s)",
-            attacker:Nick(),
-            attacker:GetLiveKarma(),
-            victim:Nick(),
-            victim:GetLiveKarma(),
-            penalty))
+         print(Format("%s (%f) killed %s (%f) and gets penalised for %f", attacker:Nick(), attacker:GetLiveKarma(), victim:Nick(), victim:GetLiveKarma(), penalty))
       end
-
-   -- ===============================
-   -- INNOCENT killed TRAITOR
-   -- ===============================
-   elseif not attackerIsTraitor and victimIsTraitor then
-
+   elseif (not attacker:GetTraitor()) and victim:GetTraitor() then
       local reward = KARMA.GetKillReward()
       reward = KARMA.GiveReward(attacker, reward)
 
       if IsDebug() then
-         print(Format("%s (%f) killed traitor %s (%f) and was rewarded %f",
-            attacker:Nick(),
-            attacker:GetLiveKarma(),
-            victim:Nick(),
-            victim:GetLiveKarma(),
-            reward))
+         print(Format("%s (%f) killed %s (%f) and gets REWARDED %f", attacker:Nick(), attacker:GetLiveKarma(), victim:Nick(), victim:GetLiveKarma(), reward))
       end
    end
 end
@@ -319,9 +286,7 @@ function KARMA.InitPlayer(ply)
    ply:SetCleanRound(true)
    ply:SetDamageFactor(1.0)
 
-   -- Reset temporary teamkiller timer
-   ply.karma_teamkiller_until = nil
-
+   -- compute the damagefactor based on actual (possibly loaded) karma
    KARMA.ApplyKarma(ply)
 end
 
@@ -366,7 +331,7 @@ function KARMA.RememberAll()
    end
 end
 
-local reason = "Karma demasiado bajo "
+local reason = "Karma too low"
 function KARMA.CheckAutoKick(ply)
    if ply:GetBaseKarma() <= config.kicklevel:GetInt() then
       if hook.Call("TTTKarmaLow", GAMEMODE, ply) == false then
