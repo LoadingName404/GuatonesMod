@@ -249,7 +249,6 @@ end
 -- CHECK / SPAWN SLENDERMEN
 -- ============================================================
 function GM:CheckSlenderman()
-    hook.Run("SL_CheckSlenderman")
     if self:GetRoundState() ~= ROUND_ACTIVE then return end
 
     local needed   = self:GetNeededSlenderCount()
@@ -368,7 +367,11 @@ function GM:BeginRound()
     self:SetRoundState(ROUND_ACTIVE)
     ENDROUND = false
     SL_Log("Fase: ACTIVE")
-    hook.Run("SL_BeginRound")
+
+    -- FIX BUG4: resetear LastSlender cada ronda para que el jugador anterior
+    -- pueda volver a ser slender. Sin esto, con 1 solo jugador humano real
+    -- siempre queda excluido y el slot lo toma un bot.
+    self.LastSlender = nil
 
     game.CleanUpMap()
     self:InitPostEntity()

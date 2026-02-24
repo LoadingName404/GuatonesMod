@@ -1,12 +1,12 @@
 ACHIEVEMENT = {}
-ACHIEVEMENT.Name = "Nadie está a salvo."
-ACHIEVEMENT.Description = "Elimina al dueño del servidor en cualquier modo de juego."
+ACHIEVEMENT.Name = "No mas GuatonesMod."
+ACHIEVEMENT.Description = "Mata a Loading Name..."
 -- ACHIEVEMENT.Icon = "target.png"
 ACHIEVEMENT.Min = 0
 ACHIEVEMENT.Max = 1
 ACHIEVEMENT.Gamemode = {} -- vacío = todos los modos
 ACHIEVEMENT.TTTDelay = true
-ACHIEVEMENT.Reward = nil
+ACHIEVEMENT.Reward = { items = {"Akita Neru"} }
 
 -- CONFIG
 local TARGET_STEAMID = "STEAM_0:1:171341039" -- jugador a matar

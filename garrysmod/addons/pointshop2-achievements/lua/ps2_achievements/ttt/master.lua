@@ -11,7 +11,7 @@ ACHIEVEMENT.Reward = { items = {"steeze"}, points = { points = 500, premiumPoint
 ACHIEVEMENT.Initialize = function()
 		
 	hook.Add("PS2_AchievementEarn", "Ps2Ach." .. ACHIEVEMENT.Name, function( ply, fileName )
-		if Ps2Achievements.Achievements[fileName].Category and Ps2Achievements.Achievements[fileName].Category == "ttt" then
+		if Ps2Achievements.Achievements[fileName].Category and Ps2Achievements.Achievements[fileName].Catfegory == "ttt" then
 			ply:UpdateAchievement(Ps2Achievements:GetByName(ACHIEVEMENT.Name), 1)
 		end
 	end)

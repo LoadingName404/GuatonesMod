@@ -252,7 +252,7 @@ local mapCommands = {
     },
 
     eft_legoland_v1 = {
-        "eft_scorelimit 2",
+        "eft_scorelimit 1",
     },
 
     eft_oasis_v2 = {

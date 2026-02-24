@@ -518,18 +518,31 @@ function GM:HUDPaint()
 	end
 end
 
---local lens = Material("models/props_c17/fisheyelens")--
-local lens = Material( "effects/strider_pinch_dudv" )
+--local lens = Material( "effects/strider_pinch_dudv" ) -- FIX: removido, causaba pantalla negra en DX95
 local current = 0
 local screenblackout = 0
 local static = surface.GetTextureID("filmgrain")
 
 local scoreboard_alpha = 0
 
+-- ============================================================
+-- DBG BLACKOUT: debug embebido directamente en cl_init
+-- Solo activa cuando sl_dbg_blackout = 1
+-- ============================================================
+local function DBG_BO(msg)
+	local cv = GetConVar("sl_dbg_blackout")
+	if not cv or not cv:GetBool() then return end
+	print("[SL-DBG][Blackout] " .. tostring(msg))
+end
+
 function BlackOut( time )
-	
+	DBG_BO(string.format(
+		"BlackOut(%s) llamado | CurTime=%.2f | expira=%.2f | Team=%s | Alive=%s",
+		tostring(time), CurTime(), CurTime() + (time or 0),
+		IsValid(LocalPlayer()) and tostring(LocalPlayer():Team()) or "?",
+		IsValid(LocalPlayer()) and tostring(LocalPlayer():Alive()) or "?"
+	))
 	screenblackout = CurTime() + time
-	
 end
 
 local nextclick = 0
@@ -818,9 +831,9 @@ function GM:PreDrawOpaqueRenderables()--HUDPaint()PostDrawOpaqueRenderables
 		
 	end
 	
-	-- [FIX BUG1] screenblackout movido a hook HUDPaint independiente
-	
-	
+	-- FIX BUG1: screenblackout removido de aqui (estaba dentro de cam.Start3D2D,
+	-- lo que causaba que el rect negro siguiera a la camara al sacudirla).
+	-- Ahora se dibuja en HUDPaintBackground (espacio 2D puro).
 	
 	cam.IgnoreZ(false)
 	cam.End3D2D()
@@ -832,18 +845,6 @@ end
 
 --For some reason when you have flashlight on - some props will be drawn over the hud, no matter what
 GM.PostDrawOpaqueRenderables = GM.PreDrawOpaqueRenderables
-
--- [FIX BUG1] Blackout de pantalla en 2D puro, sin contexto 3D2D
-hook.Add("HUDPaint", "SL_ScreenBlackout", function()
-	if not screenblackout or screenblackout < CurTime() then return end
-	local w, h = ScrW(), ScrH()
-	surface.SetDrawColor(Color(0, 0, 0, 255))
-	surface.DrawRect(0, 0, w, h)
-	surface.SetTexture(static)
-	surface.SetDrawColor(Color(255, 255, 255, 15))
-	surface.DrawTexturedRect(0, 0, w, h)
-	draw.SimpleText("The tape ends there", "Tahoma_lines80", w/2, h/2, Color(255,255,255,100), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-end)
 
 
 local slender = NULL
@@ -911,8 +912,6 @@ function GM:HUDPaintBackground()
 
 	for _, slenderEnt in ipairs(slenders) do
 		if not IsValid(slenderEnt) then continue end
-		-- [FIX BUG2] El slender no se afecta con su propia estatica
-		if slenderEnt == LocalPlayer() then continue end
 
 		-- Determinar visibilidad individual de cada slender
 		local visible = true
@@ -924,6 +923,10 @@ function GM:HUDPaintBackground()
 				visible = wep:IsVisible()
 			end
 		end
+		-- FIX BUG2: si el slenderEnt es el propio LocalPlayer, la distancia
+		-- seria 0 y la contribution 1 (estatica maxima). Lo excluimos.
+		if slenderEnt == ToWatch then continue end
+
 		-- Los bots slendy siempre son "visibles" para el calculo de estatica
 
 		if not visible then continue end
@@ -996,25 +999,57 @@ function GM:HUDPaintBackground()
 		staticloop:PlayEx(staticamount ^ 1.1, math.Rand(75, 145))
 	end
 
-	local distortions = render.GetDXLevel() > 81
-	if util.tobool(GetConVarNumber("slender_filmgrain")) then distortions = false end
+	-- FIX: distortions removido (strider_pinch_dudv reemplazado por filmgrain 2D)
 
-	if distortions then
-		if staticamount > 0 and !nodistort then
-			lens:SetFloat("$refractamount", distortamount)
-			surface.SetMaterial(lens)
-			surface.SetDrawColor(Color(255, 255, 255, 1))
-			surface.DrawTexturedRectRotated(staticX + math.Rand(-15, 15), staticY + math.Rand(-15, 15), w * math.Rand(0.8, 2), h * math.Rand(0.8, 2), 0)
-		end
-	else
-		if staticamount > 0 and !nodistort then
-			surface.SetTexture(static)
-			surface.SetDrawColor(Color(255, 255, 255, staticamount * 10))
-			for x = 0, w, 1024 do
-				for y = 0, h, 512 do
-					surface.DrawTexturedRect(x, y, 1024, 512)
-				end
+	-- ============================================================
+	-- DBG STATIC: reportar valores exactos de estática cada 0.5s
+	-- cuando staticamount > 0.1, para atrapar el negro
+	-- ============================================================
+	do
+		local cv = GetConVar("sl_dbg_blackout")
+		if cv and cv:GetBool() and staticamount > 0.1 then
+			local _now = CurTime()
+			if not _dbg_static_lastlog then _dbg_static_lastlog = 0 end
+			if _now - _dbg_static_lastlog >= 0.5 then
+				_dbg_static_lastlog = _now
+				local lp = LocalPlayer()
+				print(string.format(
+					"[SL-DBG][Static] FIXED: filmgrain | staticamount=%.3f addstatic=%.3f nodistort=%s | alpha_global=%.0f alpha_focal=%.0f | Team=%s Alive=%s",
+					staticamount, addstatic, tostring(nodistort),
+					staticamount * 80 * 0.4,
+					staticamount * 80 * 0.7,
+					tostring(IsValid(lp) and lp:Team() or "?"),
+					tostring(IsValid(lp) and lp:Alive() or "?")
+				))
 			end
+		end
+	end
+	-- ============================================================
+
+	-- FIX BUG1-ESTATICA: el material "effects/strider_pinch_dudv" (lente de refraccion)
+	-- con DX95 oscurece/ennegrece la pantalla completamente incluso con refractamount bajo.
+	-- Se reemplaza por filmgrain 2D puro en ambos casos (DX>81 y DX<=81).
+	-- Alpha escalado a staticamount*80 para que sea visible pero no negro opaco.
+	if staticamount > 0 and not nodistort then
+		surface.SetTexture(static)
+		-- Dos pasadas: una centrada en el slender (efecto focal) y una global
+		local alpha = math.Clamp(staticamount * 80, 0, 200)
+		-- Pasada global de filmgrain
+		surface.SetDrawColor(Color(255, 255, 255, alpha * 0.4))
+		for x = 0, w, 1024 do
+			for y = 0, h, 512 do
+				surface.DrawTexturedRect(x, y, 1024, 512)
+			end
+		end
+		-- Pasada focal (mas intensa cerca de donde está el slender)
+		if staticamount > 0.2 then
+			surface.SetDrawColor(Color(255, 255, 255, alpha * 0.7))
+			local fSize = math.Clamp(staticamount * 2, 0.5, 1.5)
+			surface.DrawTexturedRect(
+				staticX - (w * fSize) / 2 + math.Rand(-8, 8),
+				staticY - (h * fSize) / 2 + math.Rand(-8, 8),
+				w * fSize, h * fSize
+			)
 		end
 	end
 
@@ -1022,6 +1057,91 @@ function GM:HUDPaintBackground()
 		DrawBloom(0.03, 0.75, 6, 0, 1, 1, 47/255, 196/255, 255/255)
 	end
 end
+
+-- ============================================================
+-- FIX BUG1: El blackout se dibuja aqui, en HUDPaint puro (espacio 2D,
+-- sin ningun cam.Start3D/Start3D2D activo, sin guards de equipo).
+-- Antes estaba dentro de cam.Start3D2D() en PreDrawOpaqueRenderables
+-- (seguia la camara) y ademas dentro de HUDPaintBackground que tiene
+-- un guard "if not IsSlenderman then return end" (no se dibujaba para humanos).
+-- ============================================================
+local _dbg_blackout_was_active = false
+local _dbg_blackout_lastlog    = 0
+
+hook.Add("HUDPaint", "SL_ScreenBlackout", function()
+	if not IsValid(LocalPlayer()) then return end
+
+	local w, h = ScrW(), ScrH()
+	local active = screenblackout and screenblackout >= CurTime()
+
+	-- Debug: log cada vez que cambia de estado
+	if active ~= _dbg_blackout_was_active then
+		_dbg_blackout_was_active = active
+		if active then
+			DBG_BO(string.format(
+				"ACTIVADO | expira en %.2fs | Team=%s | Alive=%s",
+				screenblackout - CurTime(),
+				tostring(LocalPlayer():Team()),
+				tostring(LocalPlayer():Alive())
+			))
+		else
+			DBG_BO("DESACTIVADO (expiro o fue reseteado)")
+		end
+	end
+
+	-- Debug: log estado cada 0.5s mientras activo
+	if active and CurTime() - _dbg_blackout_lastlog >= 0.5 then
+		_dbg_blackout_lastlog = CurTime()
+		DBG_BO(string.format(
+			"  activo | tiempo restante=%.2fs | Team=%s | Alive=%s | EyeAng=%.0f/%.0f",
+			screenblackout - CurTime(),
+			tostring(LocalPlayer():Team()),
+			tostring(LocalPlayer():Alive()),
+			EyeAngles().p, EyeAngles().y
+		))
+	end
+
+	if not active then return end
+
+	surface.SetDrawColor(Color(0, 0, 0, 255))
+	surface.DrawRect(0, 0, w, h)
+	surface.SetTexture(static)
+	surface.SetDrawColor(Color(255, 255, 255, 15))
+	surface.DrawTexturedRect(0, 0, w, h)
+	draw.SimpleText("The tape ends there", "Tahoma_lines80", w/2, h/2, Color(255,255,255,100), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+end)
+
+-- ============================================================
+-- FIX BUG1b: Resetear screenblackout cuando el jugador spawna de nuevo.
+-- Sin esto, si el jugador respawna antes de que expiren los 5s del BlackOut,
+-- la pantalla sigue negra aunque ya este vivo y jugando.
+-- ============================================================
+hook.Add("InitPostEntity", "SL_ResetBlackoutOnSpawn", function()
+	DBG_BO(string.format(
+		"InitPostEntity -> reseteando screenblackout (era=%.2f, CurTime=%.2f)",
+		screenblackout or 0, CurTime()
+	))
+	screenblackout = 0
+end)
+
+-- Tambien resetear al cambiar de equipo (nueva ronda o respawn)
+-- Detectamos cuando el jugador pasa de muerto/spec a vivo
+local _dbg_wasAlive = false
+hook.Add("Think", "SL_ResetBlackoutOnRespawn", function()
+	if not IsValid(LocalPlayer()) then return end
+	local isAlive = LocalPlayer():Alive() and LocalPlayer():Team() ~= TEAM_SPECTATOR
+	if isAlive and not _dbg_wasAlive then
+		-- Acaba de respawnear
+		if screenblackout and screenblackout > CurTime() then
+			DBG_BO(string.format(
+				"Respawn detectado -> reseteando screenblackout (%.2fs restantes)",
+				screenblackout - CurTime()
+			))
+			screenblackout = 0
+		end
+	end
+	_dbg_wasAlive = isAlive
+end)
 
 hook.Add("AdjustMouseSensitivity", "DontLook", function(default_sensitivity)
 	local _lp = LocalPlayer()
@@ -1201,7 +1321,34 @@ hook.Add("Think","SlenderFog",function()
 	
 end)
 
-local colormodulation = false
+-- ============================================================
+-- FIX BUG3: Vision nocturna para el slender
+-- El slender ve en la oscuridad mediante un DynamicLight personal
+-- grande y suave que ilumina el area alrededor suyo.
+-- Se activa solo cuando el jugador es TEAM_SLENDER y esta vivo.
+-- ============================================================
+hook.Add("Think", "SlenderNightVision", function()
+	local lp = LocalPlayer()
+	if not IsValid(lp) then return end
+	if not lp.IsSlenderman then return end
+
+	if lp:Team() == TEAM_SLENDER and lp:Alive() then
+		local dl = DynamicLight(lp:EntIndex())
+		if dl then
+			dl.Pos       = lp:GetPos() + Vector(0, 0, 50)
+			dl.r         = 220
+			dl.g         = 220
+			dl.b         = 220
+			dl.Brightness = 1.2
+			dl.Size      = 800
+			dl.Decay     = 800
+			dl.DieTime   = CurTime() + 0.05
+			dl.Style     = 0
+		end
+	end
+end)
+
+
 local drawbody = false
 local mat = Material( "models/shiny" )
 local vector_down = vector_up * -1
