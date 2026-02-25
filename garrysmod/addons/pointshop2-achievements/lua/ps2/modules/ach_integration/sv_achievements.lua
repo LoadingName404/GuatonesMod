@@ -169,10 +169,17 @@ function meta:BroadcastAchievement(fileName, TTTDelay)
 				end
 				
 				if (#self.PS2_Inventory:getItems( ) >= self.PS2_Inventory.numSlots) or ForceItemToPoints then
-					local SalePrice = itemClass:GetBuyPrice( self ).points * Pointshop2.GetSetting( "Pointshop 2", "BasicSettings.SellRatio" )
-					self:PS2_AddStandardPoints( SalePrice, "Item to Points Conversion")
+				    local buyPrice = itemClass:GetBuyPrice( self )
+				    -- FIX: verificar que points no sea nil antes de operar
+				    if buyPrice.points then
+				        local SalePrice = buyPrice.points * Pointshop2.GetSetting( "Pointshop 2", "BasicSettings.SellRatio" )
+				        self:PS2_AddStandardPoints( SalePrice, "Item to Points Conversion")
+				    else
+				        -- El ítem es premium, no tiene precio en puntos normales
+				        print("[Ps2Achievements] Item "..tostring(itemClass:GetPrintName()).." has no standard points price, skipping conversion.")
+				    end
 				else
-					self:PS2_EasyAddItem( itemClass.className )
+				    self:PS2_EasyAddItem( itemClass.className )
 				end
 				
 			end

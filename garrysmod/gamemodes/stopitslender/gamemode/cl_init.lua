@@ -17,12 +17,14 @@ net.Receive("SL_RoundState", function()
 end)
 
 -- Resultado de ronda para pantalla de victoria
-local RoundResultWinner = nil
-local RoundResultTime   = 0
+local RoundResultWinner   = nil
+local RoundResultTime     = 0
+local RoundResultLastPage = ""   -- nombre del jugador que recogió la última nota
 local POST_DISPLAY_TIME = 10
 net.Receive("SL_RoundResult", function()
-	RoundResultWinner = net.ReadString()
-	RoundResultTime   = CurTime() + POST_DISPLAY_TIME
+	RoundResultWinner   = net.ReadString()
+	RoundResultLastPage = net.ReadString()
+	RoundResultTime     = CurTime() + POST_DISPLAY_TIME
 end)
 
 -- ============================================================
@@ -41,7 +43,24 @@ net.Receive("SL_LimitInfo", function()
 end)
 
 -- ============================================================
--- LISTA DE SLENDERS (multi-slender support)
+-- COLA DE SLENDER (cliente)
+-- ============================================================
+local SL_QueueEnabled = false
+local SL_QueueList    = {}  -- nombres en orden
+
+net.Receive("SL_SlenderQueue", function()
+	SL_QueueEnabled = net.ReadBool()
+	local count = net.ReadUInt(8)
+	SL_QueueList = {}
+	for i = 1, count do
+		local ent = net.ReadEntity()
+		if IsValid(ent) then
+			table.insert(SL_QueueList, ent:Nick())
+		end
+	end
+end)
+
+
 -- Tabla que contiene todas las entidades slender activas
 -- (tanto jugadores TEAM_SLENDER como bots "slendy")
 -- ============================================================
@@ -467,6 +486,20 @@ function GM:HUDPaint()
 		CenteredOutline("ESPERANDO JUGADORES...", "Tahoma_lines60", w/2, h/2-25, Color(255,220,80))
 		CenteredOutline("Se necesitan al menos 2 jugadores.", "Tahoma_lines30", w/2, h/2+40, Color(190,190,190))
 		DrawDebugPanel()
+		-- Cola de slender
+		if SL_QueueEnabled then
+			local qy = h/2 + 130
+			surface.SetDrawColor(Color(0,0,0,100))
+			surface.DrawRect(w/2-200, qy-8, 400, 24 + #SL_QueueList * 18)
+			draw.SimpleText("Cola de Slender:", "DermaDefault", w/2, qy, Color(255,200,80), TEXT_ALIGN_CENTER)
+			if #SL_QueueList == 0 then
+				draw.SimpleText("(vacía — escribe !queue para unirte)", "DermaDefault", w/2, qy+18, Color(180,180,180), TEXT_ALIGN_CENTER)
+			else
+				for i, name in ipairs(SL_QueueList) do
+					draw.SimpleText("#"..i.." "..name, "DermaDefault", w/2, qy + i*18, Color(200,240,200), TEXT_ALIGN_CENTER)
+				end
+			end
+		end
 		return
 	end
 
@@ -477,6 +510,20 @@ function GM:HUDPaint()
 		CenteredOutline("PREPARANDO RONDA...", "Tahoma_lines60", w/2, h/2-10, Color(100,210,255))
 		CenteredOutline("El juego comienza pronto. Preparense.", "Tahoma_lines30", w/2, h/2+45, Color(190,190,190))
 		DrawDebugPanel()
+		-- Cola de slender también en PREP
+		if SL_QueueEnabled then
+			local qy = h/2 + 100
+			surface.SetDrawColor(Color(0,0,0,100))
+			surface.DrawRect(w/2-200, qy-8, 400, 24 + #SL_QueueList * 18)
+			draw.SimpleText("Cola de Slender:", "DermaDefault", w/2, qy, Color(255,200,80), TEXT_ALIGN_CENTER)
+			if #SL_QueueList == 0 then
+				draw.SimpleText("(vacía — escribe !queue para unirte)", "DermaDefault", w/2, qy+18, Color(180,180,180), TEXT_ALIGN_CENTER)
+			else
+				for i, name in ipairs(SL_QueueList) do
+					draw.SimpleText("#"..i.." "..name, "DermaDefault", w/2, qy + i*18, Color(200,240,200), TEXT_ALIGN_CENTER)
+				end
+			end
+		end
 		return
 	end
 
@@ -491,9 +538,14 @@ function GM:HUDPaint()
 			CenteredOutline("Los humanos no lograron escapar...", "Tahoma_lines30", w/2, h/2+65, Color(200,150,150))
 		else
 			CenteredOutline("HUMANOS GANAN", "Tahoma_lines130", w/2, h/2-30, Color(80,220,80))
-			CenteredOutline("Lograron recolectar todas las notas!", "Tahoma_lines30", w/2, h/2+65, Color(150,220,150))
+			if RoundResultLastPage ~= "" then
+				CenteredOutline("¡" .. RoundResultLastPage .. " recogió la última nota!", "Tahoma_lines30", w/2, h/2+55, Color(255,230,80))
+				CenteredOutline("¡Lograron escapar de Slenderman!", "Tahoma_lines23", w/2, h/2+88, Color(150,220,150))
+			else
+				CenteredOutline("¡Lograron recolectar todas las notas!", "Tahoma_lines30", w/2, h/2+65, Color(150,220,150))
+			end
 		end
-		CenteredOutline("Nueva ronda en "..timeLeft.." segundos", "Tahoma_lines23", w/2, h/2+100, Color(220,220,220))
+		CenteredOutline("Nueva ronda en "..timeLeft.." segundos", "Tahoma_lines23", w/2, h/2+110, Color(220,220,220))
 		DrawDebugPanel()
 		return
 	end

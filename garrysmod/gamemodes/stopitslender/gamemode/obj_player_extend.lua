@@ -15,6 +15,21 @@ end
 
 function meta:AddPage()
 	self:SetPages( self:GetPages() + 1 )
+
+	-- Chequear si este jugador recogió la ÚLTIMA nota del mapa
+	if SERVER then
+		local totalPages = game.GetWorld():GetDTInt(0)
+		if totalPages > 0 then
+			local collected = 0
+			for _, pl in ipairs(team.GetPlayers(TEAM_HUMENS)) do
+				collected = collected + pl:GetPages()
+			end
+			if collected >= totalPages then
+				-- Última nota recogida: disparar hook con este jugador como argumento
+				hook.Run("SlenderAllPagesCollected", self)
+			end
+		end
+	end
 end
 
 function meta:SetPages( am )

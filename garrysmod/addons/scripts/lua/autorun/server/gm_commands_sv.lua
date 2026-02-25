@@ -134,6 +134,10 @@ local gmCommands = {
         "proximity_deadtalk 0",
         "sv_gravity 600",
         "sv_airaccelerate 10",
+
+        --exclusivo del gm
+        "slender_round_limit 6",
+        "slender_queue 1",
     },
 
     terrortown = {

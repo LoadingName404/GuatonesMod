@@ -24,6 +24,71 @@ cvars.AddChangeCallback("slender_includemaps", function(cvar, oldvalue, newvalue
 GM.VersusMode = util.tobool(CreateConVar("slender_versusmode", 1, FCVAR_ARCHIVE + FCVAR_NOTIFY, "Allow players to become slenderman at round start."):GetInt())
 cvars.AddChangeCallback("slender_versusmode", function(cvar, oldvalue, newvalue) GAMEMODE.VersusMode = util.tobool(newvalue) end)
 
+-- ============================================================
+-- SISTEMA DE COLA DE SLENDER
+-- Igual al queue de TrashCompactor. Con slender_queue 1 activo,
+-- los jugadores se añaden con "!queue" en el chat.
+-- Si la cola está vacía se elige aleatoriamente (excluyendo al anterior).
+-- ============================================================
+GM.SlenderQueue     = {}     -- lista ordenada de jugadores en espera
+GM.PrevSlender      = nil    -- ultimo slender (para no repetir en modo aleatorio)
+util.AddNetworkString("SL_SlenderQueue")
+
+CreateConVar("slender_queue", 0, FCVAR_ARCHIVE + FCVAR_NOTIFY,
+    "1 = usar cola de espera para elegir slender. 0 = eleccion aleatoria.")
+
+local function SyncSlenderQueue()
+    net.Start("SL_SlenderQueue")
+        net.WriteBool(GetConVarNumber("slender_queue") == 1)
+        net.WriteUInt(#GAMEMODE.SlenderQueue, 8)
+        for _, pl in ipairs(GAMEMODE.SlenderQueue) do
+            net.WriteEntity(IsValid(pl) and pl or Entity(0))
+        end
+    net.Broadcast()
+end
+
+local function AddToSlenderQueue(sender, ply)
+    -- Ya está en la cola?
+    for _, v in ipairs(GAMEMODE.SlenderQueue) do
+        if v == ply then
+            sender:ChatPrint("[Slender] Ya estás en la cola de espera (posición "
+                ..table.KeyFromValue(GAMEMODE.SlenderQueue, ply)..").")
+            return
+        end
+    end
+    table.insert(GAMEMODE.SlenderQueue, ply)
+    for _, v in ipairs(player.GetAll()) do
+        v:ChatPrint("[Slender] " .. ply:Nick() .. " se unió a la cola (#"..#GAMEMODE.SlenderQueue..").")
+        v:ChatPrint("[Slender] Escribe !queue para unirte a la cola.")
+    end
+    SyncSlenderQueue()
+end
+
+local function RemoveFromSlenderQueue(sender, ply)
+    local new = {}
+    for _, v in ipairs(GAMEMODE.SlenderQueue) do
+        if v ~= ply then table.insert(new, v) end
+    end
+    GAMEMODE.SlenderQueue = new
+    sender:ChatPrint("[Slender] " .. ply:Nick() .. " fue removido de la cola.")
+    SyncSlenderQueue()
+end
+
+-- Limpiar desconectados de la cola cada Think
+local _queueCleanNext = 0
+hook.Add("Think", "SL_CleanSlenderQueue", function()
+    if CurTime() < _queueCleanNext then return end
+    _queueCleanNext = CurTime() + 5
+    local new = {}
+    for _, v in ipairs(GAMEMODE.SlenderQueue) do
+        if IsValid(v) then table.insert(new, v) end
+    end
+    if #new ~= #GAMEMODE.SlenderQueue then
+        GAMEMODE.SlenderQueue = new
+        SyncSlenderQueue()
+    end
+end)
+
 resource.AddWorkshop("171728689")
 resource.AddWorkshop("142020889")
 resource.AddWorkshop("172051449")
@@ -88,7 +153,7 @@ local function CheckLimits()
                 for _, v in ipairs(player.GetAll()) do
                     v:ChatPrint("Se alcanzó el límite de tiempo ("..timeLimit.." min). Iniciando votación de mapa...")
                 end
-                timer.Simple(5, function() MapVote.Start() end)
+                timer.Simple(5, function() PMapVote.Start() end)
             else
                 RunConsoleCommand("changelevel", game.GetMap())
             end
@@ -260,10 +325,10 @@ function GM:CheckSlenderman()
 
     -- Si hay jugadores humanos disponibles para volverse slender adicional
     if self.VersusMode and current < needed then
-        -- Buscar humano que no sea el LastSlender para asignar
+        -- Buscar humanos candidatos (excluir al slender anterior)
         local candidates = {}
         for _, pl in ipairs(team.GetPlayers(TEAM_HUMENS)) do
-            if IsValid(pl) and !pl:IsBot() and pl ~= self.LastSlender then
+            if IsValid(pl) and !pl:IsBot() and pl ~= self.PrevSlender then
                 table.insert(candidates, pl)
             end
         end
@@ -368,20 +433,75 @@ function GM:BeginRound()
     ENDROUND = false
     SL_Log("Fase: ACTIVE")
 
-    -- FIX BUG4: resetear LastSlender cada ronda para que el jugador anterior
-    -- pueda volver a ser slender. Sin esto, con 1 solo jugador humano real
-    -- siempre queda excluido y el slot lo toma un bot.
-    self.LastSlender = nil
-
     game.CleanUpMap()
     self:InitPostEntity()
 
-    -- Reset jugadores
+    -- Reset todos los jugadores a spectator primero
     for k, v in pairs(player.GetAll()) do
         v:SetTeam(TEAM_SPECTATOR)
-        self:PlayerInitialSpawn(v)
+    end
+
+    -- ============================================================
+    -- SELECCIÓN DE SLENDER: cola de espera o aleatorio
+    -- ============================================================
+    local slenderChosen = nil
+
+    if GetConVarNumber("slender_queue") == 1 and #self.SlenderQueue > 0 then
+        -- Modo cola: tomar el primero válido
+        while #self.SlenderQueue > 0 do
+            local candidate = table.remove(self.SlenderQueue, 1)
+            if IsValid(candidate) and not candidate:IsBot() then
+                slenderChosen = candidate
+                break
+            end
+        end
+        SyncSlenderQueue()
+    end
+
+    if not slenderChosen then
+        -- Modo aleatorio: excluir al slender anterior (PrevSlender)
+        local candidates = {}
+        for _, pl in ipairs(player.GetAll()) do
+            if IsValid(pl) and not pl:IsBot() and pl ~= self.PrevSlender then
+                table.insert(candidates, pl)
+            end
+        end
+        -- Si todos son el mismo jugador (1 jugador), permitirlo de todas formas
+        if #candidates == 0 then
+            for _, pl in ipairs(player.GetAll()) do
+                if IsValid(pl) and not pl:IsBot() then
+                    table.insert(candidates, pl)
+                end
+            end
+        end
+        if #candidates > 0 then
+            slenderChosen = candidates[math.random(1, #candidates)]
+        end
+    end
+
+    -- Asignar roles
+    for k, v in pairs(player.GetAll()) do
+        if v == slenderChosen then
+            v:SetTeam(TEAM_SLENDER)
+            game.GetWorld():SetDTEntity(2, v)
+            v:CollisionRulesChanged()
+            SL_Log("BeginRound: "..v:Nick().." -> SLENDER")
+        else
+            v:SetTeam(TEAM_HUMENS)
+            v:CollisionRulesChanged()
+            SL_Log("BeginRound: "..v:Nick().." -> HUMANO")
+        end
+        v:SetCustomCollisionCheck(true)
+        v:SetFrags(0)
+        v:SetDeaths(0)
+        v:SetPages(0)
+        net.Start("InitialSpawn") net.Send(v)
+        v:UpdateMaps()
+        v:SendLua("FixMotionBlur()")
         v:Spawn()
     end
+
+    self.PrevSlender = slenderChosen
 
     SLENDER_TELEPORT_STEP = DEFAULT_SLENDER_TELEPORT_STEP
     SLENDER_TELEPORT_FREQUENCY = DEFAULT_SLENDER_TELEPORT_FREQUENCY
@@ -393,7 +513,7 @@ function GM:BeginRound()
     end)
 end
 
-function GM:EndRoundResult(winner)
+function GM:EndRoundResult(winner, lastPagePlayer)
     if ENDROUND then return end
     ENDROUND = true
     self:SetRoundState(ROUND_POST)
@@ -402,6 +522,12 @@ function GM:EndRoundResult(winner)
 
     net.Start("SL_RoundResult")
         net.WriteString(winner)
+        -- Enviar nombre del que recogió la última nota (solo aplica para "humans")
+        local lastPlayerName = ""
+        if IsValid(lastPagePlayer) then
+            lastPlayerName = lastPagePlayer:Nick()
+        end
+        net.WriteString(lastPlayerName)
     net.Broadcast()
 
     SyncLimitInfo()
@@ -409,7 +535,8 @@ function GM:EndRoundResult(winner)
     if winner == "slender" then
         for k, v in ipairs(player.GetAll()) do v:ChatPrint("Slenderman ha detenido a los humanos!") end
     else
-        for k, v in ipairs(player.GetAll()) do v:ChatPrint("Los humanos han escapado de Slenderman!") end
+        local suffix = IsValid(lastPagePlayer) and (" ¡" .. lastPagePlayer:Nick() .. " recogió la última nota!") or ""
+        for k, v in ipairs(player.GetAll()) do v:ChatPrint("Los humanos han escapado de Slenderman!" .. suffix) end
     end
 
     timer.Simple(POST_TIME, function()
@@ -506,28 +633,17 @@ end
 
 util.AddNetworkString("InitialSpawn")
 
-GM.LastSlender = nil
+GM.PrevSlender = GM.PrevSlender or nil  -- ya declarado arriba, solo por claridad
 
 function GM:PlayerInitialSpawn(pl)
-    -- Solo asignar roles si la ronda esta activa
+    -- BeginRound ya asignó roles al inicio de ronda.
+    -- Esta función se usa para jugadores que se UNEN durante la ronda.
     if self:GetRoundState() == ROUND_ACTIVE and (CurTime() - ROUNDTIME <= 2*60 or #player.GetAll() <= 1) then
-        local needed   = self:GetNeededSlenderCount()
-        local plSlenders = team.GetPlayers(TEAM_SLENDER)
-        local botSlenders = ents.FindByClass("slendy")
-        local currentSlenderCount = #plSlenders + #botSlenders
-
-        -- ¿Necesitamos mas slenders de jugador?
-        if currentSlenderCount < needed and self.VersusMode and !pl:IsBot() and self.LastSlender ~= pl then
-            pl:SetTeam(TEAM_SLENDER)
-            self.LastSlender = pl
-            game.GetWorld():SetDTEntity(2, pl)
-            pl:CollisionRulesChanged()
-            SL_Log("PlayerInitialSpawn: "..pl:Nick().." -> SLENDER ("..(currentSlenderCount+1).."/"..(needed)..")")
-        else
-            pl:SetTeam(TEAM_HUMENS)
-            pl:CollisionRulesChanged()
-            SL_Log("PlayerInitialSpawn: "..pl:Nick().." -> HUMANO")
-        end
+        -- Un jugador se une durante la ronda: va como humano
+        -- (CheckSlenderman cubrirá si hacen falta más slenders)
+        pl:SetTeam(TEAM_HUMENS)
+        pl:CollisionRulesChanged()
+        SL_Log("PlayerInitialSpawn (mid-round): "..pl:Nick().." -> HUMANO")
     else
         pl:SetTeam(TEAM_SPECTATOR)
         pl:CollisionRulesChanged()
@@ -740,6 +856,39 @@ end
 function GM:PlayerSay(ply, text, team_only)
     if not IsValid(ply) then return end
     if string.lower(string.sub(text, 1, 4)) == "!rtv" then ply:UseRTV() end
+
+    -- Comando !queue para la cola de slender
+    local cmd = string.lower(string.Trim(text))
+    if cmd == "!queue" or cmd == "!cola" then
+        if GetConVarNumber("slender_queue") ~= 1 then
+            ply:ChatPrint("[Slender] La cola de espera está desactivada.")
+            return ""
+        end
+        -- Toggle: si ya está, lo saca; si no, lo mete
+        local inQueue = false
+        for _, v in ipairs(GAMEMODE.SlenderQueue) do
+            if v == ply then inQueue = true break end
+        end
+        if inQueue then
+            RemoveFromSlenderQueue(ply, ply)
+        else
+            AddToSlenderQueue(ply, ply)
+        end
+        return ""
+    end
+
+    if cmd == "!queuelist" or cmd == "!listacola" then
+        if #GAMEMODE.SlenderQueue == 0 then
+            ply:ChatPrint("[Slender] La cola está vacía.")
+        else
+            ply:ChatPrint("[Slender] Cola de espera:")
+            for i, v in ipairs(GAMEMODE.SlenderQueue) do
+                ply:ChatPrint("  #"..i.." - "..(IsValid(v) and v:Nick() or "(desconectado)"))
+            end
+        end
+        return ""
+    end
+
     if ply:Team() == TEAM_HUMENS   and team_only  then return "" end
     if ply:Team() == TEAM_SPECTATOR and !team_only then return "" end
     return text
@@ -747,6 +896,6 @@ end
 
 function GM:PlayerNoClip(pl, on) return false end
 
-hook.Add("SlenderAllPagesCollected", "CheckHumanWin", function()
-    GAMEMODE:EndRoundResult("humans")
+hook.Add("SlenderAllPagesCollected", "CheckHumanWin", function(lastPlayer)
+    GAMEMODE:EndRoundResult("humans", lastPlayer)
 end)
