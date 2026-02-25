@@ -8,14 +8,17 @@ Nelson
 Romakuz
 Weber
 King
-Maricometro
+Marica
 Unloading
 Remix
 Junior
 Walala
 Guaripolo
 Mario Hugo
-Gato Juanito
+Gato
+Perro
+Pinguino
+Juanito
 Epidemia
 Fortnite
 Uber
@@ -142,12 +145,17 @@ Tony
 Michael de Santa
 Franklin Clinton
 Trevor Philips
+Tom
+Jerry
 Ben 10
 Max Steel
 Barbie
+Goku
 Kakaroto
+Leatherface
 Black Dynamite
 John Wick
+Mencho
 P Diddy
 Jeffrey
 Epstein
@@ -167,6 +175,9 @@ Eminem
 Slim Shady
 Slickback
 Michael Jackson
+Hatsune Miku
+Akita Neru
+Teto
 Gabe
 Newell
 Causa
