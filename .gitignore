@@ -31,6 +31,9 @@ garrysmod/addons/libk/lua/libk/server/sv_libk_config.lua
 #en la mismo ubicacion se proporsiona un example
 garrysmod/cfg/secret.cfg
 
+#FastDL
+loadingurl/garrysmod/**/*
+
 # Cache
 garrysmod/cfg/server.vdf
 garrysmod/cfg/srcds_addons.txt
