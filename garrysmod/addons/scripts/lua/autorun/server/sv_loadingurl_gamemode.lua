@@ -1,89 +1,22 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<title>Guatones Mod - Cargando</title>
+if not SERVER then return end
 
-<style>
-html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background: black;
-    overflow: hidden;
-}
+local BASE_URL = "https://loadingurl.guatonesmod.cl"
 
-#bg {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    max-width: 100%;
-    max-height: 100%;
-}
+local function SetLoadingURL()
+    local gamemode = engine.ActiveGamemode()
+    local map = game.GetMap()
 
-</style>
-</head>
+    -- URL principal por mapa
+    local url_map = string.format("%s/%s/%s", BASE_URL, gamemode, map)
+    local url_gm_default = string.format("%s/%s/default", BASE_URL, gamemode)
+    local url_global_default = string.format("%s/default", BASE_URL)
 
-<body>
+    -- Por defecto asumimos mapa
+    local final_url = url_map
 
-<img id="bg" src="" alt="Loading">
+    -- Seteamos primero mapa
+    RunConsoleCommand("sv_loadingurl", final_url)
+end
 
-<audio id="music" autoplay loop></audio>
-
-<script>
-(function () {
-    const path = window.location.pathname.replace(/^\/|\/$/g, "");
-    // ej: terrortown/ttt_clue_se
-
-    const base = "/static/";
-
-    const parts = path.split("/");
-    const gamemode = parts[0];
-    const map = parts[1];
-
-    const imgElem = document.getElementById("bg");
-    const audioElem = document.getElementById("music");
-
-    /* === IMAGEN === */
-
-    const imgMap = base + gamemode + "/" + map + ".jpg";
-    const imgGamemodeDefault = base + gamemode + "/default.jpg";
-    const imgGlobalDefault = base + "default.jpg";
-
-    imgElem.src = imgMap;
-
-    imgElem.onerror = function () {
-        if (imgElem.src !== imgGamemodeDefault) {
-            imgElem.src = imgGamemodeDefault;
-        } else {
-            imgElem.src = imgGlobalDefault;
-        }
-    };
-
-    /* === AUDIO === */
-
-    const audioMap = base + gamemode + "/" + map + ".ogg";
-    const audioGamemodeDefault = base + gamemode + "/default.ogg";
-    const audioGlobalDefault = base + "default.ogg";
-
-    audioElem.src = audioMap;
-    audioElem.volume = 0.4;
-
-    audioElem.onerror = function () {
-        if (audioElem.src !== audioGamemodeDefault) {
-            audioElem.src = audioGamemodeDefault;
-        } else if (audioElem.src !== audioGlobalDefault) {
-            audioElem.src = audioGlobalDefault;
-        } else {
-            audioElem.remove();
-        }
-    };
-
-})();
-</script>
-
-
-</body>
-</html>
+hook.Add("InitPostEntity", "SetDynamicLoadingURL", SetLoadingURL)
+hook.Add("PostCleanupMap", "SetDynamicLoadingURL_Cleanup", SetLoadingURL)
