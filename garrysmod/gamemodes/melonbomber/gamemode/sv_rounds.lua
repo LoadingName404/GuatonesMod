@@ -171,6 +171,7 @@ function GM:EndRound(reason, winner)
 
 	elseif reason == 2 then
 		winner:SetScore(winner:GetScore() + 1)
+		self:AddPlayerWin(winner)
 
 		net.Start("round_victor")
 		net.WriteUInt(reason, 8)
@@ -213,7 +214,7 @@ function GM:EndRound(reason, winner)
 			ct:Add("Se alcanzó el límite de rondas (" .. roundLimit .. "). Iniciando votación de mapa...")
 			ct:SendAll()
 			timer.Simple(5, function()
-				PMapVote.Start()
+				MapVote.Start()
 			end)
 			self:SetGameState(3)
 			return

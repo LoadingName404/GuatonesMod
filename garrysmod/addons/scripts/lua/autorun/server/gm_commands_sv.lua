@@ -204,6 +204,9 @@ local gmCommands = {
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
+
+        --exclusivo del gm
+        "tc_roundlimit 7",
     },
 
     youtoucheditlast = {
@@ -219,6 +222,12 @@ local gmCommands = {
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
+
+        --exclusivo del gm
+        "ytil_bombmintime 15",
+        "ytil_bombmaxtime 90",
+        "ytil_bombshowtime 1",
+        "ytil_startgametype 2",
     },
 
     zombiesurvival = {
