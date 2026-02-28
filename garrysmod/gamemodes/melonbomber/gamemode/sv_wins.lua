@@ -6,10 +6,20 @@ util.AddNetworkString("mb_wins_sync")
 util.AddNetworkString("mb_wins_request")
 
 -- ============================================================
+-- DEBUG  (pon DBG = false para silenciar)
+-- ============================================================
+local DBG = true
+local function WinsLog(msg)
+	if not DBG then return end
+	MsgC(Color(100, 220, 255), "[MB Wins] ", Color(255, 255, 255), tostring(msg) .. "\n")
+end
+
+-- ============================================================
 -- Tabla SQL
 -- ============================================================
 
 function GM:SetupWinsTable()
+	WinsLog("SetupWinsTable() ejecutado")
 	local res = sql.Query([[
 		CREATE TABLE IF NOT EXISTS mb_wins (
 			steamid   TEXT PRIMARY KEY,
@@ -18,7 +28,9 @@ function GM:SetupWinsTable()
 		)
 	]])
 	if res == false then
-		print("[MelonBomber Wins] SQL error al crear tabla: " .. sql.LastError())
+		WinsLog("ERROR creando tabla: " .. sql.LastError())
+	else
+		WinsLog("Tabla mb_wins OK")
 	end
 end
 
@@ -28,10 +40,9 @@ end
 
 function GM:GetPlayerWins(steamid)
 	local row = sql.QueryRow("SELECT wins FROM mb_wins WHERE steamid = " .. sql.SQLStr(steamid))
-	if row then
-		return tonumber(row.wins) or 0
-	end
-	return 0
+	local wins = row and (tonumber(row.wins) or 0) or 0
+	WinsLog("GetPlayerWins(" .. steamid .. ") = " .. wins)
+	return wins
 end
 
 function GM:AddPlayerWin(ply)
@@ -39,16 +50,26 @@ function GM:AddPlayerWin(ply)
 	local name    = sql.SQLStr(ply:Nick())
 	local sid     = sql.SQLStr(steamid)
 
+	WinsLog("AddPlayerWin() llamado para " .. ply:Nick() .. " (" .. steamid .. ")")
+
 	-- Upsert: inserta si no existe, actualiza si ya existe
 	local exists = sql.QueryRow("SELECT steamid FROM mb_wins WHERE steamid = " .. sid)
 	if exists then
-		sql.Query("UPDATE mb_wins SET wins = wins + 1, name = " .. name .. " WHERE steamid = " .. sid)
+		WinsLog("  -> jugador encontrado en BD, haciendo UPDATE")
+		local r = sql.Query("UPDATE mb_wins SET wins = wins + 1, name = " .. name .. " WHERE steamid = " .. sid)
+		if r == false then WinsLog("  -> ERROR UPDATE: " .. sql.LastError()) end
 	else
-		sql.Query("INSERT INTO mb_wins (steamid, name, wins) VALUES (" .. sid .. ", " .. name .. ", 1)")
+		WinsLog("  -> jugador NO encontrado en BD, haciendo INSERT")
+		local r = sql.Query("INSERT INTO mb_wins (steamid, name, wins) VALUES (" .. sid .. ", " .. name .. ", 1)")
+		if r == false then WinsLog("  -> ERROR INSERT: " .. sql.LastError()) end
 	end
 
 	local newWins = self:GetPlayerWins(steamid)
+	WinsLog("  -> wins nuevos en BD: " .. newWins)
+
 	ply:SetNWInt("mb_persistent_wins", newWins)
+	WinsLog("  -> NWInt 'mb_persistent_wins' seteado a " .. newWins)
+
 	self:BroadcastWins()
 end
 
@@ -61,23 +82,36 @@ function GM:BroadcastWins(target)
 	local rows = sql.Query("SELECT steamid, name, wins FROM mb_wins ORDER BY wins DESC LIMIT 100")
 	local data = rows or {}
 
+	WinsLog("BroadcastWins() -> " .. #data .. " filas en BD")
+	for i, row in ipairs(data) do
+		WinsLog("  [" .. i .. "] " .. tostring(row.name) .. " | wins=" .. tostring(row.wins) .. " | steamid=" .. tostring(row.steamid))
+	end
+
 	local json = util.TableToJSON(data)
+	WinsLog("  JSON generado (" .. #json .. " bytes)")
 
 	net.Start("mb_wins_sync")
 	net.WriteString(json)
 	if IsValid(target) then
+		WinsLog("  Enviando a: " .. target:Nick())
 		net.Send(target)
 	else
+		WinsLog("  Enviando a todos (Broadcast)")
 		net.Broadcast()
 	end
 end
 
 -- Cuando un jugador se conecta: asignarle su NWInt y mandarle la tabla
 function GM:WinsSetupPlayer(ply)
+	WinsLog("WinsSetupPlayer() -> esperando 2s para " .. ply:Nick())
 	timer.Simple(2, function()
-		if not IsValid(ply) then return end
+		if not IsValid(ply) then
+			WinsLog("WinsSetupPlayer() -> jugador ya no válido, abortando")
+			return
+		end
 		local wins = self:GetPlayerWins(ply:SteamID())
 		ply:SetNWInt("mb_persistent_wins", wins)
+		WinsLog("WinsSetupPlayer() -> NWInt seteado a " .. wins .. " para " .. ply:Nick())
 		self:BroadcastWins(ply)
 	end)
 end

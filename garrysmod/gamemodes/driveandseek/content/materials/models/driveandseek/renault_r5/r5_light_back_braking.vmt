@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+	$basetexture "models/driveandseek/renault_r5/r5_light_back"
+	$model "1"
+	$surfaceprop "Glass"
+	$notint "1"
+
+	$selfillum "1"
+	$selfillummask "vgui/white"
+	$selfillumtint "[10 1 1]"
+}

@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	$basetexture "models/driveandseek/renault_r5/r5_tire_c"
+	$bumpmap "models/driveandseek/renault_r5/r5_tire_n"
+	$model "1"
+	$surfaceprop "jeeptire"
+
+}

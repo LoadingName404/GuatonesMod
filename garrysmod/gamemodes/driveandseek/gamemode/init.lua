@@ -1,0 +1,23 @@
+AddCSLuaFile("cl_init.lua")
+AddCSLuaFile("cl_language.lua")
+AddCSLuaFile("cl_fonts.lua")
+AddCSLuaFile("cl_hud.lua")
+AddCSLuaFile("cl_scoreboard.lua")
+AddCSLuaFile("shared.lua")
+AddCSLuaFile("player.lua")
+AddCSLuaFile("vehicles.lua")
+AddCSLuaFile("driving.lua")
+AddCSLuaFile("pingsystem.lua")
+AddCSLuaFile("oxygen.lua")
+
+include("shared.lua")
+include("player.lua")
+include("round.lua")
+include("vehicles.lua")
+include("driving.lua")
+include("antistuck.lua")
+include("pingsystem.lua")
+include("oxygen.lua")
+
+-- Add all relevant language files to the clients
+--AddCSLuaFile("driveandseek/lang_fr.lua")

@@ -1,0 +1,9 @@
+"Refract"
+{
+	"$refractamount" "0.1"
+	"$model" "1"
+	"$refracttint" "{255 255 255}"
+	"$normalmap" "driveandseek/last_driver_standing"
+	"$bumpframe" "0"
+	"$bluramount" "0"
+}

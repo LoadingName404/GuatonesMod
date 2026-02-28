@@ -6,7 +6,7 @@ function PANEL:Init( )
 	self:DockPadding( 10, 0, 10, 10 )
 	
 	local label = vgui.Create( "DLabel", self )
-	label:SetText( "Configuración Local" )
+	label:SetText( "Local Settings" )
 	label:SetColor( color_white )
 	label:SetFont( self:GetSkin( ).TabFont )
 	label:SizeToContents( )
@@ -30,7 +30,7 @@ function PANEL:Init( )
 	self.buttonBar:Dock( TOP )
 	
 	self.saveButton = vgui.Create( "DButton", self.buttonBar )
-	self.saveButton:SetText( "Guardar" )
+	self.saveButton:SetText( "Save" )
 	self.saveButton:SetSize( 80, 25 )
 	self.saveButton:PerformLayout( )
 	self.saveButton:Paint( 10, 10 )
@@ -42,8 +42,8 @@ function PANEL:Init( )
 
 	self.infoPanel = vgui.Create( "DInfoPanel", self.scroll )
 	self.infoPanel:Dock( TOP )
-	self.infoPanel:SetInfo( "Iconos",
-[[Si tienes problemas con los íconos de la tienda, puedes regenerarlos todos aquí.
+	self.infoPanel:SetInfo( "Regenerate Icons",
+[[If you have trouble with icons you can regenerate all shop icons here.
 
 ]] )
 	self.infoPanel:DockMargin( 0, 10, 0, 0 )
@@ -55,7 +55,7 @@ function PANEL:Init( )
 	self.buttonBar2:Dock( TOP )
 
 	self.newItemsButton = vgui.Create( "DButton", self.buttonBar2 )
-	self.newItemsButton:SetText( "Regenerar Iconos" )
+	self.newItemsButton:SetText( "Regenerate Icons" )
 	self.newItemsButton:PerformLayout( )
 	self.newItemsButton:Paint( 10, 10 )
 	self.newItemsButton:SizeToContents()

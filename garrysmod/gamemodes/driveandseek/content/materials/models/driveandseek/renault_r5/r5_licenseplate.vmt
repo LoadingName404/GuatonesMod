@@ -1,0 +1,12 @@
+"VertexLitGeneric"
+{
+	$basetexture "models/driveandseek/renault_r5/r5_licenseplate"
+	$model "1"
+	$surfaceprop "metal"
+	
+	$phong "1"
+	$phongexponent "50.0"
+	$phongboost "1"
+	$phongfresnelranges "[0.3 0.8 0]"
+	$notint "1"
+}

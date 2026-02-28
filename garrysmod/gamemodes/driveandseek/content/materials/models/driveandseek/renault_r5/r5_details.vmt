@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	$basetexture "models/driveandseek/renault_r5/r5_details"
+	$model "1"
+	$surfaceprop "Plastic"
+	$translucent "1"
+	$notint "1"
+}

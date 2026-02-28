@@ -214,7 +214,7 @@ function GM:EndRound(reason, winner)
 			ct:Add("Se alcanzó el límite de rondas (" .. roundLimit .. "). Iniciando votación de mapa...")
 			ct:SendAll()
 			timer.Simple(5, function()
-				MapVote.Start()
+				PMapVote.Start()
 			end)
 			self:SetGameState(3)
 			return

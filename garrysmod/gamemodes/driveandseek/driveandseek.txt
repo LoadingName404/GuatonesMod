@@ -1,0 +1,58 @@
+"driveandseek"
+{
+	"base"		"base"
+	"title"		"// DR5VE & SEEK //"
+	"maps"		""
+	"category"		"pvp"
+	"menusystem"	"1"
+	"workshopid"	"3253497094"
+	"settings"
+	{
+		1
+		{
+			"name"		"drs_timelimit"
+			"text"		"Time Limit"
+			"help"		"The time limit after which Drivers will win"
+			"type"		"Numeric"
+			"default"	"180"
+		}
+
+		2
+		{
+			"name"		"drs_headstart_time"
+			"text"		"Head Start Time"
+			"help"		"How long Seekers will be unable to drive at the start of the round"
+			"type"		"Numeric"
+			"default"	"15"
+		}
+
+		3
+		{
+			"name"		"drs_postround_time"
+			"text"		"Post Round Time"
+			"help"		"How long time after a round ends before the next begins"
+			"type"		"Numeric"
+			"default"	"10"
+		}
+
+		4
+		{
+			"name"		"drs_firstperson"
+			"text"		"First Person Mode"
+			"help"		"Whether to play the game in a special FirstPerson mode instead"
+			"type"		"CheckBox"
+			"default"	"0"
+			"singleplayer"	"1"
+		}
+
+		5
+		{
+			"name"		"drs_ping_cooldown"
+			"text"		"Sonar Ping Frequency"
+			"help"		"How often players can use the Sonar Ping ability to detect the nearest opposing player"
+			"type"		"Numeric"
+			"default"	"4"
+		}
+	}
+}
+

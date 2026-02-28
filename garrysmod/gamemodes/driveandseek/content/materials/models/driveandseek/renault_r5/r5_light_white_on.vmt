@@ -1,0 +1,9 @@
+"VertexLitGeneric"
+{
+	$basetexture "vgui/white"
+	$model "1"
+	$surfaceprop "Glass"
+	$notint "1"
+	$selfillum "1"
+	$selfillummask "vgui/white"
+}
