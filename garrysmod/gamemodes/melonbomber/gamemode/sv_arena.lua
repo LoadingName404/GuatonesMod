@@ -638,7 +638,7 @@ function GM:ArenaDeathBlockThink()
 			if self:GetStateRunningTime() > self.DeathBlocksTime:GetFloat() then
 				self.DeathBlocksStarted = true
 				local ct = ChatText()
-				ct:Add("Los bloques mortales empezaron a centrarse!", Color(170, 10, 10))
+				ct:Add("Death blocks have started, get to the center!", Color(170, 10, 10))
 				ct:SendAll()
 			end
 		else

@@ -163,6 +163,61 @@ local gmCommands = {
         "ttt_karma_clean_bonus 25",
         "ttt_karma_low_ban_minutes 15",
         "ttt_karma_persist 0",
+        "ttt_karma_strict 1",
+    },
+
+    thehidden = {
+        --ajustes generales
+        "gib_aq_enable 0",
+        "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
+        "push_enabled 1",
+        "mf_enabled 1",
+        "mf_mindamage 0",
+        "mf_maxdamage 30",
+        "vault_enabled 1",
+        "proximity_deadtalk 0",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+    },
+
+    trashcompactor = {
+        --ajustes generales
+        "gib_aq_enable 1",
+        "d_walldamage_enabled 1",
+        "dph_sv_crouchjump_fix 0",
+        "push_enabled 1",
+        "mf_enabled 1",
+        "mf_mindamage 0",
+        "mf_maxdamage 32",
+        "vault_enabled 1",
+        "proximity_deadtalk 1",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+
+        --exclusivo del gm
+        "tc_roundlimit 7",
+    },
+
+    youtoucheditlast = {
+        --ajustes generales
+        "gib_aq_enable 1",
+        "d_walldamage_enabled 1",
+        "dph_sv_crouchjump_fix 0",
+        "push_enabled 1",
+        "mf_enabled 1",
+        "mf_mindamage 0",
+        "mf_maxdamage 30",
+        "vault_enabled 1",
+        "proximity_deadtalk 1",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+
+        --exclusivo del gm
+        "ytil_bombmintime 15",
+        "ytil_bombmaxtime 90",
+        "ytil_bombshowtime 1",
+        "ytil_startgametype 2",
     },
 
     zombiesurvival = {

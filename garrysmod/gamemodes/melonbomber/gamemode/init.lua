@@ -41,6 +41,7 @@ include("sh_pickups.lua")
 include("sh_weightedrandom.lua")
 include("sv_killfeed.lua")
 include("sv_statistics.lua")
+include("sv_wins.lua")
 include("sv_bot.lua")
 include("sv_maps.lua")
 
@@ -64,6 +65,7 @@ function GM:Initialize()
 	
 	self.DeathRagdolls = {}
 	self:SetupStatisticsTables()
+	self:SetupWinsTable()
 end
 
 function GM:InitPostEntity() 
