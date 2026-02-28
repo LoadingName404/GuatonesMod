@@ -3,31 +3,31 @@ Pointshop2.ClientSettings = {}
 Pointshop2.ClientSettings.SettingsTable = {
 	BasicSettings = {
 		info = {
-			label = "Ajustes Generales"
+			label = "General Settings"
 		},
 		LowendMode = {
-			tooltip = "Simplifica todos los íconos para optimizar el rendimiento.",
+			tooltip = "This turns all icons into simple icons to save performance",
 			label = "Lowend Mode", 
 			value = false
 		},
 		DrawDistance = {
 			value = 20000,
-			tooltip = "Distancia a la que se renderizan los objetos de PAC.",
-			label = "Distancia de renderizado de los objetos",
+			tooltip = "Distance that PAC items are drawn",
+			label = "Item Draw Distance",
 		},
 		VisualsDisabled = {
-			label = "Deshabilitar elementos visuales",
-			tooltip = "Desactiva todos los elementos visuales de Pointshop2 dentro del juego (estelas, sombreros, mascotas, etc.).",
+			label = "Disable Visuals",
+			tooltip = "Disables all Pointshop2 ingame visuals (trails, hats, pets etc.)",
 			value = false
 		},
 		AutoconfirmSale = {
-			label = "Autoconfirmar venta de objetos",
-			tooltip = "Desactiva la confirmación al vender un objeto.",
+			label = "Autoconfirm selling items",
+			tooltip = "Disables the confirmation when selling an item",
 			value = false
 		},
 		HoverPanelEnabled = {
-			label = "Mostrar panel al pasar el cursor",
-			tooltip = "Muestra información en el inventario al pasar el cursor.",
+			label = "Show hover panel",
+			tooltip = "Displays information in inventory on hover",
 			value = false
 		}
 	}, 
