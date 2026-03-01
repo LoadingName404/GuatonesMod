@@ -32,7 +32,23 @@ local gmCommands = {
         "proximity_deadtalk 1",
         "sv_gravity 800",
         "sv_airaccelerate 0",
+
+        --exclusivo del gm
         "deathrun_round_limit 5",
+    },
+
+    driveandseek = {
+        "gib_aq_enable 0",
+        "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
+        "push_enabled 1",
+        "mf_enabled 0",
+        "mf_mindamage 0",
+        "mf_maxdamage 0",
+        "vault_enabled 0",
+        --"proximity_deadtalk 1", desactivado por codigo
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
     },
 
     extremefootballthrowdown = {
@@ -176,7 +192,7 @@ local gmCommands = {
         "mf_mindamage 0",
         "mf_maxdamage 30",
         "vault_enabled 1",
-        "proximity_deadtalk 0",
+        --"proximity_deadtalk 0", desactivado por codigo
         "sv_gravity 600",
         "sv_airaccelerate 10",
     },
