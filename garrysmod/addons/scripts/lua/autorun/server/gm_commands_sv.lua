@@ -12,6 +12,7 @@ local alreadyApplied = false
 
 local defaultCommands = {
     "ubp_penetration_multiplier 2",
+    "dph_sv_dynamicheight 1",
 }
 
 -- =====================================================
@@ -40,6 +41,7 @@ local gmCommands = {
     driveandseek = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
+        "dph_sv_dynamicheight 0",
         "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
@@ -54,6 +56,7 @@ local gmCommands = {
     extremefootballthrowdown = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 1",
+        "dph_sv_dynamicheight 0",
         "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
@@ -82,6 +85,7 @@ local gmCommands = {
     melonbomber = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
+        "dph_sv_dynamicheight 0",
         "dph_sv_crouchjump_fix 0",
         "push_enabled 0",
         "mf_enabled 0",
