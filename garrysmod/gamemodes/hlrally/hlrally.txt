@@ -1,0 +1,12 @@
+"GameInfo"
+{
+    "game"          "HL Rally"
+    "title"         "HL Rally"
+    "type"          "multiplayer_only"
+    
+    "gamemode"      "hlrally"
+    
+    "readme"        "readme.txt"
+    
+    "icon"          "gamemode/icon"
+}

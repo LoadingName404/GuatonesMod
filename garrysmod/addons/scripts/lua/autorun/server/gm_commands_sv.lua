@@ -21,6 +21,18 @@ local defaultCommands = {
 
 local gmCommands = {
 
+    cinema_modded = {
+        "gib_aq_enable 0",
+        "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
+        "push_enabled 1",
+        "mf_enabled 0",
+        "vault_enabled 0",
+        "proximity_deadtalk 1",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+    },
+
     deathrun = {
         "gib_aq_enable 1",
         "d_walldamage_enabled 0",
@@ -35,7 +47,7 @@ local gmCommands = {
         "sv_airaccelerate 0",
 
         --exclusivo del gm
-        "deathrun_round_limit 5",
+        "deathrun_round_limit 7",
     },
 
     driveandseek = {
@@ -78,6 +90,20 @@ local gmCommands = {
         "mf_maxdamage 0",
         "vault_enabled 1",
         "proximity_deadtalk 0",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+    },
+
+    hlrally = {
+        "gib_aq_enable 0",
+        "d_walldamage_enabled 0",
+        "dph_sv_crouchjump_fix 0",
+        "push_enabled 1",
+        "mf_enabled 0",
+        "mf_mindamage 0",
+        "mf_maxdamage 0",
+        "vault_enabled 0",
+        "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
     },

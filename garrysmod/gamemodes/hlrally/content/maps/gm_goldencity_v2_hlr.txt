@@ -1,0 +1,74 @@
+# HL Rally - Map Data File
+# Map: gm_goldencity_v2
+# Format version: 1
+#
+# Lines starting with # are comments.
+# Blank lines are ignored.
+#
+# SETTINGS
+# --------
+# setting:  laps          3
+# setting:  startdelay    5
+# setting:  maxspeed      600
+# setting:  wrongway      1
+# setting:  reverse       0
+#
+# ENTITY FORMAT
+# -------------
+# entitytype  X  Y  Z  pitchAngle  yawAngle  rollAngle  [extra]
+#
+# hlr_startline:   extra = reverse flag (1/0)
+# hlr_checkpoint:  extra = trigger radius in units (default 200)
+# hlr_waypoint:    no extra
+# hlr_playerspawn: no extra
+#
+# Checkpoints are assigned indices in order of appearance (0, 1, 2...).
+# Checkpoint 0 is the START/FINISH line trigger — it MUST be the first
+# hlr_checkpoint entry and co-located near the hlr_startline entity.
+
+# ============================================================
+# RACE SETTINGS
+# ============================================================
+setting:	laps		3
+setting:	startdelay	5
+setting:	maxspeed	650
+setting:	wrongway	1
+
+# ============================================================
+# START / FINISH LINE
+# Place this at the start grid. Angle yaw points in race direction.
+# ============================================================
+hlr_startline	2134.211914 -4353.853027 56.031250	-0.338244 0.076097 0.000000
+
+# ============================================================
+# CHECKPOINTS
+# Listed in lap order — index auto-assigned 0, 1, 2...
+# CP 0 = Start/Finish trigger (same area as hlr_startline)
+# Radius: default 200. Increase for wide sections of track.
+# ============================================================
+
+hlr_checkpoint  2212.510986 -4349.624023 56.031250  -1.691267 -0.135752 0.000000    300
+hlr_checkpoint	6027.430176 -4330.171387 56.031250	2.841318 90.118111 -0.038284	300
+hlr_checkpoint	5999.015137 -1030.167725 56.031250	-0.744122 179.822372 0.000000	300
+hlr_checkpoint	2160.525391 -1013.946228 56.031250	-0.676471 -88.849380 0.000000	300
+
+
+# ============================================================
+# WAYPOINTS
+# Used for wrong-way detection and as reference racing line.
+# Should roughly follow the same order as checkpoints but can be
+# denser — add more for tighter corners.
+# ============================================================
+
+hlr_waypoint    2212.510986 -4349.624023 56.031250  -1.691267 -0.135752 0.000000    300
+hlr_waypoint    6027.430176 -4330.171387 56.031250	2.841318 90.118111 -0.038284	300
+hlr_waypoint    5999.015137 -1030.167725 56.031250	-0.744122 179.822372 0.000000	300
+hlr_waypoint    2160.525391 -1013.946228 56.031250	-0.676471 -88.849380 0.000000	300
+
+# ============================================================
+# PLAYER SPAWNS (race grid positions)
+# Listed front to back — first entry = pole position.
+# ============================================================
+
+hlr_playerspawn 1251.552490 -4487.538574 56.031250  1.150067 -0.135752 0.000000
+hlr_playerspawn	1252.215210 -4207.196777 56.031250  -1.150067 -0.338702 0.000000

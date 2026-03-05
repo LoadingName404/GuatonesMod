@@ -1,0 +1,132 @@
+# HL Rally - Map Data File
+# Map: gm_futuropark_circuit_v1
+# Format version: 1
+#
+# Lines starting with # are comments.
+# Blank lines are ignored.
+#
+# SETTINGS
+# --------
+# setting:  laps          3
+# setting:  startdelay    5
+# setting:  maxspeed      600
+# setting:  wrongway      1
+# setting:  reverse       0
+#
+# ENTITY FORMAT
+# -------------
+# entitytype  X  Y  Z  pitchAngle  yawAngle  rollAngle  [extra]
+#
+# hlr_startline:   extra = reverse flag (1/0)
+# hlr_checkpoint:  extra = trigger radius in units (default 200)
+# hlr_waypoint:    no extra
+# hlr_playerspawn: no extra
+#
+# Checkpoints are assigned indices in order of appearance (0, 1, 2...).
+# Checkpoint 0 is the START/FINISH line trigger — it MUST be the first
+# hlr_checkpoint entry and co-located near the hlr_startline entity.
+
+# ============================================================
+# RACE SETTINGS
+# ============================================================
+
+setting:	laps		3
+setting:	startdelay	5
+setting:	maxspeed	650
+setting:	wrongway	1
+
+# ============================================================
+# START / FINISH LINE
+# Place this at the start grid. Angle yaw points in race direction.
+# ============================================================
+hlr_startline   -2586.138428 -6550.770020 64.031250 1.082267 179.957550 0.000000
+
+# ============================================================
+# CHECKPOINTS
+# Listed in lap order — index auto-assigned 0, 1, 2...
+# CP 0 = Start/Finish trigger (same area as hlr_startline)
+# Radius: default 200. Increase for wide sections of track.
+# ============================================================
+
+hlr_checkpoint  -2555.735596 -6522.744141 64.031250     0.581449 179.854904 0.000000    600
+hlr_checkpoint	-9122.219727 -6493.921875 48.958191	    6.223663 179.213364 -0.131000   600
+hlr_checkpoint	-12634.392578 -3051.449219 -48.043732   -0.270888 66.338181 0.000000    600
+hlr_checkpoint	-9357.973633 293.513092 -140.991180     -0.812066 -20.456654 0.000000   600
+hlr_checkpoint  -5816.363281 -2941.641602 -191.968750   -0.338254 -91.082550 0.000000   600
+hlr_checkpoint  -5995.454590 -12685.379883 64.031250    4.261947 -91.217850 0.031811    600
+hlr_checkpoint  -4670.301270 -14198.789062 64.031250    -0.338251 -3.205274 0.000000    600
+hlr_checkpoint  -3563.505859 -12625.269531 64.031250    -3.287035 89.001572 0.037579    600
+hlr_checkpoint  -3382.126465 674.048035 576.031250      1.516114 88.257423 0.000000     600
+hlr_checkpoint  -2624.496826 5433.365234 576.031250     -0.378086 127.764832 0.000000   600
+hlr_checkpoint  -6525.091309 7676.357910 576.031250     -5.720178 -177.416763 -0.041784 600
+hlr_checkpoint  -11018.779297 6936.074219 576.031250    -2.405319 144.901611 0.000000   600
+hlr_checkpoint  -12729.491211 9990.451172 576.031250    -3.893622 51.544727 0.000000    600
+hlr_checkpoint  -10294.250000 11613.551758 576.031250   -1.119974 -0.004525 0.049597    600
+hlr_checkpoint  5234.967773 11673.037109 572.875000     -0.036828 -1.019275 0.000000    600
+hlr_checkpoint  10279.871094 8933.061523 418.970306     0.707276 -70.225655 0.015494    600
+hlr_checkpoint  10623.838867 3993.499756 301.976379     0.030784 -125.495651 0.029022   600
+hlr_checkpoint  6756.406250 -2160.036621 104.090172     0.098431 -67.249138 0.000000    600
+hlr_checkpoint  10567.663086 -8051.493164 64.031250     -1.624389 -87.907913 0.000000   600
+hlr_checkpoint  10115.602539 -11879.801758 64.031250    -1.624390 -129.783371 0.002294  600
+hlr_checkpoint  6835.921875 -13580.849609 64.031250     -2.300886 170.412399 0.000000   600
+hlr_checkpoint  3755.241699 -9724.076172 60.015038      1.758119 89.976700 0.048547     600
+hlr_checkpoint  3790.942383 -2983.825439 -191.968826    -4.127435 78.611526 0.051682    600
+hlr_checkpoint  5767.797852 4422.537598 -191.968796     -1.692034 87.947205 0.000000    600
+hlr_checkpoint  9384.024414 8529.802734 -191.968750     -3.856851 -11.904039 0.001678   600
+hlr_checkpoint  12680.511719 5316.658203 -191.968750    -2.503852 -92.407478 -0.007318  600
+hlr_checkpoint  11167.132812 -1128.744385 -189.963593   -5.548098 -134.417694 -0.002524 600
+hlr_checkpoint  5608.516602 -6337.074219 64.043320      0.134495 -159.787338 0.000000   600
+
+# ============================================================
+# WAYPOINTS
+# Used for wrong-way detection and as reference racing line.
+# Should roughly follow the same order as checkpoints but can be
+# denser — add more for tighter corners.
+# ============================================================
+
+hlr_waypoint    -2555.735596 -6522.744141 64.031250     0.581449 179.854904 0.000000    600
+hlr_waypoint	-9122.219727 -6493.921875 48.958191	    6.223663 179.213364 -0.131000   600
+hlr_waypoint	-12634.392578 -3051.449219 -48.043732   -0.270888 66.338181 0.000000    600
+hlr_waypoint	-9357.973633 293.513092 -140.991180     -0.812066 -20.456654 0.000000   600
+
+# ============================================================
+# PLAYER SPAWNS (race grid positions)
+# Listed front to back — first entry = pole position.
+# ============================================================
+
+#Grid 1 - Pole
+hlr_playerspawn -2408.660400 -6708.686523 64.031250     0 180 0
+#Grid 2
+hlr_playerspawn -2047.899780 -6339.895508 64.031250     0 180 0
+#Grid 3
+hlr_playerspawn -1768.608887 -6728.048340 64.031250     0 180 0
+#Grid 4
+hlr_playerspawn -1522.742188 -6350.004395 64.031250     0 180 0
+#Grid 5
+hlr_playerspawn -1262.813721 -6720.672852 64.031250     0 180 0
+#Grid 6
+hlr_playerspawn -977.412415 -6308.850586 64.031250      0 180 0
+#Grid 7
+hlr_playerspawn -781.745544 -6711.741699 64.03125       0 180 0
+#Grid 8
+hlr_playerspawn 474.456848 -6342.748047 64.031250       0 180 0
+#Grid 9
+hlr_playerspawn -242.339127 -6710.195801 64.031250      0 180 0
+#Grid 10
+hlr_playerspawn 6.271615 -6357.439941 64.031250         0 180 0
+#Grid 11
+hlr_playerspawn 186.071609 -6717.830078 64.031250       0 180 0
+#Grid 12
+hlr_playerspawn 544.031311 -6340.424316 64.031250       0 180 0
+#Grid 13
+hlr_playerspawn 738.677856 -6712.164062 64.031250       0 180 0
+#Grid 14
+hlr_playerspawn 1046.654907 -6346.324219 64.031250      0 180 0
+#Grid 15
+hlr_playerspawn 1272.407715 -6723.583008 64.031250      0 180 0
+#Grid 16
+hlr_playerspawn 1577.081909 -6354.502930 64.031250      0 180 0
+#Grid 17
+hlr_playerspawn 1832.157959 -6727.098145 64.031250      0 180 0
+#Grid 18
+hlr_playerspawn 2109.204590 -6342.847656 64.031250      0 180 0
