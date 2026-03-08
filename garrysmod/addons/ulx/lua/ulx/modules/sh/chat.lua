@@ -81,7 +81,7 @@ function ulx.thetime( calling_ply )
 	end
 
 	lasttimeusage = CurTime()
-	ulx.fancyLog( "The time is now #s.", os.date( "%I:%M %p") )
+	ulx.fancyLog( "El tiempo en UTC es #s.", os.date( "%I:%M %p") )
 end
 local thetime = ulx.command( CATEGORY_NAME, "ulx thetime", ulx.thetime, "!thetime" )
 thetime:defaultAccess( ULib.ACCESS_ALL )

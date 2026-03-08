@@ -18,7 +18,7 @@ local function SendDiscord(channel, payload, persistent)
 end
 
 local GAMEMODE_LABELS = {
-    deathrun                 = "DeathRun` <:deathrun:1466179980722569338>",
+    deathrun                 = "DeathRun` <:deathrun:1479384533525856387>",
     driveandseek             = "Drive and Seek` <:drs:1477567544096456775>",
     extremefootballthrowdown = "Extreme Football Throwdown` <:eft:1470870082514190369>",
     hideandseek              = "Hide and Seek`",
