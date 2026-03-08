@@ -7,15 +7,6 @@ if not SERVER then return end
 local alreadyApplied = false
 
 -- =====================================================
--- Configuración por Defecto (Base Global)
--- =====================================================
-
-local defaultCommands = {
-    "ubp_penetration_multiplier 2",
-    "dph_sv_dynamicheight 1",
-}
-
--- =====================================================
 -- Configuración por Gamemode
 -- =====================================================
 
@@ -195,6 +186,7 @@ local gmCommands = {
 
     terrortown = {
         "gib_aq_enable 0",
+        "sv_bo3_enabled 1",
         "d_walldamage_enabled 1",
         "dph_sv_crouchjump_fix 1",
         "push_enabled 1",
@@ -226,7 +218,6 @@ local gmCommands = {
         "ttt_karma_clean_bonus 25",
         "ttt_karma_low_ban_minutes 15",
         "ttt_karma_persist 0",
-        "ttt_karma_strict 1",
         "ttt_karma_low_amount 475",
     },
 
@@ -345,9 +336,6 @@ local function ApplyGamemodeAndMapCommands()
 
     local gm  = engine.ActiveGamemode()
     local map = game.GetMap()
-
-    -- Default
-    RunCommandList(defaultCommands, "default", "base")
 
     -- Gamemode
     RunCommandList(gmCommands[gm], gm, "gamemode")

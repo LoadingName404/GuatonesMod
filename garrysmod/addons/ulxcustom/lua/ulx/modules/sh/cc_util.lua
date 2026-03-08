@@ -134,6 +134,17 @@ if (CLIENT) then
         local ply = LocalPlayer()
         if not IsValid(ply) or not ply:Alive() then return end
 
+        local mt = ply:GetMoveType()
+
+        -- en noclip no corregir movimiento
+        if mt == MOVETYPE_NOCLIP then
+            cmd:SetViewAngles(camAngles)
+            return
+        end
+
+        -- en vehículos tampoco
+        if ply:InVehicle() then return end
+
         local offsetYaw = camAngles.yaw - cmd:GetViewAngles().yaw
 
         local move = Vector(cmd:GetForwardMove(), cmd:GetSideMove(), 0)
@@ -146,6 +157,10 @@ if (CLIENT) then
 
         cmd:SetForwardMove(math.Clamp(corrected.x * len, backwards and -len or 0, len))
         cmd:SetSideMove(corrected.y * len)
+
+		local eye = ply:EyeAngles()
+		cmd:SetViewAngles(eye)
+		
     end)
 
     hook.Add("CalcView", "OTS_View", function(ply, pos, ang, fov)
@@ -181,7 +196,9 @@ if (CLIENT) then
         -- si está en escalera, bloquear rotacion corporal
         local yawLimit = maxYawDiff
 
-        if ply:GetMoveType() == MOVETYPE_LADDER then
+        -- bloquear rotación corporal en ladder o noclip
+        local mt = ply:GetMoveType()
+        if mt == MOVETYPE_LADDER or mt == MOVETYPE_NOCLIP then
             yawLimit = 0
         end
 

@@ -15,7 +15,7 @@ CLASS.Points = CLASS.Health/GM.HumanoidZombiePointRatio
 CLASS.SWEP = "weapon_zs_classiczombie"
 
 CLASS.UsePlayerModel = true
-CLASS.UsePreviousModel = false
+CLASS.UsePreviousModel = true
 CLASS.NoFallDamage = true
 
 local ACT_ZOMBIE_CLIMB_UP = ACT_ZOMBIE_CLIMB_UP
