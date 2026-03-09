@@ -1,5 +1,3 @@
-if engine.ActiveGamemode() ~= "terrortown" then return end
-
 -- =========================
 -- CONFIG
 -- =========================

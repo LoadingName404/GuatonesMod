@@ -1,6 +1,4 @@
 if not SERVER then return end
-if engine.ActiveGamemode() ~= "terrortown" then return end
-
 -- =============================================
 -- discord_ttt_logs.lua  (autorun/server/)
 -- =============================================
