@@ -15,7 +15,6 @@ local gmCommands = {
     cinema_modded = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
         "vault_enabled 0",
@@ -28,7 +27,6 @@ local gmCommands = {
     deathrun = {
         "gib_aq_enable 1",
         "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 0",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -45,9 +43,8 @@ local gmCommands = {
 
     driveandseek = {
         "gib_aq_enable 0",
-        "d_walldamage_enabled 0",
+        "d_walldamage_enabled 1",
         "dph_sv_dynamicheight 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
         "mf_mindamage 0",
@@ -63,7 +60,6 @@ local gmCommands = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 1",
         "dph_sv_dynamicheight 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
         "mf_mindamage 0",
@@ -78,7 +74,6 @@ local gmCommands = {
     hideandseek = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -93,7 +88,6 @@ local gmCommands = {
     hlrally = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
         "mf_mindamage 0",
@@ -109,7 +103,6 @@ local gmCommands = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
         "dph_sv_dynamicheight 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 0",
         "mf_enabled 0",
         "vault_enabled 0",
@@ -123,7 +116,6 @@ local gmCommands = {
     murder = {
         "gib_aq_enable 1",
         "d_walldamage_enabled 1",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -139,7 +131,6 @@ local gmCommands = {
     prop_hunt = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 0",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -154,7 +145,6 @@ local gmCommands = {
     sandbox = {
         "gib_aq_enable 1",
         "d_walldamage_enabled 1",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -172,7 +162,6 @@ local gmCommands = {
     stopitslender = {
         "gib_aq_enable 1",
         "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 0",
         "vault_enabled 1",
@@ -186,9 +175,7 @@ local gmCommands = {
 
     terrortown = {
         "gib_aq_enable 0",
-        "sv_bo3_enabled 1",
         "d_walldamage_enabled 1",
-        "dph_sv_crouchjump_fix 1",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -219,13 +206,16 @@ local gmCommands = {
         "ttt_karma_low_ban_minutes 15",
         "ttt_karma_persist 0",
         "ttt_karma_low_amount 475",
+
+        --Weapons
+        "ttt_rp_railgun_enabled 0",
+        "ttt_rp_pocket_enabled 0",
     },
 
     thehidden = {
         --ajustes generales
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -241,7 +231,6 @@ local gmCommands = {
         --ajustes generales
         "gib_aq_enable 1",
         "d_walldamage_enabled 1",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -260,7 +249,6 @@ local gmCommands = {
         --ajustes generales
         "gib_aq_enable 1",
         "d_walldamage_enabled 1",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
         "mf_mindamage 0",
@@ -281,11 +269,10 @@ local gmCommands = {
     zombiesurvival = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 0",
-        "dph_sv_crouchjump_fix 0",
         "push_enabled 1",
         "mf_enabled 1",
-        "mf_mindamage 16",
-        "mf_maxdamage 32",
+        "mf_mindamage 50",
+        "mf_maxdamage 100",
         "vault_enabled 1",
         "proximity_enabled 1",
         "proximity_deadtalk 1",
