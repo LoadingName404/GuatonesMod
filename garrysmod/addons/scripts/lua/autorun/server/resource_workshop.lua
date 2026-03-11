@@ -18,7 +18,9 @@ local WORKSHOP_GLOBAL = {
     "2155841271", --[VManip] Contextual Animations
     "3573096208", --[TTT] Classic Weapons Remade
 
-    --Emotes (el lua del ActMod ya trae para instalarse junto al AM4)
+    --Emotes (el lua del ActMod ya trae para instalarse junto al AM4, pero se deja aqui tambien como fallback)
+    "2538387266", -- ActMod
+    "2615656036", -- Base Anim-AM4
     "3567487307", --More Emotes
     "3661114195", --5x30
     "3576055105", --Ultimate Animation Pack
