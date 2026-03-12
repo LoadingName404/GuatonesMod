@@ -13,30 +13,83 @@ if not SERVER then return end
 
 local GM_SCRIPTS = {
 
-    -- ── Trouble in Terrorist Town ────────────────────────────
-    terrortown = {
-        "afk_killer.lua",            -- kill al AFK durante la ronda (TTT)
-        "discord_ttt_logs.lua",         -- logs de ronda a Discord
-        "modo_sapo.lua",                -- modo sapo al quedar pocos vivos
-        "ttt_karma_progressive_ban.lua",-- ban progresivo por karma
+    -- ── Cinema ───────────────────────────────────────────────
+    cinema_modded = {
+        "default/proximity.lua",
+    },
+
+    -- ── DeathRun ─────────────────────────────────────────────
+    deathrun = {
+        "default/proximity.lua",
+    },
+
+    -- ── DR5VE & SEEK ─────────────────────────────────────────
+    driveandseek = {},
+
+    -- ── Extreme Football Throwdown ───────────────────────────
+    extremefootballthrowdown = {
+        "default/proximity.lua",
+    },
+
+    -- ── Hide and Seek ────────────────────────────────────────
+    hideandseek = {
+        "default/proximity.lua",
+    },
+
+    -- ── Half-Life: Rally ─────────────────────────────────────
+    hlrally = {},
+
+    -- ── MelonBomber ──────────────────────────────────────────
+    melonbomber = {
+        "default/proximity.lua",
     },
 
     -- ── Murder ───────────────────────────────────────────────
     murder = {
-        "sv_mu_ps2_identity.lua",       -- skins/nombres de PS2 en Murder
-        -- "afk_killer.lua",            -- kill al AFK durante la ronda (Murder)
+        "default/proximity.lua",
+        "murder/sv_mu_ps2_identity.lua",
+    },
+
+    -- ── Prop Hunt ────────────────────────────────────────────
+    prop_hunt = {
+        "default/proximity.lua",
+    },
+
+    -- ── SandBox ──────────────────────────────────────────────
+    sandbox = {
+        "default/proximity.lua",
+    },
+
+    -- ── Stop it Slender! ─────────────────────────────────────
+    stopitslender = {
+        "default/proximity.lua",
+    },
+    
+    -- ── Trouble in Terrorist Town ────────────────────────────
+    terrortown = {
+        "terrortown/afk_killer.lua",
+        "terrortown/discord_ttt_logs.lua",
+        "terrortown/modo_sapo.lua",
+        "terrortown/ttt_karma_progressive_ban.lua",
+    },
+
+    -- ── The Hidden ───────────────────────────────────────────
+    thehidden = {},
+
+    -- ── Trash Compactor ──────────────────────────────────────
+    trashcompactor = {
+        "default/proximity.lua",
+    },
+
+    -- ── You Touched It Last ──────────────────────────────────
+    youtoucheditlast = {
+        "default/proximity.lua",
     },
 
     -- ── Zombie Survival ──────────────────────────────────────
     zombiesurvival = {
-        -- "afk_killer.lua",            -- kill al AFK durante la ronda (ZS)
+        "default/proximity.lua",
     },
-
-    -- Agrega más gamemodes aquí según vayas necesitando:
-    --
-    -- deathrun    = { "mi_script_deathrun.lua" },
-    -- prop_hunt   = { "mi_script_ph.lua" },
-    -- sandbox     = { "mi_script_sb.lua" },
 }
 
 -- ============================================================
@@ -64,7 +117,7 @@ local loaded   = 0
 local skipped  = 0
 
 for _, filename in ipairs(scripts) do
-    local path = BASE_PATH .. "/" .. gm .. "/" .. filename
+    local path = BASE_PATH .. "/" .. filename
 
     -- include() lanza error si el archivo no existe; protegemos con pcall
     local ok, err = pcall(include, path)

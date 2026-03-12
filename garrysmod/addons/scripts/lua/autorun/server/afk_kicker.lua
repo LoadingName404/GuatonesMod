@@ -1,3 +1,5 @@
+if not SERVER then return end
+
 AFK_WARN_TIME = 300 -- 5 minutos antes
 AFK_TIME = 600      -- 10 minutos total
 
