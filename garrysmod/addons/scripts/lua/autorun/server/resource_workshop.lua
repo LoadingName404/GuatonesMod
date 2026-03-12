@@ -16,7 +16,7 @@ local WORKSHOP_GLOBAL = {
     "2916561591", --[wOS] DynaBase - Dynamic Animation Manager
     "3656974264", --VManip Server Patch
     "2155841271", --[VManip] Contextual Animations
-    "3573096208", --[TTT] Classic Weapons Remade
+    "3683632559", --[TTT] Classic Weapons Remake
 
     --Emotes (el lua del ActMod ya trae para instalarse junto al AM4, pero se deja aqui tambien como fallback)
     "2538387266", -- ActMod
