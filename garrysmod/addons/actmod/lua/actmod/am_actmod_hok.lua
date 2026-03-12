@@ -413,11 +413,19 @@ function A_AM.ActMod:Setuphook()
 		hook.Add( "HUDWeaponPickedUp", yR .."ActMod_NSw", function( we ) if we:GetClass() == "aact_weapact" then return false end end )
 		
 		local atimTReCfg = CurTime() + 10
+		-- [OPT] ThinkCl throttleado: Think() y ActMod_Cl_Avs() son logica de estado,
+		-- no necesitan correr cada frame (~60-300x/s). Con 0.05s = 20x/s, invisible al jugador.
+		local _think_next = 0
 		hook.Add("Think", yR .."ActMod_ThinkCl", function()
 			local ply = LocalPlayer()
-			A_AM.ActMod.Think(ply)
-			A_AM.ActMod.ActMod_Cl_Avs(ply)
-			if atimTReCfg < (CurTime()-10) then atimTReCfg = CurTime() + 30 A_AM.ActMod:RetChfg() end
+			if not IsValid(ply) then return end
+			local ct = CurTime()
+			if _think_next < ct then
+				_think_next = ct + 0.05
+				A_AM.ActMod.Think(ply)
+				A_AM.ActMod.ActMod_Cl_Avs(ply)
+				if atimTReCfg < (ct - 10) then atimTReCfg = ct + 30 A_AM.ActMod:RetChfg() end
+			end
 		end)
 		
 		hook.Add( "InputMouseApply", yR .."ActMod_InputMouseApply", function( cmd )

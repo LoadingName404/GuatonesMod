@@ -1,5 +1,3 @@
-if engine.ActiveGamemode() != "terrortown" then return end
-
 hook.Add("DoPlayerDeath", "ActMod_Fix_TTT_Death", function(ply, attacker, dmginfo)
 
     -- restaurar estado visual

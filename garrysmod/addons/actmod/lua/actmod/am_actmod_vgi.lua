@@ -938,13 +938,37 @@ end
 
 local ttHuDA,ttHuDASt,ttHuDAnbb,ZDAnbb = 0,SysTime(),1,60
 
+-- [OPT] ConVars cacheados: evita string lookup en cada frame
+local _cvar_eloading = GetConVar("actmod_cl_eloading")
+-- [OPT] LocalPlayer cacheado como local
+local _LocalPlayer = LocalPlayer
+
+-- [OPT] Datos del HUD actualizados cada 0.05s via timer en vez de recalcular cada frame
+local _hud_ply           = nil
+local _hud_eloading      = 0
+local _hud_redyuse_num   = 1
+local _hud_redyuse       = false
+local _hud_imenu_num     = 0
+local _hud_use_menu      = false
+timer.Create("ActMod_HUD_DataUpdate", 0.05, 0, function()
+    _hud_ply         = _LocalPlayer()
+    _hud_eloading    = _cvar_eloading:GetInt()
+    _hud_redyuse_num = A_AM.ActMod.A_ActMod_RedyUse_Num or 1
+    _hud_redyuse     = A_AM.ActMod.A_ActMod_RedyUse
+    _hud_imenu_num   = A_AM.ActMod.clo_IMeun_Num
+    if IsValid(_hud_ply) then
+        _hud_use_menu = _hud_ply.ActMod_UseMenu
+    end
+end)
+
 hook.Add("HUDPaint", "ActMod_Hud", function()
-    local ply = LocalPlayer()	
-    if GetConVarNumber("actmod_cl_eloading") ~= 0 and A_AM.ActMod.clo_IMeun_Num > 0 and not A_AM.ActMod.A_ActMod_RedyUse and not ply.ActMod_UseMenu then
+    local ply = _hud_ply or _LocalPlayer()
+    if not IsValid(ply) then return end
+    if _hud_eloading ~= 0 and _hud_imenu_num > 0 and not _hud_redyuse and not _hud_use_menu then
 		local WiDl
 		local ZW, ZH = 380, 80
 		local SW, SH = ScrW() / 2 - ZW / 2, 50
-		local PSho = A_AM.ActMod.A_ActMod_RedyUse_Num or 1
+		local PSho = _hud_redyuse_num
 		draw.RoundedBox(15, SW + 0, SH - 20, ZW, ZH + 20, Color(50, 70, 90, 150))
 		draw.RoundedBox(15, SW + 0, SH - 20, ZW, 30, Color(20, 30, 50, 100))
 		draw.SimpleText("ActMod  " .. aR:T("wndSetup") .. "AhmedMake400 )  V" .. A_AM.ActMod.Mounted["Version ActMod"], "ActMod_a3", SW + ZW / 2, SH - 5, Color(180, 235, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
@@ -974,10 +998,10 @@ hook.Add("HUDPaint", "ActMod_Hud", function()
         end
 
         draw.SimpleText(WiDl, "ActMod_a5", SW + ZW / 2, SH + 55, Color(255, 255, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-	elseif GetConVarNumber("actmod_cl_eloading") == 0 and A_AM.ActMod.clo_IMeun_Num > 0 and not A_AM.ActMod.A_ActMod_RedyUse then
+	elseif _hud_eloading == 0 and _hud_imenu_num > 0 and not _hud_redyuse then
 		local ZW, ZH = 100, 50
 		local SW, SH = 10, 100
-		local PSho = A_AM.ActMod.A_ActMod_RedyUse_Num or 1
+		local PSho = _hud_redyuse_num
 		draw.RoundedBox(10, SW + 0, SH - 10, ZW, 30, Color(20, 30, 50, 140))
 		draw.SimpleText("ActMod", "ActMod_a3", SW + 6, SH - 10, Color(180, 255, 200, 255))
 		draw.SimpleText(PSho .. "%", "ActMod_a4", SW + ZW - 5, SH - 6, Color(180, 255, 200, 255), 2)
@@ -1057,7 +1081,7 @@ hook.Add("HUDPaint", "ActMod_Hud", function()
 			local ZW,ZAH = ZDAnbb,25
 			if aiSVR then ZAH = 31 end
 			local SW, SH = ScrW() / 2 - ZW / 2, ScrH() - 160
-			local PSho = A_AM.ActMod.A_ActMod_RedyUse_Num or 2
+			local PSho = _hud_redyuse_num
 			draw.RoundedBox(15, SW + 0, SH - 20 +Za, ZW, ZH + 20, Color(50, 70, 90, math.min(ttHuDA,150)))
 			local amov = math.max(60 + (40 * math.sin(CurTime() * 6)), 0)
 			

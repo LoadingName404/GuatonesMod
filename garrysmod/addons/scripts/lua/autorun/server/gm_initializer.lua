@@ -44,7 +44,7 @@ local GM_SCRIPTS = {
 --  Estructura esperada:
 --    garrysmod/lua/gamemode_scripts/<gamemode>/<archivo>.lua
 -- ============================================================
-local BASE_PATH = "gamemode_scripts"
+local BASE_PATH = "guatonesmod/gamemode_scripts"
 
 -- ============================================================
 --  CARGA

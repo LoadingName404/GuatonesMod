@@ -799,6 +799,15 @@ do -- drawing
 		local dst = 0
 		local pac_sv_draw_distance
 
+		-- [OPT] Umbrales de throttle por distancia para update de partes PAC3:
+		-- LocalPlayer y entidades <200u : cada frame       (sin cambio)
+		-- Entidades medias  200-600u   : cada 3 frames
+		-- Entidades lejanas >600u      : cada 6 frames
+		-- Distribucion por EntIndex evita que todos los jugadores se salteen en el mismo frame.
+		local _PAC_DIST_NEAR = 200 * 200
+		local _PAC_DIST_MED  = 600 * 600
+		local _PAC_FRAME_MED = 3
+		local _PAC_FRAME_FAR = 6
 		pac.AddHook("Think", "update_parts", function()
 			-- commonly used variables
 			pac.LocalPlayer = LocalPlayer()
@@ -822,6 +831,9 @@ do -- drawing
 
 			draw_dist = math.min(sv_draw_dist, draw_dist)
 
+			local eyePos = pac.LocalPlayer:EyePos()
+			pac.EyePos = eyePos
+
 			for ent in next, pac.drawn_entities do
 				if not IsValid(ent) then
 					pac.drawn_entities[ent] = nil
@@ -832,8 +844,24 @@ do -- drawing
 
 				pac.ResetRenderTime(ent)
 
-				dst = ent:EyePos():Distance(pac.EyePos)
+				dst = ent:EyePos():Distance(eyePos)
 				radius = ent:BoundingRadius() * 3 * (ent:GetModelScale() or 1)
+
+				-- [OPT] Throttle de update por distancia: RenderOverride("update") ejecuta Think
+				-- de cada parte PAC3, que es la operacion mas cara. No necesita correr cada frame
+				-- para entidades que el jugador apenas puede ver con detalle.
+				if ent ~= pac.LocalPlayer then
+					local dst2 = dst * dst
+					if dst2 > _PAC_DIST_MED then
+						if (pac.FrameNumber % _PAC_FRAME_FAR) ~= (ent:EntIndex() % _PAC_FRAME_FAR) then
+							goto CONTINUE
+						end
+					elseif dst2 > _PAC_DIST_NEAR then
+						if (pac.FrameNumber % _PAC_FRAME_MED) ~= (ent:EntIndex() % _PAC_FRAME_MED) then
+							goto CONTINUE
+						end
+					end
+				end
 
 				if ent:IsPlayer() or IsValid(ent.pac_ragdoll_owner) then
 					local ply = ent.pac_ragdoll_owner or ent

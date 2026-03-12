@@ -85,7 +85,17 @@ function Pointshop2.AddItemHook( hookName, itemClass )
 
 	itemClass.static._registeredHooks = itemClass.static._registeredHooks or {}
 	itemClass.static._registeredHooks[hookName] = true
+	-- [OPT] Para hooks de alta frecuencia (Think, HUDPaint) aplicamos throttle:
+	-- Think corre 60-300x/s pero los items de PS2 solo necesitan ~20x/s
+	local _ps2_highfreq = (hookName == "Think" or hookName == "HUDPaint" or hookName == "RenderScreenspaceEffects")
+	local _ps2_next_tick = 0
 	hook.Add(hookName, "PS2_ItemHooks_" .. hookName, function(...)
+		-- Throttle solo para hooks de alta frecuencia
+		if _ps2_highfreq then
+			local ct = CurTime()
+			if _ps2_next_tick > ct then return end
+			_ps2_next_tick = ct + 0.05
+		end
 		local itemsForThisHook = ITEM_HOOK_LOOKUP[hookName] or {}
 		local toRemove = {}
 		for k, item in ipairs(itemsForThisHook) do
