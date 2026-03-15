@@ -1,0 +1,7 @@
+# HL Rally - Category Definition
+# Category: Tanquetas
+
+name: Tanquetas
+
+vehicle: sim_fphys_conscriptapc
+vehicle: sim_fphys_combineapc

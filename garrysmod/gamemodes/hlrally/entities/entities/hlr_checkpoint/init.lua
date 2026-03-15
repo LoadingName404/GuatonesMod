@@ -60,6 +60,7 @@ function ENT:SpawnCones()
     local ang    = self:GetAngles()
     local right  = ang:Right()
     local center = self:GetPos()
+    local spawned = 0
 
     -- Trace down to floor from each gate edge to place cone bases correctly
     local function ConeGroundPos(worldPt)
@@ -75,7 +76,7 @@ function ENT:SpawnCones()
     local rightPos = ConeGroundPos(center + right * -self.Width)
     local coneAng  = Angle(0, ang.y, 0)
 
-    for _, pos in ipairs({ leftPos, rightPos }) do
+    for side, pos in ipairs({ leftPos, rightPos }) do
         local cone = ents.Create("prop_physics")
         if IsValid(cone) then
             cone:SetModel("models/props_junk/TrafficCone001a.mdl")
@@ -93,8 +94,21 @@ function ENT:SpawnCones()
             cone:SetHealth(999999)
             cone.HLR_CPCone = true
             cone:SetNWInt("hlr_cp_index", self.CheckpointIndex)
+            spawned = spawned + 1
+            HLR_Verbose("[CONE] CP%d side=%d: cone spawned at %s", self.CheckpointIndex, side, tostring(pos))
+        else
+            HLR_Info("[CONE] CP%d side=%d: ents.Create('prop_physics') FAILED", self.CheckpointIndex, side)
         end
     end
+
+    HLR_Info("[CONE] SpawnCones CP%d: created %d/2 cones", self.CheckpointIndex, spawned)
+
+    -- Notify debug panel after a short delay (so other CPs can also spawn first)
+    timer.Simple(0.2, function()
+        if HLR_BroadcastConeCount then
+            HLR_BroadcastConeCount("after_spawn_cp" .. self.CheckpointIndex)
+        end
+    end)
 end
 
 function ENT:KeyValue(key, value)
@@ -221,6 +235,13 @@ function ENT:SetPlayerCooldown(ply, duration)
 end
 
 function ENT:OnRemove()
+    -- Bug 1 diagnostic: log exactly when/how checkpoint entities get destroyed
+    local coneCount = 0
+    for _, ent in ipairs(ents.GetAll()) do
+        if IsValid(ent) and ent.HLR_CPCone then coneCount = coneCount + 1 end
+    end
+    HLR_Info("[CONE] ENT:OnRemove CP%d — about to remove ALL %d cones (world cleanup?)",
+        self.CheckpointIndex, coneCount)
     for _, ent in ipairs(ents.GetAll()) do
         if IsValid(ent) and ent.HLR_CPCone then
             ent:Remove()

@@ -177,6 +177,7 @@ hook.Add("HUDPaint", "hlr_hud", function()
 
     -- WAITING: show lobby panel only
     if raceState == RACE_STATE_WAITING then
+        if HLR_DrawActiveCategoryChip then HLR_DrawActiveCategoryChip() end
         DrawLobbyPanel()
         DrawDebugOverlay(ply)
         return
@@ -237,6 +238,14 @@ hook.Add("HUDPaint", "hlr_hud", function()
             Color(180, 180, 255, 220), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
     end
 
+    -- Ghost mode indicator (overflow spawn, waiting for space)
+    if HLR_CLIENT_GHOST then
+        draw.RoundedBox(4, scrW/2 - 170, scrH - 110, 340, 34, Color(0,0,0,180))
+        draw.SimpleText("GHOST MODE — waiting for a clear position...",
+            "DermaDefault", scrW/2, scrH - 93,
+            Color(100, 200, 255, 220), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+    end
+
     -- R respawn hint (bottom-center, during active race, not spectator)
     if not HLR_CLIENT_SPECTATOR and not HLR_CLIENT_DNF_ACTIVE then
         draw.SimpleText("[R] Respawn at last checkpoint",
@@ -246,6 +255,15 @@ hook.Add("HUDPaint", "hlr_hud", function()
 
     -- Debug overlay
     DrawDebugOverlay(ply)
+end)
+
+------------------------------------------------------------
+-- GHOST MODE INDICATOR
+------------------------------------------------------------
+HLR_CLIENT_GHOST = false
+
+net.Receive("hlr_ghost_state", function()
+    HLR_CLIENT_GHOST = net.ReadBool()
 end)
 
 ------------------------------------------------------------

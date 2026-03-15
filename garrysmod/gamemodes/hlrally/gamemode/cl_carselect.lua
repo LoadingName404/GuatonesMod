@@ -15,6 +15,13 @@ local function RequestVehicleList()
     net.SendToServer()
 end
 
+-- Global: clear cache and re-request (called after category change)
+function HLR_RefreshVehicleList()
+    vehicleList = {}
+    requestSent = false
+    RequestVehicleList()
+end
+
 net.Receive(NET_VEHICLE_LIST, function()
     vehicleList = {}
     local count = net.ReadUInt(8)
@@ -24,11 +31,23 @@ net.Receive(NET_VEHICLE_LIST, function()
         local model = net.ReadString()
         table.insert(vehicleList, { key=key, name=name, model=model })
     end
-    HLR_Info("Received vehicle list: %d vehicles", #vehicleList)
-    -- Refresh open menu
+
+    HLR_Info("[VEHICLE-LIST] t=%.2f | count=%d | votePhaseRem=%.1f | state=%d | frameOpen=%s",
+        CurTime(), #vehicleList, HLR_VOTE_PHASE_REMAINING or 0,
+        HLR_CLIENT_RACE_STATE or -1, tostring(IsValid(carSelectFrame)))
+
+    -- Open or refresh the car select menu
     if IsValid(carSelectFrame) then
+        -- Menu already open — rebuild with new (possibly filtered) list
+        HLR_Info("[VEHICLE-LIST] Rebuilding open car select with new list")
         carSelectFrame:Remove()
         HLR_OpenCarSelect()
+    elseif HLR_CLIENT_RACE_STATE == RACE_STATE_WAITING then
+        -- Menu not open yet (fresh request after race reset) — open it now
+        HLR_Info("[VEHICLE-LIST] Opening car select (state=WAITING, no open frame)")
+        HLR_OpenCarSelect()
+    else
+        HLR_Info("[VEHICLE-LIST] List stored but NOT opening car select (state=%d)", HLR_CLIENT_RACE_STATE)
     end
 end)
 
@@ -54,14 +73,22 @@ net.Receive("hlr_lobby_status", function()
     HLR_LOBBY_READY    = net.ReadUInt(8)
     HLR_LOBBY_GRACE_END = net.ReadFloat()   -- CurTime() + secs remaining, or 0
 
-    -- If race reset (0 ready) and in waiting state, prompt re-selection
+    local voteBlock = (HLR_VOTE_PHASE_REMAINING or 0) > 0
+    HLR_Info("[LOBBY-STATUS] t=%.2f | state=%d | ready=%d | votePhaseRem=%.1f | carSelectBlocked=%s",
+        CurTime(), HLR_CLIENT_RACE_STATE, HLR_LOBBY_READY,
+        HLR_VOTE_PHASE_REMAINING or 0, tostring(voteBlock))
+
+    -- Don't open car select if the first-race vote phase is still running
     if HLR_CLIENT_RACE_STATE == RACE_STATE_WAITING and HLR_LOBBY_READY == 0 then
-        selectedKey = ""
-        timer.Simple(0.5, function()
-            if not IsValid(carSelectFrame) then
-                HLR_OpenCarSelect()
-            end
-        end)
+        if voteBlock then
+            HLR_Info("[LOBBY-STATUS] Car select BLOCKED — vote phase still active (%.1fs rem)",
+                HLR_VOTE_PHASE_REMAINING)
+        else
+            selectedKey = ""
+            HLR_Info("[LOBBY-STATUS] Car select OPENING — requesting fresh vehicle list")
+            HLR_RefreshVehicleList()
+            -- Car select opens when the response arrives (see net.Receive(NET_VEHICLE_LIST))
+        end
     end
 end)
 
@@ -294,12 +321,6 @@ end)
 
 concommand.Add("hlr_vehicleselect", function() HLR_OpenCarSelect() end)
 
--- Auto-open after loading (give time for vehicle list to arrive from server)
-hook.Add("InitPostEntity", "hlr_vehicleselect_init", function()
-    timer.Simple(2, function()
-        RequestVehicleList()
-        timer.Simple(1, function()
-            HLR_OpenCarSelect()
-        end)
-    end)
-end)
+-- NOTE: "hlr_vote_phase" net.Receive is handled in cl_categories.lua (included after this
+-- file). It updates HLR_VOTE_PHASE_REMAINING and calls HLR_RefreshVehicleList() when
+-- the vote phase ends. The NET_VEHICLE_LIST receiver above then opens car select.

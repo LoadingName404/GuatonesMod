@@ -1,0 +1,8 @@
+# HL Rally - Category Definition
+# Category: Camiones
+
+name: Camiones
+
+vehicle: sim_fphys_pwavia
+vehicle: sim_fphys_pwliaz
+vehicle: sim_fphys_pwgaz52

@@ -1,0 +1,133 @@
+# HL Rally - Map Data File
+# Map: de_dust2
+# Format version: 1
+#
+# Lines starting with # are comments.
+# Blank lines are ignored.
+#
+# SETTINGS
+# --------
+# setting:  laps          3
+# setting:  startdelay    5
+# setting:  maxspeed      600
+# setting:  wrongway      1
+# setting:  reverse       0
+#
+# ENTITY FORMAT
+# -------------
+# entitytype  X  Y  Z  pitchAngle  yawAngle  rollAngle  [extra]
+#
+# hlr_startline:   extra = reverse flag (1/0)
+# hlr_checkpoint:  extra = trigger radius in units (default 200)
+# hlr_waypoint:    no extra
+# hlr_playerspawn: no extra
+#
+# Checkpoints are assigned indices in order of appearance (0, 1, 2...).
+# Checkpoint 0 is the START/FINISH line trigger — it MUST be the first
+# hlr_checkpoint entry and co-located near the hlr_startline entity.
+
+# ============================================================
+# RACE SETTINGS
+# ============================================================
+setting:	laps		3
+setting:	startdelay	5
+setting:	maxspeed	650
+setting:	wrongway	1
+
+# ============================================================
+# START / FINISH LINE
+# Place this at the start grid. Angle yaw points in race direction.
+# ============================================================
+hlr_startline	190.6766 2441.3381 -125.0975	0.000 180.000 0.000
+
+# ============================================================
+# CHECKPOINTS
+# Listed in lap order — index auto-assigned 0, 1, 2...
+# CP 0 = Start/Finish trigger (same area as hlr_startline)
+# Radius: default 200. Increase for wide sections of track.
+# ============================================================
+
+# CP 0 — Start/Finish trigger
+hlr_checkpoint	250.0000 2435.0000 -124.0000	0.000 180.000 0.000	250
+
+# CP 1 — Long corridor B side
+hlr_checkpoint	-101.0615 2261.0454 -126.4786	0.000 200.000 0.000	200
+
+# CP 2 — Mid area
+hlr_checkpoint	-37.3025 2019.1062 -124.9910	0.000 220.000 0.000	200
+
+# CP 3 — B tunnels entrance
+hlr_checkpoint	276.2498 2069.3423 -125.5675	0.000 180.000 0.000	200
+
+# CP 4 — A-site approach
+hlr_checkpoint	1654.8248 344.4026 64.4623	0.000 270.000 0.000	250
+
+# CP 5 — A-site
+hlr_checkpoint	653.0362 1176.4332 4.5321	0.000 90.000 0.000	200
+
+# CP 6 — A-ramp / catwalk
+hlr_checkpoint	664.8248 -159.6280 11.2146	0.000 0.000 0.000	200
+
+# CP 7 — T-spawn area
+hlr_checkpoint	388.6783 -794.8075 3.3220	0.000 350.000 0.000	220
+
+# CP 8 — B-car / B-entry
+hlr_checkpoint	-627.5508 -817.4692 134.2786	0.000 90.000 0.000	200
+
+# CP 9 — B-lower tunnel
+hlr_checkpoint	-1373.2407 -388.2099 131.9458	0.000 90.000 0.000	200
+
+# CP 10 — CT spawn / base
+hlr_checkpoint	-1902.6931 624.2745 32.4079	0.000 0.000 0.000	250
+
+# CP 11 — Mid window / connector
+hlr_checkpoint	-2185.9927 1200.4304 32.4375	0.000 350.000 0.000	200
+
+# CP 12 — B-long approach
+hlr_checkpoint	-2057.3755 3005.6333 32.4108	0.000 180.000 0.000	200
+
+# CP 13 — B-platform
+hlr_checkpoint	484.3148 1770.3223 0.4054	0.000 270.000 0.000	200
+
+# CP 14 — Back to start straight
+hlr_checkpoint	-1204.4849 2546.5991 38.1054	0.000 200.000 0.000	200
+
+# ============================================================
+# WAYPOINTS
+# Used for wrong-way detection and as reference racing line.
+# Should roughly follow the same order as checkpoints but can be
+# denser — add more for tighter corners.
+# ============================================================
+
+hlr_waypoint	250.0000 2435.0000 -124.0000	0.000 180.000 0.000
+hlr_waypoint	150.0000 2350.0000 -124.0000	0.000 195.000 0.000
+hlr_waypoint	-101.0615 2261.0454 -126.4786	0.000 200.000 0.000
+hlr_waypoint	-37.3025 2019.1062 -124.9910	0.000 220.000 0.000
+hlr_waypoint	150.0000 2100.0000 -125.0000	0.000 200.000 0.000
+hlr_waypoint	276.2498 2069.3423 -125.5675	0.000 180.000 0.000
+hlr_waypoint	800.0000 700.0000 30.0000	0.000 270.000 0.000
+hlr_waypoint	1654.8248 344.4026 64.4623	0.000 270.000 0.000
+hlr_waypoint	653.0362 1176.4332 4.5321	0.000 90.000 0.000
+hlr_waypoint	664.8248 -159.6280 11.2146	0.000 0.000 0.000
+hlr_waypoint	388.6783 -794.8075 3.3220	0.000 350.000 0.000
+hlr_waypoint	-627.5508 -817.4692 134.2786	0.000 90.000 0.000
+hlr_waypoint	-1373.2407 -388.2099 131.9458	0.000 90.000 0.000
+hlr_waypoint	-1902.6931 624.2745 32.4079	0.000 0.000 0.000
+hlr_waypoint	-2185.9927 1200.4304 32.4375	0.000 350.000 0.000
+hlr_waypoint	-2057.3755 3005.6333 32.4108	0.000 180.000 0.000
+hlr_waypoint	484.3148 1770.3223 0.4054	0.000 270.000 0.000
+hlr_waypoint	-1204.4849 2546.5991 38.1054	0.000 200.000 0.000
+
+# ============================================================
+# PLAYER SPAWNS (race grid positions)
+# Listed front to back — first entry = pole position.
+# ============================================================
+
+hlr_playerspawn	190.6766 2441.3381 -125.0975	-0.113 -0.121 3.343
+hlr_playerspawn	252.6558 2436.7483 -124.4203	-1.433 3.568 3.921
+hlr_playerspawn	299.6334 2427.0879 -124.0182	-0.727 -2.372 5.017
+hlr_playerspawn	354.1761 2421.2805 -124.2989	-0.016 0.598 4.325
+hlr_playerspawn	398.5397 2427.9419 -123.7745	-0.171 -0.063 5.119
+hlr_playerspawn	-101.0615 2261.0454 -126.4786	-0.354 1.575 -1.935
+hlr_playerspawn	-37.3025 2019.1062 -124.9910	0.710 -0.431 1.870
+hlr_playerspawn	276.2498 2069.3423 -125.5675	-0.178 0.136 -0.834

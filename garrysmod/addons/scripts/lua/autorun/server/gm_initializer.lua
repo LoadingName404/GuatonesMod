@@ -67,6 +67,7 @@ local GM_SCRIPTS = {
     
     -- ── Trouble in Terrorist Town ────────────────────────────
     terrortown = {
+        "terrortown/actmod_ttt_fix.lua",
         "terrortown/afk_killer.lua",
         "terrortown/discord_ttt_logs.lua",
         "terrortown/modo_sapo.lua",

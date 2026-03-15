@@ -1,0 +1,6 @@
+# HL Rally - Category Definition
+# Category: Fun
+
+name: Fun
+
+vehicle: sim_fphys_couch

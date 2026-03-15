@@ -30,7 +30,7 @@
 # RACE SETTINGS
 # ============================================================
 
-setting:	laps		3
+setting:	laps		2
 setting:	startdelay	5
 setting:	maxspeed	650
 setting:	wrongway	1

@@ -1,0 +1,7 @@
+# HL Rally - Category Definition
+# Category: Jeeps
+
+name: Jeeps
+
+vehicle: sim_fphys_jeep
+vehicle: sim_fphys_vBelite

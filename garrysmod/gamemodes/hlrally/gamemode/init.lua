@@ -6,16 +6,19 @@ AddCSLuaFile("shared.lua")
 AddCSLuaFile("cl_hud.lua")
 AddCSLuaFile("cl_carselect.lua")
 AddCSLuaFile("cl_debug.lua")
+AddCSLuaFile("cl_categories.lua")
 
 include("shared.lua")
 include("mapdata.lua")
 include("sv_vehicles.lua")
+include("sv_categories.lua")
 
 ------------------------------------------------------------
 -- NET CHANNELS
 ------------------------------------------------------------
 util.AddNetworkString(NET_RACE_STATE)
 util.AddNetworkString(NET_LAP_UPDATE)
+util.AddNetworkString("hlr_ghost_state")
 util.AddNetworkString(NET_CHECKPOINT_PASS)
 util.AddNetworkString(NET_RACE_FINISH)
 util.AddNetworkString(NET_CAR_SELECT)
@@ -33,10 +36,25 @@ util.AddNetworkString(NET_CP_DEBUG)
 util.AddNetworkString(NET_DNF)
 util.AddNetworkString(NET_SPECTATE)
 util.AddNetworkString(NET_READY)
+util.AddNetworkString(NET_DEBUG_CONES)
+util.AddNetworkString("hlr_vote_phase")  -- server→clients: first-race vote phase countdown
+
+CreateConVar("hlr_first_vote_time", "20", FCVAR_NOTIFY, "Seconds for category vote before first race car select opens")
 
 -- Client confirmed ready
 net.Receive(NET_READY, function(len, ply)
     if RaceState ~= RACE_STATE_WAITING then return end
+    -- Block ready during first-race vote phase so no one starts before votes resolve
+    if HLR_FirstVoteEnd ~= nil then
+        local rem = math.max(0, HLR_FirstVoteEnd - CurTime())
+        HLR_Info("[READY] [VOTE-PHASE] %s tried to ready during vote phase (%.1fs left) — ignored",
+            ply:Nick(), rem)
+        net.Start(NET_DEBUG_MSG)
+            net.WriteString(string.format("Espera la votación de categoría (%.0fs)", rem))
+            net.WriteEntity(ply)
+        net.Send(ply)
+        return
+    end
     local key = ply:GetNWString("hlr_vehicle_key", "")
     if key == "" then
         HLR_Info("[READY] %s pressed ready but has no vehicle selected!", ply:Nick())
@@ -73,6 +91,27 @@ local WaypointEnts    = {}
 -- Once the first player is ready, a grace timer starts (hlr_lobbytime).
 -- Race begins when timer expires OR all players ready.
 local LobbyPlayers = {}   -- [ply] = { ready=bool }
+
+------------------------------------------------------------
+-- DEBUG: cone count snapshot — sent to ALL clients at key moments
+------------------------------------------------------------
+local function HLR_CountCones()
+    local n = 0
+    for _, e in ipairs(ents.GetAll()) do
+        if IsValid(e) and e.HLR_CPCone then n = n + 1 end
+    end
+    return n
+end
+
+function HLR_BroadcastConeCount(context)
+    if HLR_DEBUG_LEVEL < 1 then return end
+    local count = HLR_CountCones()
+    HLR_Info("[CONE] count=%d  ctx=%s", count, context or "?")
+    net.Start(NET_DEBUG_CONES)
+        net.WriteInt(count, 8)
+        net.WriteString(context or "")
+    net.Broadcast()
+end
 
 local function SetRaceState(newState)
     RaceState = newState
@@ -115,8 +154,31 @@ end
 
 hook.Add("PlayerInitialSpawn", "hlr_LobbyAdd", function(ply)
     LobbyPlayers[ply] = { ready = false }
-    HLR_Info("Player joining lobby: %s", ply:Nick())
-    BroadcastLobbyStatus()
+    HLR_Info("[LOBBY] Player joining: %s | VotePhaseActive=%s | t=%.2f",
+        ply:Nick(), tostring(HLR_FirstVoteEnd ~= nil), CurTime())
+
+    if HLR_FirstVoteEnd then
+        -- Vote phase active: send hlr_vote_phase to this player FIRST (same frame),
+        -- THEN send hlr_lobby_status slightly later.  This guarantees the client sets
+        -- HLR_VOTE_PHASE_REMAINING > 0 before lobby_status triggers the car-select check.
+        local rem   = math.max(0, HLR_FirstVoteEnd - CurTime())
+        local total = GetConVar("hlr_first_vote_time"):GetInt()
+        HLR_Info("[VOTE-PHASE] Sending vote_phase first (%.1fs rem) to %s, lobby_status after 0.15s",
+            rem, ply:Nick())
+        net.Start("hlr_vote_phase")
+            net.WriteFloat(rem)
+            net.WriteFloat(total)
+        net.Send(ply)
+        -- Small delay so client processes vote_phase before lobby_status
+        timer.Simple(0.15, function()
+            if IsValid(ply) then
+                HLR_Info("[VOTE-PHASE] Now sending delayed lobby_status to %s", ply:Nick())
+                BroadcastLobbyStatus()
+            end
+        end)
+    else
+        BroadcastLobbyStatus()
+    end
 end)
 
 hook.Add("PlayerDisconnected", "hlr_LobbyRemove", function(ply)
@@ -402,6 +464,19 @@ function HLR_StartRace()
     FinishOrder   = {}
     SetRaceState(RACE_STATE_ACTIVE)
 
+    -- Reset stale per-player crossing state in every checkpoint entity.
+    -- Without this, _crossed=true and _prevLocalX from race 1 carry over into race 2,
+    -- causing CP0 to be permanently blocked (player spawns inside the gate, never exits,
+    -- so the "outside gate → set nil" branch never runs).
+    for _, cpEnt in ipairs(CheckpointEnts) do
+        if IsValid(cpEnt) then
+            cpEnt._prevLocalX = {}
+            cpEnt._crossed    = {}
+            cpEnt._cooldown   = {}
+        end
+    end
+    HLR_Info("[CPFIX] Reset crossing state on %d checkpoint entities for new race", #CheckpointEnts)
+
     for _, ply in ipairs(player.GetAll()) do
         ply:HLR_SetLap(0)
         ply:HLR_SetCheckpoint(-1)
@@ -453,9 +528,26 @@ function HLR_ResetRace()
     HLR_RemoveAllVehicles()
 
     -- Remove traffic cones spawned by checkpoints
+    local conesBefore = HLR_CountCones()
+    HLR_Info("[CONE] HLR_ResetRace: removing %d cones", conesBefore)
+    HLR_BroadcastConeCount("before_reset_remove")
     for _, ent in ipairs(ents.GetAll()) do
         if IsValid(ent) and ent.HLR_CPCone then ent:Remove() end
     end
+    HLR_BroadcastConeCount("after_reset_remove")
+    -- Checkpoint entities survive the reset — respawn their cones on the next tick
+    -- (timer.Simple(0) ensures Remove() above has been fully processed first)
+    timer.Simple(0, function()
+        local respawned = 0
+        for _, cpEnt in ipairs(CheckpointEnts) do
+            if IsValid(cpEnt) then
+                cpEnt:SpawnCones()
+                respawned = respawned + 1
+            end
+        end
+        HLR_Info("[CONE] Respawned cones on %d checkpoint entities", respawned)
+        HLR_BroadcastConeCount("after_cone_respawn")
+    end)
 
     for _, ply in ipairs(player.GetAll()) do
         ply:HLR_SetLap(0)
@@ -463,6 +555,8 @@ function HLR_ResetRace()
         ply:HLR_SetFinished(false)
         ply:HLR_SetBestLap(0)
         ply:HLR_SetCurrentLapTime(0)
+        ply.hlr_respawn_grace_until = nil
+        ply.hlr_reseating           = nil
     end
 
     SetRaceState(RACE_STATE_WAITING)
@@ -499,6 +593,38 @@ function GM:InitPostEntity()
         end
         -- Don't auto-start — wait for lobby system
     end)
+
+    -- First-race vote phase: give players time to vote for a category
+    -- before car select opens (so the vehicle list is properly filtered).
+    local voteTime = math.max(5, GetConVar("hlr_first_vote_time"):GetInt())
+    HLR_FirstVoteEnd = CurTime() + voteTime
+    HLR_Info("[VOTE-PHASE] First vote phase started: %d seconds", voteTime)
+
+    -- Broadcast remaining seconds every second so clients can show a countdown.
+    -- Guard against nil: timer.Simple below sets HLR_FirstVoteEnd=nil at the same time
+    -- the last tick fires, causing an arithmetic-on-nil error without the guard.
+    timer.Create("hlr_first_vote_tick", 1, voteTime, function()
+        local rem = HLR_FirstVoteEnd and math.max(0, HLR_FirstVoteEnd - CurTime()) or 0
+        HLR_Info("[VOTE-PHASE] Tick: %.1fs remaining (sending to %d clients)", rem, #player.GetAll())
+        net.Start("hlr_vote_phase")
+            net.WriteFloat(rem)
+            net.WriteFloat(voteTime)
+        net.Broadcast()
+    end)
+
+    -- When the vote phase ends: resolve votes then signal clients to open car select.
+    -- Remove tick timer BEFORE setting HLR_FirstVoteEnd=nil to avoid the nil race.
+    timer.Simple(voteTime, function()
+        timer.Remove("hlr_first_vote_tick")   -- prevent last tick from running after nil
+        HLR_FirstVoteEnd = nil
+        HLR_Info("[VOTE-PHASE] Vote phase ended — resolving votes and opening car select on clients")
+        if HLR_ResolveVote then HLR_ResolveVote() end
+        net.Start("hlr_vote_phase")
+            net.WriteFloat(0)
+            net.WriteFloat(voteTime)
+        net.Broadcast()
+        HLR_Info("[VOTE-PHASE] hlr_vote_phase(0) broadcast sent to %d clients", #player.GetAll())
+    end)
 end
 
 -- PlayerSpawn is called when ply:Spawn() is called (e.g. on connect, on reset).
@@ -523,18 +649,50 @@ function GM:PlayerSpawn(ply)
         timer.Simple(0, function()
             if IsValid(ply) and ply.hlr_spectator then
                 ply:Spectate(OBS_MODE_ROAMING)
-                ply:StripAll()
                 HLR_Info("[SPAWN] Spectate(OBS_MODE_ROAMING) applied for %s", ply:Nick())
             end
         end)
+        return
+    end
+
+    -- Active race + non-spectator: PlayerSpawn firing here is unexpected. It can happen
+    -- because GMod's UnSpectate() or EnterVehicle() internally calls Spawn() on a
+    -- previously-dead player. If the player has a vehicle, re-seat them so they don't
+    -- end up as a walking character on the map during the race.
+    if RaceState == RACE_STATE_ACTIVE and not ply.hlr_reseating then
+        local veh = HLR_GetPlayerVehicle(ply)
+        if IsValid(veh) then
+            HLR_Info("[SPAWN] Unexpected spawn during ACTIVE race for %s — queuing re-seat", ply:Nick())
+            timer.Simple(0.1, function()
+                if not IsValid(ply) or not IsValid(veh) or ply.hlr_spectator then return end
+                ply.hlr_reseating = true
+                if IsValid(veh.DriverSeat) then
+                    ply:EnterVehicle(veh.DriverSeat)
+                    HLR_Info("[SPAWN] Re-seated %s in vehicle", ply:Nick())
+                else
+                    -- DriverSeat not ready yet — try again after simfphys finishes init
+                    timer.Simple(0.6, function()
+                        if not IsValid(ply) or not IsValid(veh) or ply.hlr_spectator then return end
+                        if IsValid(veh.DriverSeat) then
+                            ply:EnterVehicle(veh.DriverSeat)
+                            HLR_Info("[SPAWN] Re-seated %s (delayed)", ply:Nick())
+                        else
+                            HLR_Info("[SPAWN] WARNING: could not re-seat %s — DriverSeat still invalid", ply:Nick())
+                        end
+                    end)
+                end
+                -- Clear the guard flag after 1s so future legitimate spawns can re-seat too
+                timer.Simple(1, function() if IsValid(ply) then ply.hlr_reseating = false end end)
+            end)
+        end
     end
 end
 
 -- Returns a spawn position for ply.
 -- Searches hlr_playerspawn entities (spawned from TXT) first,
 -- then falls back to hlr_startline, then world origin.
--- NOTE: we use our own class "hlr_playerspawn" — NOT "info_player_start",
--- which would pick up the map's sandbox spawns instead of our race grid.
+-- If there are more players than spawn slots, overflow players are stacked at the
+-- last slot and flagged as ply.hlr_ghost = true so sv_vehicles can apply ghost mode.
 function HLR_GetSpawnPosFor(ply)
     local spawns = ents.FindByClass("hlr_playerspawn")
     if #spawns > 0 then
@@ -542,18 +700,42 @@ function HLR_GetSpawnPosFor(ply)
         table.sort(spawns, function(a,b)
             return (a.SpawnIndex or 0) < (b.SpawnIndex or 0)
         end)
-        local idx  = (table.KeyFromValue(player.GetAll(), ply) or 1)
-        local slot = spawns[((idx - 1) % #spawns) + 1]
-        if IsValid(slot) then
-            return slot:GetPos() + Vector(0, 0, 10), slot:GetAngles()
+        local idx = (table.KeyFromValue(player.GetAll(), ply) or 1)
+
+        if idx <= #spawns then
+            -- Player has a dedicated grid slot
+            ply.hlr_ghost = false
+            local slot = spawns[idx]
+            if IsValid(slot) then
+                local pos = slot:GetPos() + Vector(0, 0, 10)
+                local ang = slot:GetAngles()
+                HLR_Info("[SPAWNPOS] %s → slot=%d/%d | ang=P%.1f Y%.1f R%.1f | pos=%s",
+                    ply:Nick(), idx, #spawns, ang.p, ang.y, ang.r, tostring(pos))
+                return pos, ang
+            end
+        else
+            -- Overflow: no free slot — stack at the last grid position and go ghost
+            ply.hlr_ghost = true
+            local lastSlot = spawns[#spawns]
+            if IsValid(lastSlot) then
+                HLR_Info("[GHOST] %s has no spawn slot (%d players, %d slots) — ghost mode at last grid position",
+                    ply:Nick(), idx, #spawns)
+                return lastSlot:GetPos() + Vector(0, 0, 10), lastSlot:GetAngles()
+            end
         end
     end
 
+    ply.hlr_ghost = false
     local startlines = ents.FindByClass("hlr_startline")
     if #startlines > 0 then
-        return startlines[1]:GetPos() + Vector(0, 0, 10), startlines[1]:GetAngles()
+        local pos = startlines[1]:GetPos() + Vector(0, 0, 10)
+        local ang = startlines[1]:GetAngles()
+        HLR_Info("[SPAWNPOS] %s → using startline (no spawn entities) | ang=P%.1f Y%.1f R%.1f",
+            ply:Nick(), ang.p, ang.y, ang.r)
+        return pos, ang
     end
 
+    HLR_Info("[SPAWNPOS] %s → FALLBACK Vector(0,0,64) Angle(0,0,0) — no spawns or startlines!", ply:Nick())
     return Vector(0, 0, 64), Angle(0, 0, 0)
 end
 
@@ -563,6 +745,15 @@ end
 -- Without these two hooks the player can sit in the car but nothing works.
 ------------------------------------------------------------
 function GM:PlayerButtonDown(ply, btn)
+    -- Block all inputs for spectators to prevent accidental un-spectate via mouse clicks.
+    -- GMod's roaming observer mode can react to MOUSE1/MOUSE2 and trigger a respawn.
+    if ply.hlr_spectator then
+        -- Still allow numpad for spectator camera if ever needed, but block attack buttons.
+        if btn == MOUSE_LEFT or btn == MOUSE_RIGHT or btn == KEY_SPACE then
+            return
+        end
+    end
+
     numpad.Activate(ply, btn)
 
     -- R = respawn vehicle at last checkpoint during an active race
@@ -681,44 +872,55 @@ function HLR_RespawnAtCheckpoint(ply)
         cpEnt = CheckpointEnts[cpIndex + 1]
     end
 
-    -- Find the hlr_playerspawn nearest to the last checkpoint
+    -- Respawn at the CP gate position. Trace down to find the ground below the gate center.
+    -- (The old logic searched for the nearest hlr_playerspawn, but those only exist at
+    -- the start grid — so every mid-race R-press sent the player back to the start line.)
     local pos, ang
-    local spawns = ents.FindByClass("hlr_playerspawn")
-    if #spawns > 0 and IsValid(cpEnt) then
-        local cpPos    = cpEnt:GetPos()
-        local bestDist = math.huge
-        local bestSpawn = nil
-        for _, sp in ipairs(spawns) do
-            if IsValid(sp) then
-                local d = sp:GetPos():Distance(cpPos)
-                if d < bestDist then
-                    bestDist  = d
-                    bestSpawn = sp
-                end
-            end
-        end
-        if IsValid(bestSpawn) then
-            pos = bestSpawn:GetPos() + Vector(0, 0, 10)
-            ang = bestSpawn:GetAngles()
-            ang.p = 0; ang.r = 0
-            HLR_Info("[RESPAWN] Using nearest hlr_playerspawn at %s (dist=%.0f to CP%d)",
-                tostring(pos), bestDist, cpIndex)
-        end
+    if IsValid(cpEnt) then
+        local cpPos = cpEnt:GetPos()
+        local tr = util.TraceLine({
+            start  = cpPos + Vector(0, 0, 300),
+            endpos = cpPos - Vector(0, 0, 400),
+            mask   = MASK_SOLID_BRUSHONLY,
+        })
+        pos = (tr.Hit and tr.HitPos or cpPos) + Vector(0, 0, 20)
+        ang = cpEnt:GetAngles()
+        ang.p = 0
+        ang.r = 0
+        HLR_Info("[RESPAWN] Using CP%d gate position at %s (trace hit=%s)",
+            cpIndex, tostring(pos), tostring(tr.Hit))
     end
 
     if not pos then
         pos, ang = HLR_GetSpawnPosFor(ply)
-        HLR_Info("[RESPAWN] Falling back to HLR_GetSpawnPosFor: %s", tostring(pos))
+        HLR_Info("[RESPAWN] No cpEnt — falling back to HLR_GetSpawnPosFor: %s", tostring(pos))
     end
 
     if HLR_DEBUG_LEVEL >= 1 then
         local veh = HLR_GetPlayerVehicle(ply)
+        -- Determine why cpEnt was nil (for Bug 2 diagnosis)
+        local fallbackReason = "ok"
+        if not IsValid(cpEnt) then
+            if cpIndex < 0 then
+                fallbackReason = "cpIndex<0 (no CP passed yet)"
+            elseif not CheckpointEnts[cpIndex + 1] then
+                fallbackReason = "CheckpointEnts[" .. (cpIndex+1) .. "]=nil (totalCPs=" .. #CheckpointEnts .. ")"
+            else
+                fallbackReason = "cpEnt invalid entity"
+            end
+        end
         net.Start("hlr_debug_respawn")
             net.WriteInt(cpIndex, 8)
             net.WriteVector(pos)
             net.WriteAngle(ang)
             net.WriteString(IsValid(veh) and veh:GetClass() or "NONE")
+            -- Extended fields (Bug 2 diagnosis):
+            net.WriteBool(IsValid(cpEnt))
+            net.WriteInt(#CheckpointEnts, 8)
+            net.WriteString(fallbackReason)
         net.Send(ply)
+        HLR_Info("[RESPAWN] cpEntFound=%s totalCPEnts=%d fallbackReason='%s'",
+            tostring(IsValid(cpEnt)), #CheckpointEnts, fallbackReason)
     end
 
     -- Remove the existing vehicle and spawn a fresh one at the target position.
@@ -726,6 +928,19 @@ function HLR_RespawnAtCheckpoint(ply)
     -- carrying over the vehicle's previous velocity.
     HLR_Info("[RESPAWN] Despawning old vehicle and spawning fresh one for %s", ply:Nick())
     HLR_SpawnVehicleForPlayer(ply, pos, ang)
+
+    -- Grant 8s of DNF immunity. Newly spawned simfphys vehicles report CanStart()=false
+    -- for ~1-2s during initialization, which would otherwise immediately fire a false
+    -- "critical damage" DNF grace. Also covers the brief on-foot period before SeatInSimfphys.
+    ply.hlr_respawn_grace_until = CurTime() + 8
+    ply.hlr_dnf_pending = false  -- cancel any ongoing DNF countdown from before the respawn
+    HLR_Info("[RESPAWN] Granted 8s DNF immunity for %s", ply:Nick())
+    -- Clear any visible DNF countdown on the client
+    net.Start(NET_DNF)
+        net.WriteBool(false)
+        net.WriteFloat(0)
+        net.WriteString("")
+    net.Send(ply)
 
     -- Re-freeze is not needed during active race (vehicle spawns unfrozen)
 end
@@ -761,7 +976,8 @@ function HLR_MakeSpectator(ply, reason)
     timer.Simple(0.2, function()
         if not IsValid(ply) then return end
         ply:Spectate(OBS_MODE_ROAMING)
-        ply:StripAll()
+        -- StripAll is only valid on alive, fully-spawned players.
+        -- After Spectate() the player is no longer alive, so skip it.
         HLR_Info("[SPECTATOR] Spectate(OBS_MODE_ROAMING) applied for %s", ply:Nick())
     end)
 
@@ -872,6 +1088,11 @@ hook.Add("Think", "hlr_DNFMonitor", function()
         if not IsValid(ply) or ply.hlr_spectator or ply:HLR_IsFinished() then continue end
         if ply.hlr_dnf_pending then continue end
 
+        -- Skip DNF check during the grace window after an R-respawn.
+        -- Newly spawned simfphys vehicles have CanStart()=false for ~1-2s during init,
+        -- which would otherwise immediately trigger "critical damage" DNF.
+        if (ply.hlr_respawn_grace_until or 0) > CurTime() then continue end
+
         local veh = HLR_GetPlayerVehicle(ply)
         if not IsValid(veh) then continue end
 
@@ -904,16 +1125,179 @@ end)
 ------------------------------------------------------------
 local _origResetRace = HLR_ResetRace
 function HLR_ResetRace()
+    -- Resolve category vote before resetting so HLR_ActiveCategory is ready for the lobby
+    if HLR_ResolveVote then HLR_ResolveVote() end
+
     for _, ply in ipairs(player.GetAll()) do
         if IsValid(ply) then
             if ply.hlr_spectator then HLR_RemoveSpectator(ply) end
             ply.hlr_dnf_pending = false
+            ply.hlr_ghost       = false
             timer.Remove("hlr_dnf_grace_" .. ply:UserID())
             timer.Remove("hlr_dnf_warn_"  .. ply:UserID())
+            timer.Remove("hlr_ghost_"     .. ply:UserID())
         end
     end
     _origResetRace()
 end
+
+------------------------------------------------------------
+-- Bug 3 diagnostic: ShouldPlayerSpawn fires BEFORE PlayerSpawn.
+-- Lets us see whether GMod is about to respawn a spectator on SPACE press.
+------------------------------------------------------------
+hook.Add("ShouldPlayerSpawn", "hlr_dbg_shouldspawn", function(ply)
+    HLR_Info("[SPAWN_GUARD] ShouldPlayerSpawn: %s | hlr_spectator=%s | alive=%s | movetype=%d | RaceState=%d",
+        ply:Nick(), tostring(ply.hlr_spectator), tostring(ply:Alive()), ply:GetMoveType(), RaceState)
+    -- Block SPACE-respawn for spectators. Without this, GMod briefly spawns them as
+    -- a walking player (MOVETYPE_WALK) before the next-tick Spectate() call fires,
+    -- which lets them pass through checkpoint trigger volumes.
+    -- HLR_MakeSpectator's own timer.Simple(0.2) re-applies Spectate regardless.
+    if ply.hlr_spectator then
+        HLR_Info("[SPAWN_GUARD] Blocked spawn for spectator %s", ply:Nick())
+        return false
+    end
+end)
+
+------------------------------------------------------------
+-- DEBUG DUMP: `hlr_debugdump` in server console / rcon
+-- Prints a complete state snapshot to help diagnose the 3 bugs.
+------------------------------------------------------------
+concommand.Add("hlr_debugdump", function(ply, cmd, args)
+    local function P(s) print(s) end
+    P("=== HLRally DebugDump ===")
+    P(string.format("  RaceState     = %d", RaceState))
+    P(string.format("  TotalCPs      = %d  (#CheckpointEnts=%d)", TotalCheckpoints, #CheckpointEnts))
+    P(string.format("  HLR_DEBUG_LEVEL = %d", HLR_DEBUG_LEVEL))
+
+    -- Bug 1: cones
+    local coneCount = HLR_CountCones()
+    P(string.format("  Cones alive   = %d", coneCount))
+    for i, cpEnt in ipairs(CheckpointEnts) do
+        local cpCones = 0
+        local cpIdx = IsValid(cpEnt) and (cpEnt.CheckpointIndex or "?") or "INVALID"
+        for _, e in ipairs(ents.GetAll()) do
+            if IsValid(e) and e.HLR_CPCone and e:GetNWInt("hlr_cp_index", -1) == (IsValid(cpEnt) and cpEnt.CheckpointIndex or -99) then
+                cpCones = cpCones + 1
+            end
+        end
+        P(string.format("    CheckpointEnts[%d]: cpIdx=%s  valid=%s  cones=%d", i, tostring(cpIdx), tostring(IsValid(cpEnt)), cpCones))
+    end
+
+    -- Bug 2: player checkpoint state
+    for _, p in ipairs(player.GetAll()) do
+        local cpI   = p:HLR_GetCheckpoint()
+        local cpEnt = CheckpointEnts[cpI + 1]
+        P(string.format("  Player '%s': cpIndex=%d  CheckpointEnts[%d]=%s  spectator=%s  finished=%s",
+            p:Nick(), cpI, cpI+1, IsValid(cpEnt) and "valid" or "NIL",
+            tostring(p.hlr_spectator), tostring(p:HLR_IsFinished())))
+    end
+
+    -- Bug 3: spectator state per player
+    for _, p in ipairs(player.GetAll()) do
+        P(string.format("  Player '%s': movetype=%d  alive=%s  hlr_spectator=%s  obsMode=%d",
+            p:Nick(), p:GetMoveType(), tostring(p:Alive()),
+            tostring(p.hlr_spectator), p:GetObserverMode()))
+    end
+    P("=== End DebugDump ===")
+end)
+
+------------------------------------------------------------
+-- DEBUG DUMP 2: `hlr_cpstate` — dumps internal per-player state of every
+-- checkpoint entity.  This is the only way to diagnose the race-2 bug where
+-- _prevLocalX / _crossed carry over stale values from race 1.
+--
+-- Run from server console OR type !cpstate in chat (admin).
+-- Also callable mid-race or between races to compare before/after.
+------------------------------------------------------------
+local function HLR_DumpCPState(recipient)
+    -- recipient = player to also ChatPrint to, or nil for console-only
+    local function P(s)
+        print(s)
+        if IsValid(recipient) then recipient:ChatPrint(s) end
+    end
+
+    local raceNames = {"WAITING","STARTING","ACTIVE","FINISH","PODIUM"}
+    P("=== hlr_cpstate dump ===")
+    P(string.format("  RaceState=%d (%s)  TotalCPs=%d  #CheckpointEnts=%d",
+        RaceState, raceNames[RaceState+1] or "?", TotalCheckpoints, #CheckpointEnts))
+
+    -- Build UID→name map for readability
+    local uidName = {}
+    for _, p in ipairs(player.GetAll()) do
+        uidName[p:UserID()] = p:Nick()
+    end
+
+    for i, cpEnt in ipairs(CheckpointEnts) do
+        if not IsValid(cpEnt) then
+            P(string.format("  [CP%d] INVALID ENTITY", i-1))
+        else
+            P(string.format("  [CP%d] pos=%s  valid=YES", cpEnt.CheckpointIndex or (i-1), tostring(cpEnt:GetPos())))
+
+            -- _prevLocalX: last known local-X sign per player — if non-nil between races,
+            -- race-2 start can trigger a phantom sign-change crossing.
+            local prevX = cpEnt._prevLocalX or {}
+            local crossed = cpEnt._crossed or {}
+            local cooldown = cpEnt._cooldown or {}
+
+            local allUIDs = {}
+            for uid in pairs(prevX)   do allUIDs[uid] = true end
+            for uid in pairs(crossed)  do allUIDs[uid] = true end
+            for uid in pairs(cooldown) do allUIDs[uid] = true end
+
+            if next(allUIDs) == nil then
+                P("    (no per-player state — clean)")
+            else
+                for uid in pairs(allUIDs) do
+                    local name = uidName[uid] or ("UID:"..uid)
+                    local px   = prevX[uid]
+                    local cr   = crossed[uid]
+                    local cd   = cooldown[uid]
+                    local cdStr = cd and string.format("%.1fs left", cd - CurTime()) or "nil"
+                    -- Flag stale prevLocalX: if it's non-nil while RaceState==WAITING,
+                    -- that's exactly the data that will cause a phantom crossing in race 2.
+                    local staleWarn = (px ~= nil and RaceState == RACE_STATE_WAITING) and " ← STALE (race-2 bug!)" or ""
+                    P(string.format("    %s: prevLocalX=%-8s  crossed=%-5s  cooldown=%s%s",
+                        name,
+                        px ~= nil and string.format("%.1f", px) or "nil",
+                        tostring(cr),
+                        cdStr,
+                        staleWarn))
+                end
+            end
+        end
+    end
+
+    -- Also show each player's current checkpoint progression for context
+    P("  --- player progression ---")
+    for _, p in ipairs(player.GetAll()) do
+        P(string.format("  %s: lap=%d  cp=%d/%d  finished=%s  spectator=%s",
+            p:Nick(),
+            p:HLR_GetLap(),
+            p:HLR_GetCheckpoint(),
+            TotalCheckpoints - 1,
+            tostring(p:HLR_IsFinished()),
+            tostring(p.hlr_spectator)))
+    end
+    P("=== end hlr_cpstate ===")
+end
+
+concommand.Add("hlr_cpstate", function(ply, cmd, args)
+    if IsValid(ply) and not ply:IsAdmin() then
+        ply:ChatPrint("[HLRally] Admin only.")
+        return
+    end
+    HLR_DumpCPState(IsValid(ply) and ply or nil)
+end)
+
+-- Also expose via chat command so it can be run from inside a vehicle
+local _origPlayerSay = GM and GM.PlayerSay
+hook.Add("PlayerSay", "hlr_cpstate_chat", function(ply, text)
+    if text == "!cpstate" then
+        if not ply:IsAdmin() then ply:ChatPrint("[HLRally] Admin only.") return "" end
+        HLR_DumpCPState(ply)
+        return ""
+    end
+end)
 
 ------------------------------------------------------------
 -- NET: old car select (keep for compatibility)

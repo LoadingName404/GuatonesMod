@@ -1,0 +1,13 @@
+# HL Rally - Category Definition
+# Category: Comunes
+
+name: Comunes
+
+vehicle: sim_fphys_pwhatchback
+vehicle: sim_fphys_pwmoskvich
+vehicle: sim_fphys_pwtrabant
+vehicle: sim_fphys_pwtrabant02
+vehicle: sim_fphys_pwvan
+vehicle: sim_fphys_pwvolga
+vehicle: sim_fphys_pwzaz
+vehicle: sim_fphys_van

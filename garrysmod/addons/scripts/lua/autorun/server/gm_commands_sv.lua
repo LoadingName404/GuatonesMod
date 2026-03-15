@@ -205,7 +205,7 @@ local gmCommands = {
         "ttt_karma_clean_bonus 25",
         "ttt_karma_low_ban_minutes 15",
         "ttt_karma_persist 0",
-        "ttt_karma_low_amount 475",
+        "ttt_karma_low_amount 450",
 
         --Weapons
         "ttt_rp_railgun_enabled 0",

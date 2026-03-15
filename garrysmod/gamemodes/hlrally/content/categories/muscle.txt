@@ -1,0 +1,7 @@
+# HL Rally - Category Definition
+# Category: Muscle
+
+name: Muscle
+
+vehicle: sim_fphys_dukes
+vehicle: sim_fphys_jalopy

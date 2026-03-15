@@ -10,6 +10,7 @@ GM.Author  = "Port by AI - Original by HL Rally Team"
 include("cl_hud.lua")
 include("cl_carselect.lua")
 include("cl_debug.lua")
+include("cl_categories.lua")
 
 ------------------------------------------------------------
 -- NET RECEIVERS (client-side)
@@ -24,14 +25,17 @@ net.Receive(NET_RACE_STATE, function()
     HLR_CLIENT_RACE_START = startTime
 
     HLR_Info("Race state -> %d", newState)
+    hook.Run("hlr_RaceStateChanged", newState)
 
     if newState == RACE_STATE_ACTIVE then
         surface.PlaySound("buttons/blip1.wav")
         HLR_HUD_ShowMessage("GO!", Color(50, 255, 50), 2)
+        gui.EnableScreenClicker(false)  -- ensure cursor is off when race begins
     elseif newState == RACE_STATE_STARTING then
         HLR_HUD_ShowMessage("Race starting!", Color(255, 220, 50), 2)
         -- Close vehicle select if open
         if IsValid(carSelectFrame) then carSelectFrame:Close() end
+        gui.EnableScreenClicker(false)
     elseif newState == RACE_STATE_WAITING then
         HLR_HUD_ShowMessage("Waiting for players...", Color(200,200,200), 3)
     elseif newState == RACE_STATE_PODIUM then
@@ -174,7 +178,52 @@ hook.Add("InitPostEntity", "hlr_simfphys_tweaks", function()
     -- Set cruise control key to 0 (none) so R is free for HLR respawn
     RunConsoleCommand("cl_simfphys_cruisecontrol", "0")
     -- Keep engine running when player exits seat (needed for lobby seat-switching)
+    local prevAutostart = GetConVar("cl_simfphys_autostart") and GetConVar("cl_simfphys_autostart"):GetInt() or "cvar_missing"
     RunConsoleCommand("cl_simfphys_autostart", "0")
+    HLR_Info("[ENGINE-DBG] InitPostEntity: cl_simfphys_autostart %s → 0 (HLR forced, reason: lobby seat-switching)",
+        tostring(prevAutostart))
+end)
+
+-- Log every engine state change on client side
+hook.Add("simfphysOnEngine", "hlr_engine_debug", function(veh, isStarting)
+    if not IsValid(veh) then return end
+    local owner = IsValid(veh.EntityOwner) and veh.EntityOwner:Nick() or "?"
+    local lp = LocalPlayer()
+    local isMyVeh = IsValid(lp) and (veh.EntityOwner == lp or veh:GetDriver() == lp)
+    if not isMyVeh then return end
+    HLR_Info("[ENGINE-DBG] t=%.2f | %s | veh=%s | isStarting=%s | RaceState=%d | autostart=%s",
+        CurTime(), owner, tostring(veh), tostring(isStarting),
+        HLR_CLIENT_RACE_STATE or -1,
+        tostring(GetConVar("cl_simfphys_autostart") and GetConVar("cl_simfphys_autostart"):GetInt()))
+    -- Print stack-like context via debug.traceback (2 levels is enough)
+    local trace = debug.traceback("", 2)
+    local shortTrace = string.match(trace, "stack traceback:\n(.-)%s*$") or trace
+    -- Only first 2 lines to keep output short
+    local lines = string.Explode("\n", shortTrace)
+    HLR_Info("[ENGINE-DBG]   caller: %s", lines[1] or "?")
+    HLR_Info("[ENGINE-DBG]   caller: %s", lines[2] or "?")
+end)
+
+-- Log vehicle angle when LocalPlayer enters a simfphys vehicle (to diagnose 90° rotation bug)
+hook.Add("VehicleChanged", "hlr_vehicleangle_debug", function(ply, old, new)
+    if ply ~= LocalPlayer() then return end
+    if not IsValid(new) then return end
+    -- Small delay so the vehicle has fully initialized its angles
+    timer.Simple(0.2, function()
+        if not IsValid(new) or not IsValid(ply) then return end
+        local vang = new:GetAngles()
+        local eang = ply:EyeAngles()
+        local key  = new.VehicleName or "?"
+        HLR_Info("[ROT-DBG] t=%.2f | VehicleChanged | key='%s' | veh:GetAngles()=P%.1f Y%.1f R%.1f | EyeAngles Y=%.1f",
+            CurTime(), key, vang.p, vang.y, vang.r, eang.y)
+    end)
+    timer.Simple(1.0, function()
+        if not IsValid(new) or not IsValid(ply) then return end
+        local vang = new:GetAngles()
+        local eang = ply:EyeAngles()
+        HLR_Info("[ROT-DBG] t=%.2f | 1s after entry | veh:GetAngles()=P%.1f Y%.1f R%.1f | EyeAngles Y=%.1f",
+            CurTime(), vang.p, vang.y, vang.r, eang.y)
+    end)
 end)
 
 ------------------------------------------------------------

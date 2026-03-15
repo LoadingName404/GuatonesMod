@@ -1,0 +1,17 @@
+# HL Rally - Category Definition
+# Category: Monoplaza
+#
+# HOW FILTERING WORKS:
+#   category: <text>  → includes any simfphys vehicle whose Category field
+#                        contains <text> (case-insensitive partial match).
+#   vehicle:  <key>   → always include this specific simfphys vehicle key,
+#                        regardless of its category.
+#
+# Run !cats in-game to see the list, !vote Monoplaza to vote.
+# Use hlr_reloadcategories in console to reload without restarting.
+
+name: Monoplaza
+
+# Match simfphys vehicles whose Category contains any of these strings:
+vehicle: sim_fphys_kg22_fw14
+vehicle: sim_fphys_kg22_98t

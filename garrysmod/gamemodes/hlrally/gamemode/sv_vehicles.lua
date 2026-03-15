@@ -30,7 +30,8 @@ local function GetSimfphysList()
     return list.Get("simfphys_vehicles") or {}
 end
 
--- Returns sorted array of {key, name, model} — only entries whose model file exists
+-- Returns sorted array of {key, name, model} — only entries whose model file exists.
+-- If a category is active (HLR_ActiveCategory), the list is filtered to that category.
 function HLR_GetVehicleMenuList()
     local sfList = GetSimfphysList()
     local out = {}
@@ -43,11 +44,17 @@ function HLR_GetVehicleMenuList()
 
     -- If simfphys has no vehicles (addon missing or no packs), show HL2 fallbacks
     if #out == 0 then
-        out = {
+        return {
             { key = "_hl2_jeep",   name = "HL2 Jeep (no simfphys)",   model = "models/buggy.mdl"   },
             { key = "_hl2_jalopy", name = "HL2 Jalopy (no simfphys)", model = "models/vehicle.mdl" },
         }
     end
+
+    -- Apply global active category filter (same for all players, set by vote)
+    if HLR_FilterVehiclesByCategory then
+        out = HLR_FilterVehiclesByCategory(out)
+    end
+
     return out
 end
 
@@ -97,6 +104,9 @@ local function SpawnSimfphys(ply, pos, ang, vKey, vData)
     -- simfphys.SpawnVehicle calls gamemode.Call("PlayerSpawnVehicle") — we bypass
     -- that check because hlrally manages spawn permissions itself.
     -- So we call the internal API directly (same as simfphys.SpawnVehicleSimple but with owner).
+
+    HLR_Info("[SPAWN-ANG] %s | key='%s' | ang=P%.1f Y%.1f R%.1f | pos=%s",
+        ply:Nick(), vKey, ang.p, ang.y, ang.r, tostring(pos))
 
     local ent = ents.Create("gmod_sent_vehicle_fphysics_base")
     if not IsValid(ent) then return nil end
@@ -148,13 +158,35 @@ local function SpawnSimfphys(ply, pos, ang, vKey, vData)
     return ent
 end
 
--- Poll until DriverSeat exists, then seat the player
+-- Poll until DriverSeat exists, then seat the player.
+-- Also auto-corrects a 90° left rotation caused by vehicles whose
+-- vehicle_driver_eyes attachment faces model +X instead of +Y.
+-- simfphys's SetupView applies -90° assuming +Y forward; +X models end
+-- up 90° to the left.  We detect this by comparing seat yaw vs vehicle yaw.
 local function SeatInSimfphys(ply, veh)
     local tries = 0
     local function Try()
         if not IsValid(ply) or not IsValid(veh) then return end
         tries = tries + 1
         if IsValid(veh.DriverSeat) then
+            local seatYaw = veh.DriverSeat:GetAngles().y
+            local vehYaw  = veh:GetAngles().y
+            local diff    = math.AngleDifference(seatYaw, vehYaw)
+            HLR_Info("[ROT-DBG] key='%s' | veh_yaw=%.1f seat_yaw=%.1f diff=%.1f",
+                veh.VehicleName or "?", vehYaw, seatYaw, diff)
+            -- diff ≈ -90  → seat looks 90° left  → rotate +90° to correct
+            -- diff ≈ +90  → seat looks 90° right → rotate -90° to correct
+            if math.abs(diff + 90) < 8 then
+                local fix = veh.DriverSeat:GetAngles()
+                fix.y = fix.y + 90
+                veh.DriverSeat:SetAngles(fix)
+                HLR_Info("[ROT-FIX] +90° yaw correction applied to '%s'", veh.VehicleName or "?")
+            elseif math.abs(diff - 90) < 8 then
+                local fix = veh.DriverSeat:GetAngles()
+                fix.y = fix.y - 90
+                veh.DriverSeat:SetAngles(fix)
+                HLR_Info("[ROT-FIX] -90° yaw correction applied to '%s'", veh.VehicleName or "?")
+            end
             ply:EnterVehicle(veh.DriverSeat)
             HLR_Verbose("Seated %s in simfphys vehicle (try %d)", ply:Nick(), tries)
         elseif tries < 30 then
@@ -236,6 +268,10 @@ function HLR_SpawnVehicleForPlayer(ply, pos, ang)
 
     if IsValid(veh) then
         PlayerVehicles[ply] = veh
+        -- Ghost mode for overflow spawns
+        if ply.hlr_ghost then
+            HLR_EnableVehicleGhost(ply, veh)
+        end
     end
     return veh
 end
@@ -286,6 +322,10 @@ function HLR_FreezePlayerVehicle(ply)
         return
     end
 
+    local engineBefore = veh.EngineIsOn or "nil"
+    HLR_Info("[FREEZE] Freezing %s | EngineIsOn=%s | HasSetActive=%s",
+        ply:Nick(), tostring(engineBefore), tostring(veh.SetActive ~= nil))
+
     veh.HLR_Frozen = true
 
     -- Notify client immediately
@@ -300,8 +340,10 @@ function HLR_FreezePlayerVehicle(ply)
         if not veh.HLR_Frozen then return end
         local phys = veh:GetPhysicsObject()
         if IsValid(phys) then phys:EnableMotion(false) end
+        local engineBefore2 = veh.EngineIsOn or "nil"
         if veh.SetActive then veh:SetActive(false) end
-        HLR_Verbose("[FREEZE] Applied to %s (phys=%s)", ply:Nick(), tostring(IsValid(phys)))
+        HLR_Info("[FREEZE] SetActive(false) on %s | EngineIsOn before=%s after=%s",
+            ply:Nick(), tostring(engineBefore2), tostring(veh.EngineIsOn or "nil"))
     end
 
     ApplyFreeze()
@@ -326,6 +368,7 @@ function HLR_UnfreezePlayerVehicle(ply)
 
     veh.HLR_Frozen = false   -- clear FIRST so re-apply timers bail
 
+    local engineBefore = veh.EngineIsOn or "nil"
     local phys = veh:GetPhysicsObject()
     if IsValid(phys) then
         phys:EnableMotion(true)
@@ -333,7 +376,16 @@ function HLR_UnfreezePlayerVehicle(ply)
     end
     if veh.SetActive then veh:SetActive(true) end
 
-    HLR_Info("[FREEZE] Unfroze vehicle for %s (phys=%s)", ply:Nick(), tostring(IsValid(phys)))
+    -- Start the engine regardless of cl_simfphys_autostart (which HLR forces to 0
+    -- during lobby to prevent engine noise when switching preview cars).
+    -- StartEngine's CanStart() check passes on a freshly spawned vehicle.
+    if veh.StartEngine then
+        veh:StartEngine(true)
+    end
+
+    HLR_Info("[FREEZE] Unfroze %s | EngineIsOn before=%s after=%s | HasSetActive=%s | phys=%s",
+        ply:Nick(), tostring(engineBefore), tostring(veh.EngineIsOn or "nil"),
+        tostring(veh.SetActive ~= nil), tostring(IsValid(phys)))
 
     net.Start("hlr_debug_freeze")
         net.WriteBool(false)
@@ -362,7 +414,92 @@ end
 
 hook.Add("PlayerDisconnected", "hlr_VehicleCleanup", function(ply)
     RemovePlayerVehicle(ply)
+    timer.Remove("hlr_ghost_" .. ply:UserID())
 end)
+
+------------------------------------------------------------
+-- GHOST MODE (overflow spawn anti-stuck)
+-- Adapted from driveandseek's antistuck.lua logic:
+--   set COLLISION_GROUP_INTERACTIVE_DEBRIS so the vehicle passes through
+--   other cars, then check every 2s if there is free space — restore
+--   normal collision once the vehicle is clear.
+------------------------------------------------------------
+local GHOST_CHECK_FREQ = 2
+
+-- Returns all entities that belong to this simfphys vehicle
+-- (used as the filter list for the WorldSpaceAABB trace)
+local function GetVehicleEntities(veh)
+    local entities = { veh }
+    if IsValid(veh.DriverSeat) then
+        table.insert(entities, veh.DriverSeat)
+    end
+    if veh.Wheels then
+        for _, w in pairs(veh.Wheels) do
+            if IsValid(w) then table.insert(entities, w) end
+        end
+    end
+    return entities
+end
+
+-- Same "has space" check as driveandseek:
+-- Traces a zero-length hull matching the vehicle's world AABB.
+-- If nothing is hit (excluding the vehicle itself), there is free space.
+local function VehicleHasSpace(veh)
+    local mins, maxs = veh:WorldSpaceAABB()
+    local tr = util.TraceHull({
+        start       = vector_origin,
+        endpos      = vector_origin,
+        mins        = mins,
+        maxs        = maxs,
+        filter      = GetVehicleEntities(veh),
+        ignoreworld = true,
+    })
+    return not tr.Hit
+end
+
+function HLR_EnableVehicleGhost(ply, veh)
+    if not IsValid(veh) then return end
+
+    -- Wait until simfphys finishes creating wheels (+0.4s) before applying.
+    -- Applying too early means veh.Wheels doesn't exist yet.
+    timer.Simple(0.6, function()
+        if not IsValid(ply) or not IsValid(veh) then return end
+
+        local origGroup = veh:GetCollisionGroup()
+        veh:SetCollisionGroup(COLLISION_GROUP_INTERACTIVE_DEBRIS)
+        HLR_Info("[GHOST] %s entering ghost mode", ply:Nick())
+
+        -- Broadcast ghost flag to client for HUD
+        net.Start("hlr_ghost_state")
+            net.WriteBool(true)
+        net.Send(ply)
+
+        local id = ply:UserID()
+        timer.Create("hlr_ghost_" .. id, GHOST_CHECK_FREQ, 0, function()
+            if not IsValid(ply) or not IsValid(veh) then
+                timer.Remove("hlr_ghost_" .. id)
+                return
+            end
+            if not ply.hlr_ghost then
+                -- Ghost was cleared externally (race reset, etc.)
+                veh:SetCollisionGroup(origGroup)
+                timer.Remove("hlr_ghost_" .. id)
+                return
+            end
+
+            if VehicleHasSpace(veh) then
+                -- Vehicle is clear — restore normal collision
+                veh:SetCollisionGroup(origGroup)
+                ply.hlr_ghost = false
+                timer.Remove("hlr_ghost_" .. id)
+                HLR_Info("[GHOST] %s exited ghost mode (has space)", ply:Nick())
+                net.Start("hlr_ghost_state")
+                    net.WriteBool(false)
+                net.Send(ply)
+            end
+        end)
+    end)
+end
 
 ------------------------------------------------------------
 -- VEHICLE ENTRY LOCKS
@@ -411,7 +548,11 @@ util.AddNetworkString("hlr_debug_freeze")    -- freeze state change → client
 util.AddNetworkString("hlr_debug_startcmd")  -- StartCommand sample → client
 
 net.Receive(NET_VEHICLE_LIST, function(len, ply)
+    -- Global filter: same category applies to all players (set by vote)
     local vlist = HLR_GetVehicleMenuList()
+    local catName = (HLR_ActiveCategory and HLR_ActiveCategory.name) or "All (no filter)"
+    HLR_Info("[VEHICLE-LIST] t=%.2f | req by %s | category='%s' | vehicles=%d | votePhaseActive=%s",
+        CurTime(), ply:Nick(), catName, #vlist, tostring(HLR_FirstVoteEnd ~= nil))
     net.Start(NET_VEHICLE_LIST)
         net.WriteUInt(#vlist, 8)
         for _, v in ipairs(vlist) do
@@ -420,7 +561,6 @@ net.Receive(NET_VEHICLE_LIST, function(len, ply)
             net.WriteString(v.model or "")
         end
     net.Send(ply)
-    HLR_Verbose("Sent vehicle list (%d entries) to %s", #vlist, ply:Nick())
 end)
 
 net.Receive(NET_VEHICLE_SELECT, function(len, ply)

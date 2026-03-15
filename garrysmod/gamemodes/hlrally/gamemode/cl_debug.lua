@@ -190,6 +190,7 @@ local TRACKKEYS = {
     [KEY_R]     = "R (respawn)",
     [KEY_F3]    = "F3 (carselect?)",
     [KEY_F4]    = "F4 (debug toggle)",
+    [KEY_SPACE] = "SPACE (jump/respawn?)",  -- Bug 3: spectator presses SPACE
 }
 hook.Add("PlayerButtonDown", "hlr_dbg_keys", function(ply, btn)
     if HLR_DEBUG_LEVEL < 1 then return end
@@ -321,15 +322,39 @@ hook.Add("HUDPaint", "hlr_debug_panel", function()
         end
     end
 
-    -- Respawn debug  ← BUG 4
+    -- Respawn debug  ← BUG 2 (R key goes to finish line)
     L("── Last R Respawn ───────────────────────", Color(200,200,150))
     if HLR_DBG_LAST_RESPAWN then
         local r = HLR_DBG_LAST_RESPAWN
-        L(string.format("  cpIndex=%d  spawnPos=%s", r.cpIndex, r.spawnPos))
-        L(string.format("  spawnAng=%s  %s", r.spawnAng, Sec(r.t)))
-        L(string.format("  vehWas=%s", r.vehClass))
+        local cpColor = r.cpEntFound and Color(80,255,80) or Color(255,80,80)
+        L(string.format("  cpIndex=%d  cpEntFound=%s  totalCPEnts=%d",
+            r.cpIndex, tostring(r.cpEntFound), r.totalCPEnts), cpColor)
+        if r.fallbackReason ~= "ok" then
+            LR(string.format("  FALLBACK reason: %s", r.fallbackReason))
+        else
+            LG("  Used CP entity position (no fallback)")
+        end
+        L(string.format("  spawnPos=%s", r.spawnPos))
+        L(string.format("  spawnAng=%s  veh=%s  %s", r.spawnAng, r.vehClass, Sec(r.t)))
     else
         LW("  (no R press yet)")
+    end
+
+    -- Cone history  ← BUG 1 (cones disappear after race 1)
+    L("── Cone Count History ───────────────────", Color(200,200,150))
+    if #HLR_DBG_CONE_HISTORY == 0 then
+        LW("  (no cone data yet)")
+    else
+        local last = HLR_DBG_CONE_HISTORY[#HLR_DBG_CONE_HISTORY]
+        local coneCol = last.count == 0 and Color(255,80,80) or Color(80,255,80)
+        L(string.format("  Current: %d cones  (ctx=%s  %s)", last.count, last.ctx, Sec(last.t)), coneCol)
+        -- Show last 3 entries so we can see the moment they disappeared
+        local start = math.max(1, #HLR_DBG_CONE_HISTORY - 2)
+        for i = start, #HLR_DBG_CONE_HISTORY do
+            local h = HLR_DBG_CONE_HISTORY[i]
+            local c = h.count == 0 and Color(255,80,80) or Color(160,200,160)
+            L(string.format("  [%d] cnt=%d  ctx=%s  %s", i, h.count, h.ctx, Sec(h.t)), c)
+        end
     end
 
     -- Car select state  ← BUG 5
@@ -386,20 +411,29 @@ end)
 ------------------------------------------------------------
 util.AddNetworkString = util.AddNetworkString or function() end
 net.Receive("hlr_debug_respawn", function()
+    local cpIndex      = net.ReadInt(8)
+    local spawnPos     = net.ReadVector()
+    local spawnAng     = net.ReadAngle()
+    local vehClass     = net.ReadString()
+    -- Extended fields (Bug 2 diagnosis):
+    local cpEntFound   = net.ReadBool()
+    local totalCPEnts  = net.ReadInt(8)
+    local fallbackReason = net.ReadString()
+
     HLR_DBG_LAST_RESPAWN = {
-        cpIndex  = net.ReadInt(8),
-        spawnPos = tostring(net.ReadVector()),
-        spawnAng = tostring(net.ReadAngle()),
-        vehClass = net.ReadString(),
-        t        = CurTime(),
+        cpIndex        = cpIndex,
+        spawnPos       = tostring(spawnPos),
+        spawnAng       = tostring(spawnAng),
+        vehClass       = vehClass,
+        cpEntFound     = cpEntFound,
+        totalCPEnts    = totalCPEnts,
+        fallbackReason = fallbackReason,
+        t              = CurTime(),
     }
+    local col = (not cpEntFound) and Color(255,80,80) or Color(200,200,255)
     LogEvent("RESPAWN", string.format(
-        "cpIndex=%d  pos=%s  ang=%s  veh=%s",
-        HLR_DBG_LAST_RESPAWN.cpIndex,
-        HLR_DBG_LAST_RESPAWN.spawnPos,
-        HLR_DBG_LAST_RESPAWN.spawnAng,
-        HLR_DBG_LAST_RESPAWN.vehClass),
-        Color(200,200,255))
+        "cpIndex=%d  cpEntFound=%s  totalCPEnts=%d  fallback='%s'  veh=%s",
+        cpIndex, tostring(cpEntFound), totalCPEnts, fallbackReason, vehClass), col)
 end)
 
 -- Car preview debug relay
@@ -407,6 +441,49 @@ net.Receive("hlr_debug_carpreview", function()
     local key = net.ReadString()
     HLR_DBG_CARSELECT_LAST = { key = key, t = CurTime() }
     LogEvent("PREVIEW", string.format("previewing key='%s'", key), Color(255,220,100))
+end)
+
+------------------------------------------------------------
+-- NET: cone count snapshots (Bug 1 diagnosis)
+------------------------------------------------------------
+HLR_DBG_CONE_HISTORY = HLR_DBG_CONE_HISTORY or {}
+local MAX_CONE_HISTORY = 10
+
+net.Receive(NET_DEBUG_CONES, function()
+    local count   = net.ReadInt(8)
+    local context = net.ReadString()
+    local entry   = { count = count, ctx = context, t = CurTime() }
+    table.insert(HLR_DBG_CONE_HISTORY, entry)
+    if #HLR_DBG_CONE_HISTORY > MAX_CONE_HISTORY then
+        table.remove(HLR_DBG_CONE_HISTORY, 1)
+    end
+    local col = count == 0 and Color(255,80,80) or Color(80,255,80)
+    LogEvent("CONE", string.format("count=%d  ctx=%s", count, context), col)
+end)
+
+------------------------------------------------------------
+-- Bug 3: movetype change detection
+-- If hlr_spectator=true but movetype changes away from OBSERVER (10),
+-- that is the exact moment the spectator bug triggers.
+------------------------------------------------------------
+local _dbg_lastMovetype = nil
+local MOVETYPE_NAMES = {[0]="NONE",[2]="WALK",[4]="STEP",[9]="NOCLIP",[10]="OBSERVER"}
+
+hook.Add("Think", "hlr_dbg_movetype_watch", function()
+    if HLR_DEBUG_LEVEL < 1 then return end
+    local ply = LocalPlayer()
+    if not IsValid(ply) then return end
+    local mt = ply:GetMoveType()
+    if mt ~= _dbg_lastMovetype then
+        local prev = _dbg_lastMovetype or -1
+        local col = (HLR_CLIENT_SPECTATOR and mt ~= 10) and Color(255,80,80) or Color(200,255,200)
+        LogEvent("MOVETYPE",
+            string.format("%s(%d) → %s(%d)  spectator=%s",
+                MOVETYPE_NAMES[prev] or "?", prev,
+                MOVETYPE_NAMES[mt]   or "?", mt,
+                tostring(HLR_CLIENT_SPECTATOR)), col)
+        _dbg_lastMovetype = mt
+    end
 end)
 
 ------------------------------------------------------------
@@ -418,3 +495,4 @@ HLR_DBG_LAST_RESPAWN  = nil
 HLR_DBG_SELECTED_KEY  = nil
 HLR_DBG_CARSELECT_LAST = nil
 HLR_CP_DEBUG          = {}
+HLR_DBG_CONE_HISTORY  = {}
