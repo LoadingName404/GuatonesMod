@@ -58,6 +58,8 @@ PMapVote.Rating_Changed = false
 -- Sistema de pesos para incentivar variedad de gamemodes
 PMapVote.GamemodeWeights = {}
 
+CreateConVar("mapvote_weights_enabled", "1", {FCVAR_ARCHIVE, FCVAR_NOTIFY}, "Activar/desactivar sistema de pesos de gamemodes (1 = activado, 0 = desactivado)")
+
 -- Función para leer los pesos de gamemodes desde archivo
 local function readGamemodeWeights()
 	if file.Exists("mapvote/gamemode_weights.json", "DATA") then
@@ -79,6 +81,7 @@ end
 
 -- Función para actualizar pesos después de una votación
 local function updateGamemodeWeights(playedGamemode)
+	if GetConVar("mapvote_weights_enabled"):GetInt() == 0 then return end
 	PMapVote.GamemodeWeights = readGamemodeWeights()
 	
 	-- Penalizar el gamemode jugado (-10%)
@@ -959,7 +962,7 @@ function InitMapVote()
 			if table.Count(xmap_results) == 0 then return math.random(1,#PMapVote.Vote_Maps) end
 			
 			-- Aplicar pesos de gamemode si estamos en votación de gamemode
-			if not PMapVote.GamemodeVoteCompleted then
+			if not PMapVote.GamemodeVoteCompleted and GetConVar("mapvote_weights_enabled"):GetInt() != 0 then
 				local weighted_results = {}
 				for map_id, votes in pairs(xmap_results) do
 					local gamemode = PMapVote.Vote_Maps[map_id]
@@ -974,7 +977,12 @@ function InitMapVote()
 						weighted_results[map_id] = votes
 					end
 				end
-				xmap_results = weighted_results
+				-- Fallback: si todos los gamemodes con votos tienen peso 0, usar votos sin ponderar
+				if not table.IsEmpty(weighted_results) then
+					xmap_results = weighted_results
+				else
+					print("[MapVote] Todos los gamemodes votados tienen peso 0, usando votos sin ponderar como fallback")
+				end
 			end
 			
 			if xmode == "Most Votes wins" then
