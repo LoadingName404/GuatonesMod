@@ -1,5 +1,5 @@
 if SERVER then return end
-if engine.ActiveGamemode() == "terrortown" or engine.ActiveGamemode() == "thehidden" or engine.ActiveGamemode() == "driveandseek" then return end
+if engine.ActiveGamemode() == "terrortown" or engine.ActiveGamemode() == "thehidden" then return end
 
 local canSpec = CreateConVar("proximity_deadtalk", 0, { FCVAR_ARCHIVE,FCVAR_REPLICATED }, "Can dead people talk? Huh?", 0, 1)
 local proximityEnabled = CreateConVar("proximity_enabled", 1, { FCVAR_ARCHIVE,FCVAR_REPLICATED }, "Switches between global and proximity voice chat.", 0, 1)
