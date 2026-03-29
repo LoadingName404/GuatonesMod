@@ -73,8 +73,8 @@ local function update_lang_tables()
 	respawntext = string.format(mode:GetLanguageString("hud.respawn"), mode:TranslateKeyBind(IN_JUMP))
 	kmh_text = mode:GetLanguageString("hud.kmh")
 
-	recover_hold = string.format(GM:GetLanguageString("hud.recover.hold"), GM:TranslateKeyBind(IN_RELOAD))
-	recover_press = string.format(GM:GetLanguageString("hud.recover.press"), GM:TranslateKeyBind(IN_RELOAD))
+	recover_hold = string.format(mode:GetLanguageString("hud.recover.hold"), mode:TranslateKeyBind(IN_RELOAD))
+	recover_press = string.format(mode:GetLanguageString("hud.recover.press"), mode:TranslateKeyBind(IN_RELOAD))
 end
 
 update_lang_tables() -- Initialize them with the initial language

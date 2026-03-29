@@ -51,6 +51,38 @@ local english_lang = {
 	["console.langloaded"] = "Successfully loaded language '%s'.",
 }
 
+local spanish_lang = {
+    ["state.waiting"] = "ESPERANDO JUGADORES",
+    ["state.headstart"] = "VENTAJA INICIAL",
+    ["state.ongoing"] = "TIEMPO RESTANTE",
+    ["state.postround"] = "RONDA TERMINADA",
+
+    ["winteam.drivers"] = "GANAN LOS ESCAPISTAS",
+    ["winteam.seekers"] = "GANAN LOS PATRULLEROS",
+    ["winteam.none"] = "RONDA TERMINADA",
+
+    ["winreason.time"] = "TIEMPO FUERA",
+    ["winreason.seekersleft"] = "LOS CAZADORES ABANDONARON LA PARTIDA",
+    ["winreason.driverscaught"] = "LOS ESCAPISTAS FUERON ATRAPADOS",
+    ["winreason.driversleft"] = "TODOS LOS ESCAPISTAS ABANDONARON LA PARTIDA",
+    ["winreason.none"] = "Ronda reiniciada por un Administrador",
+
+    ["hud.headstartrelease"] = "SERÁS LIBERADO EN",
+    ["hud.recover.hold"] = "Mantén %s para voltearte",
+    ["hud.recover.press"] = "Presiona %s para voltearte",
+    ["hud.respawn"] = "Presiona %s para reaparecer",
+    ["hud.ping"] = "Presiona %s para señalizar al oponente",
+    ["hud.kmh"] = "km/h",
+
+    ["alert.lastdriver"] = "QUEDA UN SOLO JUGADOR",
+
+    ["scoreboard.respawn"] = "REAPARECER",
+    ["scoreboard.respawn.unavailable"] = "Disponible exclusivamente para Patrulleros",
+
+    ["console.langnotfound"] = "No se pudo encontrar un archivo para '%s'. Se mantendrá en '%s'.",
+    ["console.langloaded"] = "'%s' cargado correctamente.",
+}
+
 
 --[[-------------------------------------------------------------------------
 -- Internal language management
@@ -60,10 +92,18 @@ local cached_lang = english_lang
 
 function GM:LoadLanguage(lan)
 	local old_lan = self.Language
-	if old_lan == lan then return false end
+	if old_lan == lan and cached_lang then return true end
 
-	if lan == "en" then
-		cached_lang = english_lang
+	-- 🔥 Normalizar idioma (es-es → es)
+	local short = string.Split(lan, "-")[1]
+
+	if short == "en" then
+	    cached_lang = english_lang
+
+	elseif short == "es" then
+	    cached_lang = spanish_lang
+	    lan = "es"
+
 	else
 		if not file.Exists("lua/driveandseek/lang_"..lan..".lua", "GAME") then
 			print("[// DR5VE & SEEK //] "..string.format(cached_lang["console.langnotfound"], lan, old_lan))

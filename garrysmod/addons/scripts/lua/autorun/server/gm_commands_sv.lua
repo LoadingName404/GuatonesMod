@@ -45,13 +45,15 @@ local gmCommands = {
         "gib_aq_enable 0",
         "d_walldamage_enabled 1",
         "dph_sv_dynamicheight 0",
-        "push_enabled 1",
+        "push_enabled 0",
         "mf_enabled 0",
         "mf_mindamage 0",
         "mf_maxdamage 0",
         "vault_enabled 0",
-        --"proximity_enabled 0", desactivado por codigo
-        --"proximity_deadtalk 1", desactivado por codigo
+        "proximity_enabled 1",
+        "proximity_deadtalk 1",
+        "proximity_mute 1",
+        "proximity_radius 12000",
         "sv_gravity 600",
         "sv_airaccelerate 10",
     },
