@@ -46,13 +46,11 @@ local GM_SCRIPTS = {
 
     -- ── Murder ───────────────────────────────────────────────
     murder = {
-        "default/proximity.lua",
         "murder/sv_mu_ps2_identity.lua",
     },
 
     -- ── Prop Hunt ────────────────────────────────────────────
     prop_hunt = {
-        "default/proximity.lua",
     },
 
     -- ── SandBox ──────────────────────────────────────────────

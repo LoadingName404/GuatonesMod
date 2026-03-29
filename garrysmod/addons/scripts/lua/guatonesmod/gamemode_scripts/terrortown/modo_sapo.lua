@@ -70,8 +70,23 @@ hook.Add("PlayerCanHearPlayersVoice", "TTT_ModoSapo_Voice", function(listener, t
     if not EsTTT() then return end
     if GetRoundState() ~= ROUND_ACTIVE then return end
 
-    -- talker muerto / espectador
-    if talker:IsSpec() and listener:IsTerror() then
-        return true, true -- voz global
+    -- muerto/spec hablando a un vivo: global (no espacial, los muertos no tienen posición real)
+    if talker:IsSpec() and listener:IsTerror() and listener:Alive() then
+        return true, false
+    end
+end)
+
+-- =========================
+-- CHAT OVERRIDE
+-- =========================
+hook.Add("PlayerCanSeePlayersChat", "TTT_ModoSapo_Chat", function(text, teamOnly, listener, speaker)
+    if not modoSapoActivo then return end
+    if not EsTTT() then return end
+    if GetRoundState() ~= ROUND_ACTIVE then return end
+    if not teamOnly then return end -- ya es global, no intervenir
+
+    -- muerto/spec escribiendo: los vivos pueden ver el mensaje
+    if IsValid(speaker) and speaker:IsSpec() and IsValid(listener) and listener:IsTerror() and listener:Alive() then
+        return true
     end
 end)

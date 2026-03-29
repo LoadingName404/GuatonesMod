@@ -404,3 +404,10 @@ net.Receive("SendChatMessage", function()
 	local text, prefixColor, prefix, msgColor = net.ReadString(), net.ReadColor(), net.ReadString(), net.ReadColor()
 	LocalPlayer():ChatMessage(text, prefixColor, prefix, msgColor)
 end)
+
+-- Los props no muestran el icono de altavoz cuando hablan (para no delatarse con los hunters)
+function GM:PlayerShouldDrawVoiceIcon(ply)
+	if ply:Team() == TEAM_PROPS and ply:Alive() then
+		return false
+	end
+end

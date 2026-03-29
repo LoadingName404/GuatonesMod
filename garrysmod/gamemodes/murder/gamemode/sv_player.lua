@@ -328,9 +328,18 @@ function GM:PlayerCanPickupWeapon( ply, ent )
 	return true
 end
 
-function GM:PlayerCanHearPlayersVoice( listener, talker ) 
+function GM:PlayerCanHearPlayersVoice( listener, talker )
 	if !IsValid(talker) then return false end
-	return self:PlayerCanHearChatVoice(listener, talker, "voice") 
+
+	local canHear = self:PlayerCanHearChatVoice(listener, talker, "voice")
+	if !canHear then return false end
+
+	local talkerAlive = talker:Alive() and talker:Team() == 2
+	if talkerAlive then
+		return true, true  -- vivos se escuchan en espacial
+	else
+		return true, false -- muertos/spec entre sí en global
+	end
 end
 
 function GM:PlayerCanHearChatVoice(listener, talker, typ) 

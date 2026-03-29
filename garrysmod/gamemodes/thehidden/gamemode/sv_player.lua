@@ -362,9 +362,13 @@ function GM:PlayerCanHearPlayersVoice(listener, talker)
 
     if round == ROUND_ACTIVE then
 
-        -- spectator escucha todo pero global
+        -- muerto: se escucha a sí mismo global, a los demás espacial
         if listenerSpec then
-            return true, false
+            if listener == talker then
+                return true, false
+            else
+                return true, true
+            end
         end
 
         -- vivos y muertos NO escuchan spectators

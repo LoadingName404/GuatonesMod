@@ -122,28 +122,27 @@ function GM:PlayerCanHearPlayersVoice(listen, speaker)
 	-- prevent Loopback check.
 	if listen == speaker then return false, false end
 
-	-- Only alive players can listen other living players.
-	if listen:Alive() and speaker:Alive() then return true, false end
-
-	-- Event: On Round Start. Living Players don't listen to dead players.
-	if PHE.VOICE_IS_END_ROUND == 0 and listen:Alive() and not speaker:Alive() then return false, false end
-
-	-- Listen to all dead players while you dead.
-	if not listen:Alive() and not speaker:Alive() then return true, false end
-
-	-- However, Living players can be heard from dead players.
-	if not listen:Alive() and speaker:Alive() then return true, false end
-
-	-- Event: On Round End/Time End. Listen to everyone.
-	if PHE.VOICE_IS_END_ROUND == 1 and listen:Alive() and not speaker:Alive() then return true, false end
-
-	-- Spectator can only read from themselves.
-	if listen:Team() == TEAM_SPECTATOR and listen:Alive() and speaker:Alive() then return false, false end
+	-- Event: On Round End/Time End. Listen to everyone globally.
+	if PHE.VOICE_IS_END_ROUND == 1 then return true, false end
 
 	-- This is for ULX "Permanent Gag". Uncomment this if you have some issues.
 	-- if speaker:GetPData( "permgagged" ) == "true" then return false, false end
 
-	-- does return true, true required here?
+	local listenerDead = not listen:Alive() or listen:Team() == TEAM_SPECTATOR
+	local speakerDead  = not speaker:Alive() or speaker:Team() == TEAM_SPECTATOR
+
+	-- Muertos/spec entre sí: global
+	if listenerDead and speakerDead then return true, false end
+
+	-- Muerto/spec escucha a un vivo: espacial
+	if listenerDead and not speakerDead then return true, true end
+
+	-- Vivo no escucha a muertos/spec durante la ronda
+	if not listenerDead and speakerDead then return false, false end
+
+	-- Ambos vivos: mismo equipo → global, equipo contrario → espacial
+	if listen:Team() == speaker:Team() then return true, false end
+	return true, true
 end
 
 -- Control Players Chat

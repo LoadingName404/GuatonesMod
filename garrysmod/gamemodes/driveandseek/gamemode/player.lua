@@ -119,7 +119,7 @@ function PLAYER:CanRespawn()
 	return GAMEMODE.RoundState < 2 or self:IsSeeker()
 end
 
-if SERVER then 
+if SERVER then
 	util.AddNetworkString("drs_respawn")
 	net.Receive("drs_respawn", function(len, ply)
 		if ply:CanRespawn() then ply:Spawn() end
@@ -130,4 +130,21 @@ else
 		net.Start("drs_respawn")
 		net.SendToServer()
 	end
+end
+
+--[[-------------------------------------------------------------------------
+-- Voice Chat
+---------------------------------------------------------------------------]]
+
+-- Mismo equipo: global. Equipo distinto: espacial.
+function GM:PlayerCanHearPlayersVoice(listener, talker)
+	if not IsValid(listener) or not IsValid(talker) then
+		return false, false
+	end
+
+	if listener:Team() == talker:Team() then
+		return true, false -- mismo equipo, global
+	end
+
+	return true, true -- equipo contrario, espacial
 end
