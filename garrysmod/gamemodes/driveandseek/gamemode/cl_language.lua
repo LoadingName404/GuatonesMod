@@ -62,7 +62,7 @@ local spanish_lang = {
     ["winteam.none"] = "RONDA TERMINADA",
 
     ["winreason.time"] = "TIEMPO FUERA",
-    ["winreason.seekersleft"] = "LOS CAZADORES ABANDONARON LA PARTIDA",
+    ["winreason.seekersleft"] = "LOS PATRULLEROS ABANDONARON LA PARTIDA",
     ["winreason.driverscaught"] = "LOS ESCAPISTAS FUERON ATRAPADOS",
     ["winreason.driversleft"] = "TODOS LOS ESCAPISTAS ABANDONARON LA PARTIDA",
     ["winreason.none"] = "Ronda reiniciada por un Administrador",
