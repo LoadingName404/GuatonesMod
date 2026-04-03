@@ -208,6 +208,8 @@ local gmCommands = {
         "ttt_karma_low_ban_minutes 15",
         "ttt_karma_persist 0",
         "ttt_karma_low_amount 450",
+        "ttt_haste_minutes_per_death 0.3",
+        "ttt_haste_starting_minutes 3",
 
         --Weapons
         "ttt_rp_railgun_enabled 0",
