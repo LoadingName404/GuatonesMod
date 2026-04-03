@@ -140,13 +140,5 @@ hook.Add("PlayerDisconnected", "AntiRDMDisconnect", function(ply)
 
     ply.karma_kicked = true
 
-    -- BanID banea por SteamID directamente (funciona incluso al desconectarse)
-    game.KickID(ply:UserID(), "Desconexión para evitar ban por karma bajo")
-
-    -- Aplicar el ban via SteamID usando el sistema de bans de Gmod
-    -- Necesitamos usar RunConsoleCommand ya que el jugador puede ya no estar válido
-    timer.Simple(0.5, function()
-        RunConsoleCommand("banid", tostring(length), sid)
-        RunConsoleCommand("writeid")
-    end)
+    ply:KickBan(length, "Desconexión para evitar ban por karma bajo (Ban #" .. count .. " — " .. length .. " min)")
 end)

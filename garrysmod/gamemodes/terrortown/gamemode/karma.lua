@@ -131,6 +131,10 @@ function KARMA.Hurt(attacker, victim, dmginfo)
 
       attacker:SetCleanRound(false)
 
+      -- Registrar al agresor en la víctima para detección de defensa propia
+      victim.karma_attackers = victim.karma_attackers or {}
+      victim.karma_attackers[attacker] = CurTime()
+
       if IsDebug() then
          print(Format("%s (%f) attacked %s (%f) for %d and got penalised for %f", attacker:Nick(), attacker:GetLiveKarma(), victim:Nick(), victim:GetLiveKarma(), hurt_amount, penalty))
       end
@@ -154,6 +158,16 @@ function KARMA.Killed(attacker, victim, dmginfo)
    if attacker:GetTraitor() == victim:GetTraitor() then
       -- don't penalise attacker for stupid victims
       if WasAvoidable(attacker, victim, dmginfo) then return end
+
+      -- Defensa propia: si la víctima había atacado al asesino en los últimos 30 segundos, no hay penalización
+      if attacker.karma_attackers and attacker.karma_attackers[victim] then
+         if (CurTime() - attacker.karma_attackers[victim]) <= 30 then
+            if IsDebug() then
+               print(Format("%s killed %s in self-defense, no karma penalty", attacker:Nick(), victim:Nick()))
+            end
+            return
+         end
+      end
 
       local penalty = KARMA.GetKillPenalty(victim:GetLiveKarma())
 

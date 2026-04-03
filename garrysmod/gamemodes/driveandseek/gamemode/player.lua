@@ -136,10 +136,15 @@ end
 -- Voice Chat
 ---------------------------------------------------------------------------]]
 
--- Mismo equipo: global. Equipo distinto: espacial.
+-- Mismo equipo: global. Equipo distinto: espacial. Fin de ronda: todos global.
 function GM:PlayerCanHearPlayersVoice(listener, talker)
 	if not IsValid(listener) or not IsValid(talker) then
 		return false, false
+	end
+
+	-- Fin de ronda: todos se escuchan en global
+	if GAMEMODE.RoundState == ROUND_POSTROUND then
+		return true, false
 	end
 
 	if listener:Team() == talker:Team() then

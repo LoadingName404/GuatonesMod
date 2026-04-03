@@ -331,6 +331,11 @@ end
 function GM:PlayerCanHearPlayersVoice( listener, talker )
 	if !IsValid(talker) then return false end
 
+	-- Fin de ronda: todos se escuchan en global
+	if self.RoundStage == self.Round.RoundEnd then
+		return true, false
+	end
+
 	local canHear = self:PlayerCanHearChatVoice(listener, talker, "voice")
 	if !canHear then return false end
 
