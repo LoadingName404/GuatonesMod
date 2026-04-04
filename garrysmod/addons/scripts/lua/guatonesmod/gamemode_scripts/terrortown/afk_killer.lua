@@ -95,3 +95,9 @@ end)
 hook.Add("PlayerDisconnected", "AFK_Killer_Disconnect", function(ply)
     afkData[ply] = nil
 end)
+
+hook.Add("ShutDown", "AFK_Killer_Shutdown", function()
+    hook.Remove("Think", "AFK_Killer_MovementCheck")
+    timer.Remove("AFK_Killer_Check")
+    afkData = {}
+end)

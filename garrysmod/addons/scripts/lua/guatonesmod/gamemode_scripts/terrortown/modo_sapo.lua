@@ -62,6 +62,12 @@ end)
 hook.Add("TTTEndRound", "TTT_ModoSapo_End", DesactivarModoSapo)
 hook.Add("TTTBeginRound", "TTT_ModoSapo_Begin", DesactivarModoSapo)
 
+hook.Add("ShutDown", "TTT_ModoSapo_Shutdown", function()
+    hook.Remove("Think", "TTT_ModoSapo_Check")
+    hook.Remove("PlayerCanHearPlayersVoice", "TTT_ModoSapo_Voice")
+    hook.Remove("PlayerCanSeePlayersChat", "TTT_ModoSapo_Chat")
+end)
+
 -- =========================
 -- VOICE OVERRIDE (CLAVE)
 -- =========================

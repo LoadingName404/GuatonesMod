@@ -79,6 +79,8 @@ local WORKSHOP_POR_GAMEMODE = {
 
     ["hlrally"] = {
         "771487490",
+        "482124254",
+        "458317267",
     },
 
     ["melonbomber"] = {
