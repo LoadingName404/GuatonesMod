@@ -374,7 +374,7 @@ de ADN muestren la ubicación del
 señuelo si analizan tu ADN.]]
 
 -- Defuser
-L.defuser_name    = "Kit de desactivación"
+L.defuser_name    = "Kit de Desactivación"
 L.defuser_help    = "{primaryfire} desactiva el C4."
 
 L.defuser_desc    = [[
@@ -384,7 +384,7 @@ Uso ilimitado. Los C4 serán más
 fáciles de localizar con esto.]]
 
 -- Flare gun
-L.flare_name      = "Pistola de bengalas"
+L.flare_name      = "Pistola de Bengalas"
 L.flare_desc      = [[
 Puede usarse para quemar cadáveres y que
 no puedan ser analizados.
@@ -423,8 +423,7 @@ L.polter_desc     = [[
 Coloca golpeadores en los objetos para
 empujarlos alrededor violentamente.
 
-Las ondas expansivas dañan a la gente
-que se encuentra cerca.]]
+Las ondas expansivas causan daño a todo lo que esté cerca.]]
 
 -- Radio
 L.radio_broken    = "¡Tu radio ha sido destruida!"
@@ -439,7 +438,7 @@ un sonido desde la pestaña Radio de
 este menú.]]
 
 -- Silenced pistol
-L.sipistol_name   = "Pistola silenciada"
+L.sipistol_name   = "Pistola Silenciada"
 
 L.sipistol_desc   = [[
 Reduce el ruido de la pistola. Usa la
@@ -448,7 +447,7 @@ munición estándar.
 Las víctimas no gritarán al morir.]]
 
 -- Newton launcher
-L.newton_name     = "Lanzador de neutonio"
+L.newton_name     = "Lanzador de Neutonio"
 
 L.newton_desc     = [[
 Empuja a la gente desde una distancia
@@ -462,9 +461,7 @@ L.binoc_desc      = [[
 Con ellos podrás identificar los
 cadáveres desde lejos.
 
-Usos ilimitados, pero tomará unos
-segundos la identificación del
-cuerpo.]]
+Usos ilimitados y permite identificar cuerpos en solo 1 segundo.]]
 
 L.binoc_help_pri  = "{primaryfire} identifica un cadaver."
 L.binoc_help_sec  = "{secondaryfire} modifica el zoom."
