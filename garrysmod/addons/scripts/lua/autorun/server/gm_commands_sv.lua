@@ -203,11 +203,13 @@ local gmCommands = {
         "ttt_karma_starting 900",
         "ttt_karma_max 1100",
         "ttt_karma_kill_penalty 35",
-        "ttt_karma_round_increment 5",
+        "ttt_karma_round_increment 15",
         "ttt_karma_clean_bonus 25",
         "ttt_karma_low_ban_minutes 15",
         "ttt_karma_persist 0",
         "ttt_karma_low_amount 450",
+        "ttt_karma_traitorkill_bonus 40",
+
         "ttt_haste_minutes_per_death 0.3",
         "ttt_haste_starting_minutes 3",
 

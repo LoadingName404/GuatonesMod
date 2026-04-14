@@ -4,6 +4,59 @@
 -- Fix 1: Ban progresivo real (15m -> 30m -> 1h -> 2h -> ...)
 -- Fix 2: Detecta RDM + disconnect y aplica ban x10
 local DATA_FOLDER = "ttt_karma_bans"
+local RELAY_URL   = "http://127.0.0.1:9001/webhook"
+
+local function MinutesToString(mins)
+    if mins >= 1440 then
+        local d = math.floor(mins / 1440)
+        return d .. (d == 1 and " día" or " días")
+    elseif mins >= 60 then
+        local h = math.floor(mins / 60)
+        return h .. (h == 1 and " hora" or " horas")
+    else
+        return mins .. " min"
+    end
+end
+
+local function SendBanToDiscord(ply, banCount, lengthMinutes, reason)
+    local steamid   = ply:SteamID() or "?"
+    local steamid64 = ply:SteamID64() or "?"
+    local nick      = ply:Nick() or "Desconocido"
+    local ip        = ply:IPAddress() or "?"
+    local karma     = math.Round(ply:GetLiveKarma() or 0)
+    local durStr    = MinutesToString(lengthMinutes)
+    local timestamp = os.date("[%d/%m/%Y - %H:%M:%S]")
+    local unbanTs   = os.time() + (lengthMinutes * 60)
+    local unbanStr  = os.date("%d/%m/%Y %H:%M", unbanTs)
+
+    local payload = {
+        embeds = {{
+            title = "🔨 Ban por Karma — " .. nick,
+            color = 0xE74C3C,
+            fields = {
+                { name = "Jugador",      value = "`" .. nick .. "`",      inline = true  },
+                { name = "SteamID",      value = "`" .. steamid .. "`",   inline = true  },
+                { name = "IP",           value = "`" .. ip .. "`",        inline = true  },
+                { name = "Karma",        value = "`" .. karma .. "`",     inline = true  },
+                { name = "Razón",        value = "`" .. reason .. "`",    inline = false },
+                { name = "Duración",     value = "`" .. durStr .. "`",    inline = true  },
+                { name = "Expira",       value = "`" .. unbanStr .. "`",  inline = true  },
+                { name = "Veces baneado",value = "`" .. banCount .. "x`", inline = true  },
+            },
+            footer = { text = "SteamID64: " .. steamid64 },
+            timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ"),
+        }}
+    }
+
+    HTTP({
+        url     = RELAY_URL,
+        method  = "POST",
+        body    = util.TableToJSON({ channel = "bans", payload = payload }),
+        headers = { ["Content-Type"] = "application/json" },
+        success = function(code) print("[Discord:bans] OK " .. code) end,
+        failed  = function(err)  print("[Discord:bans] FAIL " .. err) end,
+    })
+end
 
 if not file.Exists(DATA_FOLDER, "DATA") then
     file.CreateDir(DATA_FOLDER)
@@ -50,7 +103,9 @@ hook.Add("TTTKarmaLow", "ProgressiveKarmaBan", function(ply)
     -- Marcar como karma_kicked para que TTT no haga su propia lógica de disconnect
     ply.karma_kicked = true
 
-    ply:KickBan(length, "Karma bajo (Ban #" .. count .. " — " .. length .. " min)")
+    local reason = "Karma bajo (Ban #" .. count .. " — " .. length .. " min)"
+    ply:KickBan(length, reason)
+    SendBanToDiscord(ply, count, length, reason)
 
     -- Retornar FALSE le dice a TTT que NO ejecute su propio ban
     return false
@@ -140,5 +195,7 @@ hook.Add("PlayerDisconnected", "AntiRDMDisconnect", function(ply)
 
     ply.karma_kicked = true
 
-    ply:KickBan(length, "Desconexión para evitar ban por karma bajo (Ban #" .. count .. " — " .. length .. " min)")
+    local reason = "Desconexión para evitar ban por karma bajo (Ban #" .. count .. " — " .. length .. " min)"
+    ply:KickBan(length, reason)
+    SendBanToDiscord(ply, count, length, reason)
 end)
