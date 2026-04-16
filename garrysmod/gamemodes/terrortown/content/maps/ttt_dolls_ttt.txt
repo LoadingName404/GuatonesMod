@@ -2,6 +2,7 @@
 # For map: ttt_dolls
 # Exported by: Fresco
 setting:	replacespawns 0
+setting:	replaceweapons 0
 ttt_random_weapon	-644.876404 418.955627 -143.271530	1.554 5.627 -93.333
 ttt_random_weapon	-720.070618 311.739136 -143.282318	1.676 6.073 -93.054
 ttt_random_weapon	-623.582031 197.843796 -143.285706	1.714 5.634 -92.966
