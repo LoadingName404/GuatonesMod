@@ -328,13 +328,8 @@ local function NameChangeKick()
       for _, ply in ipairs(player.GetHumans()) do
          if ply.spawn_nick then
             if ply.has_spawned and ply.spawn_nick != ply:Nick() and not hook.Call("TTTNameChangeKick", GAMEMODE, ply) then
-               local t = GetConVar("ttt_namechange_bantime"):GetInt()
-               local msg = "Changed name during a round"
-               if t > 0 then
-                  ply:KickBan(t, msg)
-               else
-                  ply:Kick(msg)
-               end
+               RunConsoleCommand("ulx", "slay", ply:Nick(), "100")
+               ply.spawn_nick = ply:Nick()
             end
          else
             ply.spawn_nick = ply:Nick()
