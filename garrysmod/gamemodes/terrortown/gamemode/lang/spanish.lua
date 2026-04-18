@@ -438,7 +438,7 @@ un sonido desde la pestaña Radio de
 este menú.]]
 
 -- Silenced pistol
-L.sipistol_name   = "Pistola Silenciada"
+L.sipistol_name   = "USP-S"
 
 L.sipistol_desc   = [[
 Reduce el ruido de la pistola. Usa la

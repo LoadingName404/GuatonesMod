@@ -13,7 +13,7 @@ if CLIENT then
    SWEP.EquipMenuData = {
       type = "item_weapon",
       desc = "sipistol_desc"
-   }
+   };
 
    SWEP.Icon               = "vgui/ttt/icon_silenced"
    SWEP.IconLetter         = "a"
@@ -22,16 +22,18 @@ end
 SWEP.Base                  = "weapon_tttbase"
 
 SWEP.Primary.Recoil        = 1.35
-SWEP.Primary.Damage        = 28
-SWEP.Primary.Delay         = 0.38
+SWEP.Primary.Damage        = 34
+SWEP.Primary.Delay         = 0.25
 SWEP.Primary.Cone          = 0.02
-SWEP.Primary.ClipSize      = 20
+SWEP.Primary.ClipSize      = 12
 SWEP.Primary.Automatic     = true
-SWEP.Primary.DefaultClip   = 20
-SWEP.Primary.ClipMax       = 60
+SWEP.Primary.DefaultClip   = 12
+SWEP.Primary.ClipMax       = 24
 SWEP.Primary.Ammo          = "Pistol"
 SWEP.Primary.Sound         = Sound( "Weapon_USP.SilencedShot" )
 SWEP.Primary.SoundLevel    = 50
+
+SWEP.HeadshotMultiplier    = 4
 
 SWEP.Kind                  = WEAPON_EQUIP
 SWEP.CanBuy                = {ROLE_TRAITOR} -- only traitors can buy
