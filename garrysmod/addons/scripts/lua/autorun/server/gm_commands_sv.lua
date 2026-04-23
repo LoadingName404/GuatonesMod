@@ -303,8 +303,9 @@ local mapCommands = {
     eft_soccer_b4   = { "eft_scorelimit 7" },
 
 --Universal Bullet Penetration
-    ttt_teenroom_2025_los   = { "ubp_penetration_multiplier 0.1" },
-    ttt_tokyodistrict       = { "ubp_penetration_multiplier 0.4" },
+    ttt_teenroom_2025_los         = { "ubp_penetration_multiplier 0.1" },
+    ttt_grovestreet_extended_v2   = { "ubp_penetration_multiplier 3.6" },
+    ttt_tokyodistrict             = { "ubp_penetration_multiplier 0.4" },
 }
 
 -- =====================================================
