@@ -28,7 +28,7 @@ SWEP.Primary.Cone          = 0.01
 SWEP.Primary.ClipSize      = 12
 SWEP.Primary.Automatic     = true
 SWEP.Primary.DefaultClip   = 12
-SWEP.Primary.ClipMax       = 24
+SWEP.Primary.ClipMax       = 60
 SWEP.Primary.Ammo          = "Pistol"
 SWEP.Primary.Sound         = Sound( "Weapon_USP.SilencedShot" )
 SWEP.Primary.SoundLevel    = 50
@@ -55,11 +55,4 @@ SWEP.ReloadAnim            = ACT_VM_RELOAD_SILENCED
 function SWEP:Deploy()
    self:SendWeaponAnim(ACT_VM_DRAW_SILENCED)
    return self.BaseClass.Deploy(self)
-end
-
--- We were bought as special equipment, and we have an extra to give
-function SWEP:WasBought(buyer)
-   if IsValid(buyer) then -- probably already self:GetOwner()
-      buyer:GiveAmmo( 20, "Pistol" )
-   end
 end
