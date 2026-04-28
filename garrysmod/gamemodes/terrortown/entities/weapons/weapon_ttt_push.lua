@@ -14,7 +14,7 @@ if CLIENT then
    SWEP.EquipMenuData = {
       type = "item_weapon",
       desc = "newton_desc"
-   }
+   };
 
    SWEP.Icon               = "vgui/ttt/icon_launch"
 end
@@ -25,7 +25,7 @@ SWEP.Primary.Ammo          = "none"
 SWEP.Primary.ClipSize      = -1
 SWEP.Primary.DefaultClip   = -1
 SWEP.Primary.Automatic     = true
-SWEP.Primary.Delay         = 3
+SWEP.Primary.Delay         = 0.7
 SWEP.Primary.Cone          = 0.005
 SWEP.Primary.Sound         = Sound( "weapons/ar2/fire1.wav" )
 SWEP.Primary.SoundLevel    = 54
@@ -51,8 +51,8 @@ AccessorFuncDT(SWEP, "charge", "Charge")
 SWEP.IsCharging            = false
 SWEP.NextCharge            = 0
 
-local CHARGE_AMOUNT = 0.02
-local CHARGE_DELAY = 0.025
+local CHARGE_AMOUNT = 0.01
+local CHARGE_DELAY = 0.01
 
 local math = math
 
@@ -73,7 +73,7 @@ function SWEP:PrimaryAttack()
    self:SetNextPrimaryFire( CurTime() + self.Primary.Delay )
    self:SetNextSecondaryFire( CurTime() + self.Primary.Delay )
 
-   self:FirePulse(600, 300)
+   self:FirePulse(500, 300)
 end
 
 function SWEP:SecondaryAttack()
@@ -131,10 +131,10 @@ function SWEP:FirePulse(force_fwd, force_up)
 
 end
 
-local CHARGE_FORCE_FWD_MIN = 300
-local CHARGE_FORCE_FWD_MAX = 700
-local CHARGE_FORCE_UP_MIN = 100
-local CHARGE_FORCE_UP_MAX = 350
+local CHARGE_FORCE_FWD_MIN = 500
+local CHARGE_FORCE_FWD_MAX = 1000
+local CHARGE_FORCE_UP_MIN = 300
+local CHARGE_FORCE_UP_MAX = 700
 function SWEP:ChargedAttack()
    local charge = math.Clamp(self:GetCharge(), 0, 1)
 
