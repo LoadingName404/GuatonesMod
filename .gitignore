@@ -13,7 +13,7 @@
 !garrysmod/data/
 !garrysmod/data/murder/
 !garrysmod/data/murder/bystander_name_parts.txt
-!relay.js
+!relay.js.example
 !.gitignore
 !README.md
 

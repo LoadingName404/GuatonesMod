@@ -462,8 +462,10 @@ local function InternalSpawnNPC( NPCData, ply, Position, Normal, Class, Equipmen
 	--
 	-- Does this NPC have a specified model? If so, use it.
 	--
-	if ( NPCData.Model ) then
-		NPC:SetModel( NPCData.Model )
+	local NPCModel = NPCData.Model
+	if ( istable( NPCModel ) ) then NPCModel = NPCModel[ math.random( #NPCModel ) ] end
+	if ( NPCModel ) then
+		NPC:SetModel( NPCModel )
 	end
 
 	--
@@ -558,8 +560,8 @@ local function InternalSpawnNPC( NPCData, ply, Position, Normal, Class, Equipmen
 	-- For those NPCs that set their model/skin in Spawn function
 	-- We have to keep the call above for NPCs that want a model set by Spawn() time
 	-- BAD: They may adversly affect entity collision bounds
-	if ( NPCData.Model && NPC:GetModel():lower() != NPCData.Model:lower() ) then
-		NPC:SetModel( NPCData.Model )
+	if ( NPCModel && NPC:GetModel():lower() != NPCModel:lower() ) then
+		NPC:SetModel( NPCModel )
 	end
 	if ( NPCData.Skin ) then
 		NPC:SetSkin( NPCData.Skin )
@@ -1071,6 +1073,11 @@ local function MakeVehicle( ply, pos, ang, model, className, VName, data )
 	vehicle:Spawn()
 	vehicle:Activate()
 
+	if ( VTable && VTable.Health ) then
+		vehicle:SetHealth( VTable.Health )
+		vehicle:SetMaxHealth( VTable.Health )
+	end
+
 	-- Some vehicles reset this in Spawn()
 	if ( data && data.ColGroup ) then vehicle:SetCollisionGroup( data.ColGroup ) end
 
@@ -1092,6 +1099,7 @@ end
 
 duplicator.RegisterEntityClass( "prop_vehicle_jeep_old", MakeVehicle, "Pos", "Ang", "Model", "Class", "VehicleName", "Data" )
 duplicator.RegisterEntityClass( "prop_vehicle_jeep", MakeVehicle, "Pos", "Ang", "Model", "Class", "VehicleName", "Data" )
+duplicator.RegisterEntityClass( "prop_vehicle_apc", MakeVehicle, "Pos", "Ang", "Model", "Class", "VehicleName", "Data" )
 duplicator.RegisterEntityClass( "prop_vehicle_airboat", MakeVehicle, "Pos", "Ang", "Model", "Class", "VehicleName", "Data" )
 duplicator.RegisterEntityClass( "prop_vehicle_prisoner_pod", MakeVehicle, "Pos", "Ang", "Model", "Class", "VehicleName", "Data" )
 

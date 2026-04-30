@@ -214,8 +214,8 @@ local gmCommands = {
         "ttt_haste_starting_minutes 3",
 
         --Weapons
-        "ttt_rp_railgun_enabled 0",
-        "ttt_rp_pocket_enabled 0",
+        --"ttt_rp_railgun_enabled 0", Unknown command
+        --"ttt_rp_pocket_enabled 0",  Unknown command
     },
 
     thehidden = {

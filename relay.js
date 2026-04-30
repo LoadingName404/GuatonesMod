@@ -6,7 +6,7 @@ const fs    = require("fs");
 
 const WEBHOOKS = {
     status:      "https://discord.com/api/webhooks/1458107091498831942/u_fOgmF1uhg9QFa9uTzfUt-xeFHFO_TQ_YW4jZtDoLu1Z5g3516r65C776kiMDeJ5XjC",
-    ttt:         "https://discord.com/api/webhooks/1478446064557359265/npHRBZ3xxp58yQDLqcl-4V8tlYyBA8V0Dw1Sr1AD3o9HRnyIKjKkErS-nZKrJKOWqP",
+    ttt:         "https://discord.com/api/webhooks/1478446064557359265/npHRBZ3xxp58yQDLqcl-4V8tlYyBA8V0Dw1Sr1AD3o9HRnyIKjKkErS-nZKrZnJKOWqP",
     connections: "https://discord.com/api/webhooks/1478446076162871428/WVWHMDnrkao92i6XRQ-yrzcq2OY6V9r3FKiTyNKbFNXrVRQfDd9-qWoNDa7fHWTU_myc",
     bans:        "https://discord.com/api/webhooks/1493001432717066280/TPVsmk5x1r-nB4_2PgpBKuO8yMmYakHuQnqSTMpBCOkxBsqH2zmbKlG1I_sbBFQOFgjO",
 };

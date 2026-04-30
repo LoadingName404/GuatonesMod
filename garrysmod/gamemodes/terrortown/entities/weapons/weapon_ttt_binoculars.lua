@@ -35,7 +35,7 @@ SWEP.Secondary.ClipSize     = -1
 SWEP.Secondary.DefaultClip  = -1
 SWEP.Secondary.Automatic    = true
 SWEP.Secondary.Ammo         = "none"
-SWEP.Secondary.Delay        = 0.3
+SWEP.Secondary.Delay        = 0.2
 
 SWEP.Kind                   = WEAPON_EQUIP2
 SWEP.CanBuy                 = {ROLE_DETECTIVE} -- only detectives can buy
@@ -50,7 +50,7 @@ SWEP.ZoomLevels = {
    10
 }
 
-SWEP.ProcessingDelay       = 1
+SWEP.ProcessingDelay       = 5
 
 function SWEP:SetupDataTables()
    self:DTVar("Bool",  0, "processing")
@@ -230,9 +230,9 @@ if CLIENT then
    end
 
 
-   function SWEP:DrawWorldModel()
+   function SWEP:DrawWorldModel(flags)
       if not IsValid(self:GetOwner()) then
-         self:DrawModel()
+         self:DrawModel(flags)
       end
    end
 
