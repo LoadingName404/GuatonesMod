@@ -250,10 +250,7 @@ end
 
 
 function GM:PlayerSetModel(ply)
-   local mdl = player_manager.TranslatePlayerModel(ply:GetInfo("cl_playermodel"))
-   if not mdl or mdl == "" then
-      mdl = GAMEMODE.playermodel or "models/player/phoenix.mdl"
-   end
+   local mdl = GAMEMODE.playermodel or "models/player/phoenix.mdl"
    util.PrecacheModel(mdl)
    ply:SetModel(mdl)
 
