@@ -25,7 +25,7 @@ SWEP.Primary.Ammo          = "none"
 SWEP.Primary.ClipSize      = -1
 SWEP.Primary.DefaultClip   = -1
 SWEP.Primary.Automatic     = true
-SWEP.Primary.Delay         = 0.7
+SWEP.Primary.Delay         = 0.5
 SWEP.Primary.Cone          = 0.005
 SWEP.Primary.Sound         = Sound( "weapons/ar2/fire1.wav" )
 SWEP.Primary.SoundLevel    = 54
@@ -34,13 +34,14 @@ SWEP.Secondary.ClipSize    = -1
 SWEP.Secondary.DefaultClip = -1
 SWEP.Secondary.Automatic   = false
 SWEP.Secondary.Ammo        = "none"
-SWEP.Secondary.Delay       = 0.5
+SWEP.Secondary.Delay       = 1
 
 SWEP.NoSights              = true
 
 SWEP.Kind                  = WEAPON_EQUIP2
 SWEP.CanBuy                = {ROLE_TRAITOR, ROLE_DETECTIVE}
 SWEP.WeaponID              = AMMO_PUSH
+SWEP.LimitedStock           = true -- only buyable once
 
 SWEP.UseHands              = true
 SWEP.ViewModel             = "models/weapons/c_superphyscannon.mdl"
@@ -51,8 +52,8 @@ AccessorFuncDT(SWEP, "charge", "Charge")
 SWEP.IsCharging            = false
 SWEP.NextCharge            = 0
 
-local CHARGE_AMOUNT = 0.01
-local CHARGE_DELAY = 0.01
+local CHARGE_AMOUNT = 0.015
+local CHARGE_DELAY = 0
 
 local math = math
 
@@ -95,7 +96,7 @@ function SWEP:FirePulse(force_fwd, force_up)
    self:SendWeaponAnim(ACT_VM_IDLE)
 
    local cone = self.Primary.Cone or 0.1
-   local num = 6
+   local num = 7
 
    local bullet = {}
    bullet.Num        = num
