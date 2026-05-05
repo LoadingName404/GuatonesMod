@@ -371,9 +371,9 @@ function GM:PlayerCanHearPlayersVoice(listener, talker)
             end
         end
 
-        -- vivos y muertos NO escuchan spectators
+        -- espectadores se escuchan global para todos
         if talkerSpec then
-            return false, false
+            return true, false
         end
 
         -- vivos y muertos escuchan espacial
