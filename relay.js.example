@@ -11,6 +11,8 @@ const WEBHOOKS = {
     bans:        "https://discord.com/api/webhooks/URL_WEBHOOK",
 };
 
+const VPN_API_KEY = "PROXYCHECK_API_KEY";
+
 const STATE_FILES = { status: "./state_status.json" };
 const messageIds  = {};
 
@@ -23,6 +25,17 @@ for (const [key, file] of Object.entries(STATE_FILES)) {
 function saveMessageId(key, id) {
     if (STATE_FILES[key]) fs.writeFileSync(STATE_FILES[key], JSON.stringify({ id }));
 }
+
+// ─── VPN cache ─────────────────────────────────────────────────────────────
+
+const vpnCache = new Map(); // ip → { vpn: bool, pending: bool, ts: number }
+
+setInterval(() => {
+    const cutoff = Date.now() - 10 * 60 * 1000;
+    for (const [ip, entry] of vpnCache) {
+        if (entry.ts < cutoff) vpnCache.delete(ip);
+    }
+}, 5 * 60 * 1000);
 
 // ─── Discord sender ────────────────────────────────────────────────────────
 
@@ -98,6 +111,50 @@ function sendToDiscord(channel, payload, persistent = false) {
     req.on("error", err => console.error(`[Relay] Error POST "${channel}": ${err.message}`));
     req.write(data);
     req.end();
+}
+
+// ─── VPN check via proxycheck.io ───────────────────────────────────────────
+
+function checkProxyIO(ip, apiKey) {
+    return new Promise(resolve => {
+        const url = `https://proxycheck.io/v2/${ip}?vpn=1&asn=1${apiKey ? `&key=${apiKey}` : ""}`;
+        https.get(url, { headers: { "User-Agent": "GMod-Relay/1.0" } }, res => {
+            let body = "";
+            res.on("data", c => body += c);
+            res.on("end", () => {
+                try {
+                    const json = JSON.parse(body);
+                    const info = json[ip];
+                    resolve(!!info && (info.vpn === "yes" || info.type === "VPN"));
+                } catch { resolve(false); }
+            });
+        }).on("error", () => resolve(false));
+    });
+}
+
+function handleVPNRequest(type, data, res) {
+    if (type === "vpn_check") {
+        const { ip } = data;
+        if (ip && !vpnCache.has(ip)) {
+            vpnCache.set(ip, { pending: true, ts: Date.now() });
+            checkProxyIO(ip, VPN_API_KEY).then(isVPN => {
+                vpnCache.set(ip, { vpn: isVPN, pending: false, ts: Date.now() });
+                console.log(`[VPN] ${ip} → ${isVPN ? "VPN detectada" : "OK"}`);
+            });
+        }
+        res.writeHead(200); res.end("OK");
+
+    } else if (type === "vpn_query") {
+        const cached = vpnCache.get(data.ip);
+        if (!cached || cached.pending) {
+            res.writeHead(200); res.end(JSON.stringify({ status: "pending" }));
+        } else {
+            res.writeHead(200); res.end(JSON.stringify({ status: "ok", vpn: cached.vpn }));
+        }
+
+    } else {
+        res.writeHead(400); res.end(`Unknown VPN type: ${type}`);
+    }
 }
 
 // ─── Helpers de formateo ───────────────────────────────────────────────────
@@ -302,6 +359,12 @@ http.createServer((req, res) => {
         try {
             const { channel, type, data, payload, persistent } = JSON.parse(body);
             if (!channel) { res.writeHead(400); return res.end("Missing channel"); }
+
+            // VPN: canal propio, devuelve datos al caller (no va a Discord)
+            if (channel === "vpn") {
+                handleVPNRequest(type, data, res);
+                return;
+            }
 
             if (type !== undefined && data !== undefined) {
                 // Nuevo formato: Lua envía datos crudos, relay formatea
