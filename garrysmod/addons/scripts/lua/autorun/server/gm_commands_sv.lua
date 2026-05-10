@@ -195,6 +195,8 @@ local gmCommands = {
         "ttt_locational_voice 1",
         "ttt_postround_dm 1",
         "ttt_playercolor_mode 2",
+        "ttt_spec_prop_rechargetime 0.5",
+        "ttt_spec_prop_force 120",
 
         --ajustes de karma
         "ttt_karma 1",
@@ -301,6 +303,9 @@ local mapCommands = {
     eft_legoland_v1 = { "eft_scorelimit 1" },
     eft_oasis_v2    = { "eft_scorelimit 2" },
     eft_soccer_b4   = { "eft_scorelimit 7" },
+
+--Trouble in Terrorist Town
+    gm_oxxo = { "ttt_karma_low_amount 0" },
 
 --Universal Bullet Penetration
     ttt_teenroom_2025_los         = { "ubp_penetration_multiplier 0.1" },
