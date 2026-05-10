@@ -195,8 +195,6 @@ local gmCommands = {
         "ttt_locational_voice 1",
         "ttt_postround_dm 1",
         "ttt_playercolor_mode 2",
-        "ttt_spec_prop_rechargetime 0.5",
-        "ttt_spec_prop_force 120",
 
         --ajustes de karma
         "ttt_karma 1",
