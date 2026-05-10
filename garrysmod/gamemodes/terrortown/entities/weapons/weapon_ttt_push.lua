@@ -96,7 +96,7 @@ function SWEP:FirePulse(force_fwd, force_up)
    self:SendWeaponAnim(ACT_VM_IDLE)
 
    local cone = self.Primary.Cone or 0.1
-   local num = 7
+   local num = 10
 
    local bullet = {}
    bullet.Num        = num
