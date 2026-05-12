@@ -12,7 +12,7 @@ SWEP.UseHands = true
 SWEP.Primary.ClipSize = 1
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "GaussEnergy"
-SWEP.Primary.Delay = 1
+SWEP.Primary.Delay = 0.25
 SWEP.Primary.DefaultClip = 16
 
 SWEP.Secondary.ClipSize = 1
@@ -33,7 +33,7 @@ SWEP.NoPropThrowing = true
 SWEP.HitGesture = ACT_HL2MP_GESTURE_RANGE_ATTACK_MELEE
 SWEP.MissGesture = SWEP.HitGesture
 
-SWEP.HealStrength = 1
+SWEP.HealStrength = 1.5
 
 SWEP.NoHolsterOnCarry = true
 

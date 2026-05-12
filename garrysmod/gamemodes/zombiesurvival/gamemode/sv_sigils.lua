@@ -133,11 +133,17 @@ function GM:CreateSigils(secondtry, rearrange)
 
 			local ent = rearrange and sigs[i] or ents.Create("prop_obj_sigil")
 			if ent:IsValid() then
-				ent:SetPos(point)
-				if not rearrange then
-					ent:Spawn()
-				end
-				ent.NodePos = point
+			ent:SetPos(point)
+			if not rearrange then
+				ent:Spawn()
+			end
+			ent.NodePos = point
+			
+			-- Parche para que el juego lo reconozca como tienda
+			ent.IsArsenal = true 
+			function ent:GetTargetHealth() return self:GetMaxHealth() end -- Evita errores de UI
+			function ent:IsArsenal() return true end
+			ent.NearbyStatueRange = 256
 			end
 		end
 	end

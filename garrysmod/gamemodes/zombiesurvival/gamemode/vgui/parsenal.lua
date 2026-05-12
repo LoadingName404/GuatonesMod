@@ -3,7 +3,7 @@ local function pointslabelThink(self)
 	if self.m_LastPoints ~= points then
 		self.m_LastPoints = points
 
-		self:SetText("Puntos para invertir: "..points)
+		self:SetText("Points to spend: "..points)
 		self:SizeToContents()
 	end
 end
@@ -671,7 +671,7 @@ function GM:OpenArsenalMenu()
 	topspace:AlignTop(8)
 	topspace:CenterHorizontal()
 
-	local wsb = EasyButton(topspace, "Precios", 8, 4)
+	local wsb = EasyButton(topspace, "Worth Menu", 8, 4)
 	wsb:SetFont("ZSHUDFontSmaller")
 	wsb:SizeToContents()
 	wsb:AlignRight(8)

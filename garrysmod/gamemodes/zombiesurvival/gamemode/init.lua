@@ -1130,11 +1130,22 @@ function GM:SpawnBossZombie(bossplayer, silent, bossindex, triggerboss)
 	local curclass = bossplayer.DeathClass or bossplayer:GetZombieClass()
 	bossplayer:KillSilent()
 	bossplayer:SetZombieClass(bossindex)
-	bossplayer:DoHulls(bossindex, TEAM_UNDEAD)
-	bossplayer.DeathClass = nil
-	bossplayer:UnSpectateAndSpawn()
-	bossplayer.DeathClass = curclass
-	bossplayer.BossHealRemaining = 750
+    bossplayer:DoHulls(bossindex, TEAM_UNDEAD)
+    bossplayer.DeathClass = nil
+    
+    -- 1. Primero lo spawneamos (esto le pondrá los 1600 por defecto)
+    bossplayer:UnSpectateAndSpawn() 
+    
+    -- 2. AHORA sobreescribimos la vida una vez que ya está en el mapa
+    local num_humanos = #team.GetPlayers(TEAM_HUMAN)
+    local hp_dinamica = 1000 + (num_humanos * 200)
+    
+    bossplayer:SetMaxHealth(hp_dinamica)
+    bossplayer:SetHealth(hp_dinamica)
+    
+    -- 3. Seguimos con el resto
+    bossplayer.DeathClass = curclass
+    bossplayer.BossHealRemaining = 750
 
 	if not silent then
 		net.Start("zs_boss_spawned")
@@ -1371,10 +1382,10 @@ function GM:Think()
 					pl.OldWeaponToReload = nil
 				end
 
-				if pl:IsSkillActive(SKILL_STOWAGE) and self:GetWave() > 0 and time > (pl.NextResupplyUse or 0) then
+				if self:GetWave() > 0 and time > (pl.NextResupplyUse or 0) then
 					local stockpiling = pl:IsSkillActive(SKILL_STOCKPILE)
 
-					pl.NextResupplyUse = time + self.ResupplyBoxCooldown * (pl.ResupplyDelayMul or 1) * (stockpiling and 2.12 or 1)
+					pl.NextResupplyUse = time + 30 * (pl.ResupplyDelayMul or 1) * (stockpiling and 2.12 or 1)
 					pl.StowageCaches = (pl.StowageCaches or 0) + (stockpiling and 2 or 1)
 
 					net.Start("zs_nextresupplyuse")
@@ -1660,14 +1671,41 @@ local function RealMap(map)
 	return string.match(map, "(.+)%.bsp")
 end
 function GM:LoadNextMap()
-	if MapVote and MapVote.Start then
-		timer.Simple(5, function()
-			PMapVote.Start()
-		end)
-		return
+	-- Just in case.
+	timer.Simple(10, game.LoadNextMap)
+	timer.Simple(15, function() RunConsoleCommand("changelevel", game.GetMap()) end)
+
+	if file.Exists(GetConVar("mapcyclefile"):GetString(), "GAME") then
+		game.LoadNextMap()
+	else
+		local maps = file.Find("maps/zs_*.bsp", "GAME")
+		maps = table.Add(maps, file.Find("maps/ze_*.bsp", "GAME"))
+		maps = table.Add(maps, file.Find("maps/zm_*.bsp", "GAME"))
+		table.sort(maps)
+		if #maps > 0 then
+			local currentmap = game.GetMap()
+			for i, map in ipairs(maps) do
+				local lowermap = string.lower(map)
+				local realmap = RealMap(lowermap)
+				if realmap == currentmap then
+					if maps[i + 1] then
+						local nextmap = RealMap(maps[i + 1])
+						if nextmap then
+							RunConsoleCommand("changelevel", nextmap)
+						end
+					else
+						local nextmap = RealMap(maps[1])
+						if nextmap then
+							RunConsoleCommand("changelevel", nextmap)
+						end
+					end
+
+					break
+				end
+			end
+		end
 	end
 end
-
 
 function GM:PreRestartRound()
 	for _, pl in pairs(player.GetAll()) do

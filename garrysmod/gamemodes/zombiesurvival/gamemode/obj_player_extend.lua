@@ -237,10 +237,13 @@ function meta:NearArsenalCrate()
 	local arseents = {}
 	table.Add(arseents, ents.FindByClass("prop_arsenalcrate"))
 	table.Add(arseents, ents.FindByClass("status_arsenalpack"))
+	-- AGREGA ESTA LÍNEA AQUÍ ABAJO:
+	table.Add(arseents, ents.FindByClass("prop_obj_sigil"))
 
 	for _, ent in pairs(arseents) do
 		local nearest = ent:NearestPoint(pos)
-		if pos:DistToSqr(nearest) <= 10000 and (WorldVisible(pos, nearest) or self:TraceLine(100).Entity == ent) then -- 80^2
+		-- 10000 es la distancia al cuadrado (100 unidades)
+		if pos:DistToSqr(nearest) <= 10000 and (WorldVisible(pos, nearest) or self:TraceLine(100).Entity == ent) then
 			return true
 		end
 	end

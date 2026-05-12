@@ -45,13 +45,32 @@ function ENT:Touch(ent)
 end
 
 function ENT:StartTouch(ent)
-	if self.On and ent:IsPlayer() and ent:Alive() and ent:Team() == TEAM_HUMAN and not ent.ArsenalZone then
-		self:Enter(ent)
-	end
+    if self.On and ent:IsPlayer() and ent:Alive() and ent:Team() == TEAM_HUMAN and not ent.ArsenalZone then
+        self:Enter(ent)
+    end
 end
 
 function ENT:EndTouch(ent)
-	if ent:IsPlayer() and ent.ArsenalZone == self then
-		self:Leave(ent)
+    if ent:IsPlayer() and ent.ArsenalZone == self then
+        self:Leave(ent)
+    end
+end -- <--- ESTE CIERRE ES MUY IMPORTANTE
+
+-- EL PARCHE VA AQUÍ AFUERA, AL FINAL DEL ARCHIVO
+local ply = debug.getregistry().Player
+local oldNear = ply.NearArsenal
+
+function ply:NearArsenal()
+    -- Si ya está en una zona normal (caja), le permite comprar
+    if self.ArsenalZone or (oldNear and oldNear(self)) then return true end
+
+    -- Si no, revisa si hay un Sigilo cerca (distancia de 256 unidades)
+    for _, ent in pairs(ents.FindByClass("prop_obj_sigil")) do
+        if self:GetPos():DistToSqr(ent:GetPos()) <= 65536 then 
+            return true
+        end
+    end
+
+    return false
 	end
 end
