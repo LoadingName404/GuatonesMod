@@ -12,7 +12,7 @@ SWEP.UseHands = true
 SWEP.Primary.ClipSize = 1
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "GaussEnergy"
-SWEP.Primary.Delay = 0.25
+SWEP.Primary.Delay = 0.75
 SWEP.Primary.DefaultClip = 16
 
 SWEP.Secondary.ClipSize = 1
@@ -21,7 +21,7 @@ SWEP.Secondary.Ammo = "dummy"
 
 --SWEP.MeleeDamage = 35 -- Reduced due to instant swing speed
 SWEP.MeleeDamage = 15
-SWEP.MeleeRange = 50
+SWEP.MeleeRange = 55
 SWEP.MeleeSize = 0.875
 
 SWEP.MaxStock = 5

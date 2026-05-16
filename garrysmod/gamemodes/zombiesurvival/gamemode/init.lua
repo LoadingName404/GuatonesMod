@@ -1382,10 +1382,10 @@ function GM:Think()
 					pl.OldWeaponToReload = nil
 				end
 
-				if self:GetWave() > 0 and time > (pl.NextResupplyUse or 0) then
+				if pl:IsSkillActive(SKILL_STOWAGE) and self:GetWave() > 0 and time > (pl.NextResupplyUse or 0) then
 					local stockpiling = pl:IsSkillActive(SKILL_STOCKPILE)
 
-					pl.NextResupplyUse = time + 30 * (pl.ResupplyDelayMul or 1) * (stockpiling and 2.12 or 1)
+					pl.NextResupplyUse = time + self.ResupplyBoxCooldown * (pl.ResupplyDelayMul or 1) * (stockpiling and 2.12 or 1)
 					pl.StowageCaches = (pl.StowageCaches or 0) + (stockpiling and 2 or 1)
 
 					net.Start("zs_nextresupplyuse")

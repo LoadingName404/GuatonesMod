@@ -87,8 +87,8 @@ vector_tiny = Vector(0.001, 0.001, 0.001)
 
 -- ogg/mp3 still doesn't work with SoundDuration() function
 GM.SoundDuration = {
-	["zombiesurvival/music_win2.ogg"] = 33.149,
-	["zombiesurvival/music_lose2.ogg"] = 45.714,
+	["zombiesurvival/music_win.ogg"] = 33.149,
+	["zombiesurvival/music_lose.ogg"] = 45.714,
 	["zombiesurvival/lasthuman.ogg"] = 120.503,
 
 	["zombiesurvival/beats/defaulthuman/1.ogg"] = 7.111,
