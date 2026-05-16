@@ -15,8 +15,8 @@ end)
 -- Player Models
 ---------------------------------------------------------------------------]]
 if CLIENT then
-	CreateConVar( "cl_playerskin", "1", { FCVAR_ARCHIVE, FCVAR_USERINFO, FCVAR_DONTRECORD }, "The skin to use, if the model has any" )
-	CreateConVar( "cl_playerbodygroups", "1", { FCVAR_ARCHIVE, FCVAR_USERINFO, FCVAR_DONTRECORD }, "The bodygroups to use, if the model has any" )
+	CreateConVar( "cl_playerskin", "0", { FCVAR_ARCHIVE, FCVAR_USERINFO, FCVAR_DONTRECORD }, "The skin to use, if the model has any" )
+	CreateConVar( "cl_playerbodygroups", "0", { FCVAR_ARCHIVE, FCVAR_USERINFO, FCVAR_DONTRECORD }, "The bodygroups to use, if the model has any" )
 end
 
 if SERVER then
@@ -119,7 +119,7 @@ function PLAYER:CanRespawn()
 	return GAMEMODE.RoundState < 2 or self:IsSeeker()
 end
 
-if SERVER then
+if SERVER then 
 	util.AddNetworkString("drs_respawn")
 	net.Receive("drs_respawn", function(len, ply)
 		if ply:CanRespawn() then ply:Spawn() end
@@ -130,26 +130,4 @@ else
 		net.Start("drs_respawn")
 		net.SendToServer()
 	end
-end
-
---[[-------------------------------------------------------------------------
--- Voice Chat
----------------------------------------------------------------------------]]
-
--- Mismo equipo: global. Equipo distinto: espacial. Fin de ronda: todos global.
-function GM:PlayerCanHearPlayersVoice(listener, talker)
-	if not IsValid(listener) or not IsValid(talker) then
-		return false, false
-	end
-
-	-- Fin de ronda: todos se escuchan en global
-	if GAMEMODE.RoundState == ROUND_POSTROUND then
-		return true, false
-	end
-
-	if listener:Team() == talker:Team() then
-		return true, false -- mismo equipo, global
-	end
-
-	return true, true -- equipo contrario, espacial
 end

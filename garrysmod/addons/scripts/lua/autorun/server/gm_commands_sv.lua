@@ -13,7 +13,7 @@ local alreadyApplied = false
 local gmCommands = {
 
     cinema_modded = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 0",
@@ -25,7 +25,7 @@ local gmCommands = {
     },
 
     deathrun = {
-        "gib_aq_enable 1",
+        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",
@@ -42,7 +42,7 @@ local gmCommands = {
     },
 
     driveandseek = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "dph_sv_dynamicheight 0",
         "push_enabled 0",
@@ -59,7 +59,7 @@ local gmCommands = {
     },
 
     extremefootballthrowdown = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "dph_sv_dynamicheight 0",
         "push_enabled 1",
@@ -74,7 +74,7 @@ local gmCommands = {
     },
 
     hideandseek = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",
@@ -88,7 +88,7 @@ local gmCommands = {
     },
 
     hlrally = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 0",
@@ -102,7 +102,7 @@ local gmCommands = {
     },
 
     melonbomber = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "dph_sv_dynamicheight 0",
         "push_enabled 0",
@@ -116,7 +116,7 @@ local gmCommands = {
     },
 
     murder = {
-        "gib_aq_enable 1",
+        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -131,7 +131,7 @@ local gmCommands = {
     },
 
     prop_hunt = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 0",
         "mf_enabled 1",
@@ -145,7 +145,7 @@ local gmCommands = {
     },
 
     sandbox = {
-        "gib_aq_enable 1",
+        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -162,7 +162,7 @@ local gmCommands = {
     },
 
     stopitslender = {
-        "gib_aq_enable 1",
+        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 0",
@@ -176,7 +176,7 @@ local gmCommands = {
     },
 
     terrortown = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -220,7 +220,7 @@ local gmCommands = {
 
     thehidden = {
         --ajustes generales
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",
@@ -235,7 +235,7 @@ local gmCommands = {
 
     trashcompactor = {
         --ajustes generales
-        "gib_aq_enable 1",
+        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -253,7 +253,7 @@ local gmCommands = {
 
     youtoucheditlast = {
         --ajustes generales
-        "gib_aq_enable 1",
+        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -273,7 +273,7 @@ local gmCommands = {
     },
 
     zombiesurvival = {
-        "gib_aq_enable 0",
+        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",

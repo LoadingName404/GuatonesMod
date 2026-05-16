@@ -119,7 +119,10 @@ end
 local toggleperspective_setting = GetConVar("drs_firstperson")
 
 function GM:VehicleMove(ply, vehicle, mv)
-    -- Cámara manejada en cl_camera.lua
+	-- Allow toggling of third person mode ONLY if the convar is 2 or higher
+	if mv:KeyPressed(IN_WALK) and (toggleperspective_setting:GetInt() > 1) then
+		vehicle:SetThirdPersonMode(not vehicle:GetThirdPersonMode())
+	end
 end
 
 if SERVER then
