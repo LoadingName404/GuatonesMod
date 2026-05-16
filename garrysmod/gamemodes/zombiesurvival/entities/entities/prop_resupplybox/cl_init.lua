@@ -1,11 +1,20 @@
 INC_CLIENT()
 
-function ENT:Initialize()
-	self:DrawShadow(false)
-	self:SetModelScale(0.35, 0)
+ENT.Dinged = true
 
-	self:SetRenderBounds(Vector(-26, -26, -26), Vector(26, 26, 45))
+function ENT:Initialize()
+	self:SetRenderBounds(Vector(-72, -72, -72), Vector(72, 72, 128))
 end
+
+function ENT:SetObjectHealth(health)
+	self:SetDTFloat(0, health)
+end
+
+local vOffset = Vector(16, 0, 0)
+local vOffset2 = Vector(-16, 0, 0)
+local aOffset = Angle(0, 90, 90)
+local aOffset2 = Angle(0, 270, 90)
+local vOffsetEE = Vector(-15, 0, 8)
 
 function ENT:Think()
 	if MySelf:IsValid() and MySelf:Team() == TEAM_HUMAN then
@@ -25,41 +34,57 @@ function ENT:Think()
 	return true
 end
 
+function ENT:RenderInfo(pos, ang, owner)
+	cam.Start3D2D(pos, ang, 0.075)
+		draw.SimpleText(translate.Get("resupply_box"), "ZS3D2DFont2", 0, -130, (MySelf.NextUse or 0) <= CurTime() and COLOR_GREEN or COLOR_DARKRED, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+
+		local caches = MySelf.Stowage and MySelf.StowageCaches
+
+		local timeremain = math.ceil(math.max(0, (MySelf.NextUse or 0) - CurTime()))
+		if MySelf.NextUse then
+			draw.SimpleText(timeremain > 0 and timeremain or translate.Get("ready"), "ZS3D2DFont2", 0, -60, (MySelf.NextUse or 0) <= CurTime() and COLOR_GREEN or COLOR_DARKRED, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		end
+		if caches then
+			draw.SimpleText(caches .. " Uses Left", "ZS3D2DFont2Small", 0, 0, caches > 0 and COLOR_GREEN or COLOR_DARKRED, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+		end
+
+		self:Draw3DHealthBar(math.Clamp(self:GetObjectHealth() / self:GetMaxObjectHealth(), 0, 1), nil, 190)
+
+		if owner:IsValid() and owner:IsPlayer() then
+			draw.SimpleText("("..owner:ClippedName()..")", "ZS3D2DFont2Small", 0, 30, owner == MySelf and COLOR_LBLUE or COLOR_GRAY, TEXT_ALIGN_CENTER)
+		end
+
+		if MySelf:Team() == TEAM_HUMAN then
+			local ammotype = GAMEMODE.CachedResupplyAmmoType
+			ammotype = GAMEMODE.AmmoNames[ammotype] or ammotype
+
+			draw.SimpleText("["..ammotype.."]", "ZS3D2DFont2Smaller", 0, 70, COLOR_GRAY, TEXT_ALIGN_CENTER)
+		end
+	cam.End3D2D()
+end
+
 function ENT:Draw()
-	local owner = self:GetOwner()
-	if not owner:IsValid() or owner == MySelf and not owner:ShouldDrawLocalPlayer() then return end
-
-	local wep = owner:GetActiveWeapon()
-	if wep:IsValid() and wep:GetClass() == "weapon_zs_t_resupplypack" then return end
-
-	local boneid = owner:LookupBone("ValveBiped.Bip01_Spine2")
-	if not boneid or boneid <= 0 then return end
-
-	local bonepos, boneang = owner:GetBonePositionMatrixed(boneid)
-
-	self:SetPos(bonepos + boneang:Forward() + boneang:Right() * 6)
-	boneang:RotateAroundAxis(boneang:Right(), 270)
-	boneang:RotateAroundAxis(boneang:Forward(), 90)
-	self:SetAngles(boneang)
-
-	local shadowman = owner.ShadowMan
-	local hidepacks = not GAMEMODE.HidePacks
-
-	if hidepacks and shadowman then
-		render.SetBlend(0)
-	end
-
 	self:DrawModel()
 
-	if hidepacks and shadowman then
-		render.SetBlend(1)
-	end
+	if not MySelf:IsValid() or MySelf:Team() ~= TEAM_HUMAN then return end
 
-	if not hidepacks or not shadowman then
-		local w, h = 420, 200
-		cam.Start3D2D(self:LocalToWorld(Vector(0, 0, self:OBBMaxs().z)), self:GetAngles(), 0.025)
-			draw.RoundedBox(64, w * -0.5, h * -0.5, w, h, color_black_alpha120)
-			draw.SimpleText(translate.Get("resupply_box"), "ZS3D2DFont2", 0, 0, (MySelf.NextUse or 0) <= CurTime() and COLOR_GREEN or COLOR_DARKRED, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-		cam.End3D2D()
-	end
+	local owner = self:GetObjectOwner()
+	local ang = self:LocalToWorldAngles(aOffset)
+
+	self:RenderInfo(self:LocalToWorld(vOffset), ang, owner)
+	self:RenderInfo(self:LocalToWorld(vOffset2), self:LocalToWorldAngles(aOffset2), owner)
+
+	cam.Start3D2D(self:LocalToWorld(vOffsetEE), ang, 0.01)
+
+		draw.SimpleText("ur a faget", "ZS3D2DFont2", 0, 0, color_white, TEXT_ALIGN_CENTER)
+
+	cam.End3D2D()
 end
+
+net.Receive("zs_nextresupplyuse", function(length)
+	MySelf.NextUse = net.ReadFloat()
+end)
+
+net.Receive("zs_stowagecaches", function(length)
+	MySelf.StowageCaches = net.ReadInt(8)
+end)
