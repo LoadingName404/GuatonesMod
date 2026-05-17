@@ -22,16 +22,18 @@ SWEP.Base                  = "weapon_tttbase"
 
 -- if I run out of ammo types, this weapon is one I could move to a custom ammo
 -- handling strategy, because you never need to pick up ammo for it
-SWEP.Primary.Ammo          = "AR2AltFire"
+SWEP.Primary.Ammo          = "AlyxGun"
 SWEP.Primary.Recoil        = 4
-SWEP.Primary.Damage        = 7
-SWEP.Primary.Delay         = 1.0
+SWEP.Primary.Damage        = 10
+SWEP.Primary.Delay         = 1
 SWEP.Primary.Cone          = 0.01
-SWEP.Primary.ClipSize      = 4
+SWEP.Primary.ClipSize      = 6
 SWEP.Primary.Automatic     = false
-SWEP.Primary.DefaultClip   = 4
-SWEP.Primary.ClipMax       = 4
-SWEP.Primary.Sound         = Sound( "Weapon_USP.SilencedShot" )
+SWEP.Primary.DefaultClip   = 6
+SWEP.Primary.ClipMax       = 6
+SWEP.Primary.Sound         = Sound( "Weapon_FlareGun.Single" )
+
+SWEP.AmmoEnt               = "item_ammo_revolver_ttt"
 
 SWEP.Kind                  = WEAPON_EQUIP
 SWEP.CanBuy                = {ROLE_TRAITOR} -- only traitors can buy
@@ -128,7 +130,7 @@ function IgniteTarget(att, path, dmginfo)
 
    if SERVER then
 
-      local dur = ent:IsPlayer() and 5 or 10
+      local dur = ent:IsPlayer() and 7 or 10
 
       -- disallow if prep or post round
       if ent:IsPlayer() and (not GAMEMODE:AllowPVP()) then return end
