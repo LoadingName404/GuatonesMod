@@ -50,7 +50,7 @@ SWEP.ZoomLevels = {
    10
 }
 
-SWEP.ProcessingDelay       = 5
+SWEP.ProcessingDelay       = 1
 
 function SWEP:SetupDataTables()
    self:DTVar("Bool",  0, "processing")
