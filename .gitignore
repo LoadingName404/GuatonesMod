@@ -11,6 +11,7 @@
 
 # Archivos especificos
 !garrysmod/data/
+!garrysmod/data/d3bot/
 !garrysmod/data/murder/
 !garrysmod/data/murder/bystander_name_parts.txt
 !relay.js.example
@@ -23,6 +24,7 @@
 !garrysmod/addons/**/*
 !garrysmod/lua/**/*
 !garrysmod/cfg/**/*
+!garrysmod/data/d3bot/**/*
 
 # Archivos criticos
 
