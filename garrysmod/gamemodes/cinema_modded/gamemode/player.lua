@@ -168,9 +168,20 @@ end
    Name: gamemode:GetFallDamage()
 		return amount of damage to do due to fall
 -----------------------------------------------------------]]
+local mp_falldamage = GetConVar( "mp_falldamage" )
+
 function GM:GetFallDamage( ply, flFallSpeed )
 
-	return 0
+	if not self.IsSandboxDerived then
+		return 0
+	end
+
+	-- From "gamemodes/base/gamemode/player.lua#765"
+	if ( mp_falldamage:GetBool() ) then -- realistic fall damage is on
+		return ( flFallSpeed - 526.5 ) * ( 100 / 396 ) -- the Source SDK value
+	end
+
+	return 10
 
 end
 
@@ -181,18 +192,16 @@ end
 function GM:PlayerCanSeePlayersChat( strText, bTeamOnly, pListener, pSpeaker )
 
 	-- Console 'say' command
-	if not IsValid(pSpeaker) then
+	if not IsValid( pSpeaker ) then
 		return true
 	end
 
-	-- Local chat functions as global chat in Cinema
+	-- Team chat will only boardcast to players in the same location
 	if bTeamOnly then
-		return true
+		return pSpeaker:GetLocation() == pListener:GetLocation()
 	end
 
-	-- Players should only receive chat messages from users in the same
-	-- theater if it wasn't global.
-	return pSpeaker:GetTheater() == pListener:GetTheater()
+	return true
 
 end
 

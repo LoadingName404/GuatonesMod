@@ -29,9 +29,9 @@ function GM:OnPlayerChat( player, strText, bTeamOnly, bPlayerIsDead )
 		table.insert( tab, "*DEAD* " )
 	end
 
-	if ( bTeamOnly ) then
+	if ( bTeamOnly and IsValid(player) ) then
 		table.insert( tab, Color( 123, 32, 29 ) )
-		table.insert( tab, "(GLOBAL) " )
+		table.insert( tab, "[" .. player:GetLocationName() .. "] " )
 	end
 
 	if ( IsValid( player ) ) then
@@ -55,6 +55,9 @@ end
 		  the player is allowed to noclip, false to block
 -----------------------------------------------------------]]
 function GM:PlayerNoClip( pl, on )
+
+	-- Allow admin to noclip
+	if pl:IsAdmin() then return true end
 
 	if GetConVar( "sv_cheats" ):GetInt() > 0 then return true end
 
