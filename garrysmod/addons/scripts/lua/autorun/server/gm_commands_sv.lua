@@ -280,7 +280,7 @@ local gmCommands = {
         "mf_mindamage 50",
         "mf_maxdamage 100",
         "vault_enabled 1",
-        "proximity_enabled 1",
+        "proximity_enabled 0",
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
