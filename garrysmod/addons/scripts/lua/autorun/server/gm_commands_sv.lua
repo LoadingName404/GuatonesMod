@@ -304,6 +304,7 @@ local mapCommands = {
 
 --Trouble in Terrorist Town
     gm_oxxo_redux = { "ttt_karma_low_amount 0" },
+    ttt_aircraft_v3 = { "ttt_spec_prop_force 110" },
 
 --Universal Bullet Penetration
     ttt_teenroom_2025_los         = { "ubp_penetration_multiplier 0.1" },
