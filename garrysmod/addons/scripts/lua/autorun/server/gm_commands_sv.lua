@@ -285,8 +285,9 @@ local gmCommands = {
         "proximity_deadtalk 1",
         "sv_gravity 600",
         "sv_airaccelerate 10",
-        "zs_roundlimit 7",
+        "zs_roundlimit 4",
         "zs_timelimit 30",
+        "botmod 100",
     },
 }
 

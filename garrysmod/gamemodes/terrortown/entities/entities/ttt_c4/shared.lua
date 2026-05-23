@@ -23,7 +23,7 @@ if CLIENT then
 end
 
 C4_WIRE_COUNT   = 6
-C4_MINIMUM_TIME = 45
+C4_MINIMUM_TIME = 0
 C4_MAXIMUM_TIME = 600
 
 ENT.Type = "anim"
@@ -159,6 +159,8 @@ function ENT:WeldToGround(state)
 end
 
 function ENT:SphereDamage(dmgowner, center, radius)
+   if radius <= 0 then return end
+
    -- It seems intuitive to use FindInSphere here, but that will find all ents
    -- in the radius, whereas there exist only ~16 players. Hence it is more
    -- efficient to cycle through all those players and do a Lua-side distance
@@ -166,6 +168,10 @@ function ENT:SphereDamage(dmgowner, center, radius)
 
    local r = radius ^ 2 -- square so we can compare with dot product directly
 
+   -- full damage zone is 65% of radius, falloff in the remaining 35%
+   local inner = radius * 0.65
+   local falloff = radius - inner
+   local coeff = 125 / (falloff ^ 2)
 
    -- pre-declare to avoid realloc
    local d = 0.0
@@ -179,9 +185,8 @@ function ENT:SphereDamage(dmgowner, center, radius)
          d = diff:Dot(diff)
 
          if d < r then
-            -- deadly up to a certain range, then a quick falloff within 100 units
-            d = math.max(0, math.sqrt(d) - 490)
-            dmg = -0.01 * (d^2) + 125
+            d = math.max(0, math.sqrt(d) - inner)
+            dmg = math.max(0, -coeff * (d ^ 2) + 125)
 
             local dmginfo = DamageInfo()
             dmginfo:SetDamage(dmg)
@@ -219,26 +224,21 @@ function ENT:Explode(tr)
       local dmgowner = self:GetThrower()
       dmgowner = IsValid(dmgowner) and dmgowner or self
 
-      local r_inner = 750
-      local r_outer = self:GetRadius()
-
-      if self.DisarmCausedExplosion then
-         r_inner = r_inner / 2.5
-         r_outer = r_outer / 2.5
-      end
+      -- radius = (5461/600) units per second armed, reaching 5461 at 600s (10 min)
+      local elapsed = CurTime() - self:GetArmTime()
+      local radius = elapsed * (5461 / 600)
 
       -- damage through walls
-      self:SphereDamage(dmgowner, pos, r_inner)
+      self:SphereDamage(dmgowner, pos, radius)
 
       -- explosion damage
-      util.BlastDamage(self, dmgowner, pos, r_outer, self:GetDmg())
+      util.BlastDamage(self, dmgowner, pos, radius, self:GetDmg())
 
       local effect = EffectData()
       effect:SetStart(pos)
       effect:SetOrigin(pos)
-      -- these don't have much effect with the default Explosion
-      effect:SetScale(r_outer)
-      effect:SetRadius(r_outer)
+      effect:SetScale(radius)
+      effect:SetRadius(radius)
       effect:SetMagnitude(self:GetDmg())
 
       if tr.Fraction != 1.0 then
@@ -255,7 +255,7 @@ function ENT:Explode(tr)
       local phexp = ents.Create("env_physexplosion")
       phexp:SetPos(pos)
       phexp:SetKeyValue("magnitude", self:GetDmg())
-      phexp:SetKeyValue("radius", r_outer)
+      phexp:SetKeyValue("radius", radius)
       phexp:SetKeyValue("spawnflags", "19")
       phexp:Spawn()
       phexp:Fire("Explode")

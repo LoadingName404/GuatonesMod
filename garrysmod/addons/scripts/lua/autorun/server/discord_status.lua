@@ -25,16 +25,22 @@ local function SendStatus(offline)
     })
 end
 
+-- Debounce: timer.Create con el mismo nombre reemplaza el timer existente,
+-- así múltiples joins/disconnects seguidos generan un solo envío.
+local function SendStatusDebounced()
+    timer.Create("DiscordStatusDebounce", 3, 1, function() SendStatus(false) end)
+end
+
 hook.Add("Initialize", "Discord_ServerStart", function()
     timer.Simple(3, function() SendStatus(false) end)
 end)
 
 hook.Add("PlayerInitialSpawn", "Discord_PlayerJoin", function()
-    timer.Simple(2, function() SendStatus(false) end)
+    SendStatusDebounced()
 end)
 
 hook.Add("PlayerDisconnected", "Discord_PlayerLeave", function()
-    timer.Simple(0, function() SendStatus(false) end)
+    SendStatusDebounced()
 end)
 
 hook.Add("ShutDown", "Discord_ServerStop", function()

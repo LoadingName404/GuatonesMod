@@ -2,7 +2,7 @@
 
 include("shared.lua")
 
-local starttime = C4_MINIMUM_TIME
+local starttime = 45
 
 local beep = Sound("weapons/c4/c4_click.wav")
 

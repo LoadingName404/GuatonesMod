@@ -4099,6 +4099,9 @@ function GM:PlayerSpawn(pl)
 			pl:SetDTInt(DT_PLAYER_INT_VOICESET, VOICESET_MALE)
 		end
 
+		-- Deja que Pointshop2 aplique el modelo equipado por el jugador (si tiene uno).
+		hook.Run("PlayerSetModel", pl)
+
 		--pl.HumanSpeedAdder = nil
 
 		pl:SetNoTarget(false)
@@ -4508,5 +4511,13 @@ net.Receive("zs_nestspec", function(len, sender)
 	if nest:IsValid() then
 		sender:Spectate(OBS_MODE_CHASE)
 		sender:SpectateEntity(nest)
+	end
+end)
+
+-- Evita que Pointshop2 aplique playermodels a jugadores zombie,
+-- ya que el gamemode asigna modelos de clase fijos para el equipo no-muerto.
+hook.Add("PS2_PlayermodelShouldShow", "ZS_BlockZombiePlayermodels", function(ply)
+	if ply:Team() == TEAM_UNDEAD then
+		return false
 	end
 end)
