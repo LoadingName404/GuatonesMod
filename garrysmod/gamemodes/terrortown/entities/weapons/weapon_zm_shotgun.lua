@@ -21,9 +21,9 @@ SWEP.Kind                  = WEAPON_HEAVY
 SWEP.WeaponID              = AMMO_SHOTGUN
 
 SWEP.Primary.Ammo          = "Buckshot"
-SWEP.Primary.Damage        = 9
-SWEP.Primary.Cone          = 0.0325
-SWEP.Primary.Delay         = 0.25
+SWEP.Primary.Damage        = 6.1
+SWEP.Primary.Cone          = 0.0325 
+SWEP.Primary.Delay         = 0.35
 SWEP.Primary.ClipSize      = 7
 SWEP.Primary.ClipMax       = 28
 SWEP.Primary.DefaultClip   = 7
@@ -164,12 +164,12 @@ function SWEP:GetHeadshotMultiplier(victim, dmginfo)
    if not IsValid(att) then return 3 end
 
    local dist = victim:GetPos():Distance(att:GetPos())
-   local d = math.max(0, dist - 140)
+   local d = math.max(0, dist - 150)
 
    -- Decay from 2 to 1 slowly as distance increases. Note that this used to be
    -- 3+, but at that time shotgun bullets were treated like in HL2 where half
    -- of them were hull traces that could not headshot.
-   return 1 + math.max(0, (1.0 - 0.002 * (d ^ 1.25)))
+   return 1 + math.max(0, (0.9 - 0.002 * (d ^ 1.25)))
 end
 
 function SWEP:SecondaryAttack()
