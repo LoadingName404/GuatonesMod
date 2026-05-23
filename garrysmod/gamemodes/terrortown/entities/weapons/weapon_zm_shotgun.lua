@@ -21,14 +21,14 @@ SWEP.Kind                  = WEAPON_HEAVY
 SWEP.WeaponID              = AMMO_SHOTGUN
 
 SWEP.Primary.Ammo          = "Buckshot"
-SWEP.Primary.Damage        = 11
-SWEP.Primary.Cone          = 0.082
-SWEP.Primary.Delay         = 0.8
-SWEP.Primary.ClipSize      = 8
-SWEP.Primary.ClipMax       = 24
-SWEP.Primary.DefaultClip   = 8
+SWEP.Primary.Damage        = 14
+SWEP.Primary.Cone          = 0.0325
+SWEP.Primary.Delay         = 0.25
+SWEP.Primary.ClipSize      = 7
+SWEP.Primary.ClipMax       = 28
+SWEP.Primary.DefaultClip   = 7
 SWEP.Primary.Automatic     = true
-SWEP.Primary.NumShots      = 8
+SWEP.Primary.NumShots      = 6
 SWEP.Primary.Sound         = Sound( "Weapon_XM1014.Single" )
 SWEP.Primary.Recoil        = 7
 

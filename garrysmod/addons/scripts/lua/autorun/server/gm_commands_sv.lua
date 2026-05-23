@@ -277,6 +277,7 @@ local gmCommands = {
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",
+        "mf_doorrespawn 0",
         "mf_mindamage 50",
         "mf_maxdamage 100",
         "vault_enabled 1",

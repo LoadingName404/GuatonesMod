@@ -448,7 +448,7 @@ munición estándar.
 Las víctimas no gritarán al morir.]]
 
 -- Newton launcher
-L.newton_name     = "Lanzador de neutonio"
+L.newton_name     = "Newton Launcher"
 
 L.newton_desc     = [[
 Empuja a la gente desde una distancia
@@ -519,14 +519,14 @@ L.magnet_name     = "Magnetopalo"
 L.magnet_help     = "{primaryfire} para adjuntar un objeto al suelo."
 
 -- Grenades and misc
-L.grenade_smoke   = "Granada de humo"
-L.grenade_fire    = "Granada incendiaria"
+L.grenade_smoke   = "Granada de Humo"
+L.grenade_fire    = "Granada Incendiaria"
 
-L.unarmed_name    = "Sin nada"
+L.unarmed_name    = "Desarmado"
 L.crowbar_name    = "Palanca"
-L.pistol_name     = "Pistola"
-L.rifle_name      = "Rifle"
-L.shotgun_name    = "Escopeta"
+L.pistol_name     = "Five-SeveN"
+L.rifle_name      = "Schmidt Scout"
+L.shotgun_name    = "XM1014"
 
 -- Teleporter
 L.tele_name       = "Teleportador"
@@ -566,8 +566,8 @@ L.ammo_gravity    = "Munición de poltergeist"
 -- Round status
 L.round_wait   = "Esperando"
 L.round_prep   = "Preparando"
-L.round_active = "En progreso"
-L.round_post   = "Ronda acabada"
+L.round_active = "En Progreso"
+L.round_post   = "Ronda Acabada"
 
 -- Health, ammo and time area
 L.overtime     = "PRÓRROGA"

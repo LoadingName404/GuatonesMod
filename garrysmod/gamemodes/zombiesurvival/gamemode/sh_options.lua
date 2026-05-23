@@ -40,22 +40,22 @@ ITEMSUBCAT_TRINKETS_SUPPORT = 5
 ITEMSUBCAT_TRINKETS_SPECIAL = 6
 
 GM.ItemCategories = {
-	[ITEMCAT_GUNS] = "Guns",
-	[ITEMCAT_AMMO] = "Ammunition",
-	[ITEMCAT_MELEE] = "Melee",
-	[ITEMCAT_TOOLS] = "Tools",
-	[ITEMCAT_DEPLOYABLES] = "Deployables",
-	[ITEMCAT_TRINKETS] = "Trinkets",
-	[ITEMCAT_OTHER] = "Other"
+	[ITEMCAT_GUNS] = "Armas",
+	[ITEMCAT_AMMO] = "Munición",
+	[ITEMCAT_MELEE] = "Cuerpo a cuerpo",
+	[ITEMCAT_TOOLS] = "Herramientas",
+	[ITEMCAT_DEPLOYABLES] = "Desplegables",
+	[ITEMCAT_TRINKETS] = "Mejoras",
+	[ITEMCAT_OTHER] = "Otros"
 }
 
 GM.ItemSubCategories = {
-	[ITEMSUBCAT_TRINKETS_DEFENSIVE] = "Defensive",
-	[ITEMSUBCAT_TRINKETS_OFFENSIVE] = "Offensive",
-	[ITEMSUBCAT_TRINKETS_MELEE] = "Melee",
-	[ITEMSUBCAT_TRINKETS_PERFORMANCE] = "Performance",
-	[ITEMSUBCAT_TRINKETS_SUPPORT] = "Support",
-	[ITEMSUBCAT_TRINKETS_SPECIAL] = "Special"
+	[ITEMSUBCAT_TRINKETS_DEFENSIVE] = "Defensivas",
+	[ITEMSUBCAT_TRINKETS_OFFENSIVE] = "Ofensivas",
+	[ITEMSUBCAT_TRINKETS_MELEE] = "Cuerpo a cuerpo",
+	[ITEMSUBCAT_TRINKETS_PERFORMANCE] = "Rendimiento",
+	[ITEMSUBCAT_TRINKETS_SUPPORT] = "Soporte",
+	[ITEMSUBCAT_TRINKETS_SPECIAL] = "Especiales"
 }
 
 --[[
