@@ -3,12 +3,12 @@ include("registry.lua")
 -- These are inverse functions of eachother!
 function GM:LevelForXP(xp)
 	--return math.floor(1 + 1 * math.sqrt(xp))
-	return math.floor(1 + 2 * math.sqrt(xp))
+	return math.floor(1 + 0.35 * math.sqrt(xp))
 end
 
 function GM:XPForLevel(level)
 	--return level * level - 2 * level + 1
-	return 0.5 * level * level - 1 * level + 0.5
+	return 3.5 * level * level - 8 * level + 4
 end
 
 function GM:ProgressForXP(xp)
