@@ -21,7 +21,7 @@ SWEP.Kind                  = WEAPON_HEAVY
 SWEP.WeaponID              = AMMO_SHOTGUN
 
 SWEP.Primary.Ammo          = "Buckshot"
-SWEP.Primary.Damage        = 14
+SWEP.Primary.Damage        = 11
 SWEP.Primary.Cone          = 0.0325
 SWEP.Primary.Delay         = 0.25
 SWEP.Primary.ClipSize      = 7
