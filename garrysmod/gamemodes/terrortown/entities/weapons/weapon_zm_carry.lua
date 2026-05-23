@@ -12,16 +12,16 @@ if CLIENT then
 
    SWEP.DrawCrosshair       = false
    SWEP.ViewModelFlip       = false
+   SWEP.ViewModelFOV       = 54
 end
 
 SWEP.Base                   = "weapon_tttbase"
 
 SWEP.AutoSpawnable          = false
 
-SWEP.ViewModel              = Model("models/weapons/v_stunbaton.mdl")
-SWEP.WorldModel             = Model("models/weapons/w_stunbaton.mdl")
-SWEP.ViewModelFOV           = 54
 SWEP.UseHands              = true
+SWEP.ViewModel              = Model("models/weapons/c_stunstick.mdl")
+SWEP.WorldModel             = Model("models/weapons/w_stunbaton.mdl")
 
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1

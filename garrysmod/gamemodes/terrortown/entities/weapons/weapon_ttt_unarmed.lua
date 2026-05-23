@@ -11,8 +11,8 @@ end
 
 SWEP.Base                   = "weapon_tttbase"
 
-SWEP.ViewModel              = "models/weapons/v_crowbar.mdl"
-SWEP.WorldModel             = "models/weapons/w_crowbar.mdl"
+SWEP.ViewModel              = "models/weapons/c_arms.mdl"
+SWEP.WorldModel             = ""
 
 SWEP.Primary.ClipSize       = -1
 SWEP.Primary.DefaultClip    = -1
