@@ -1,7 +1,8 @@
 ENT.Type = "anim"
-
-function ENT:ShouldNotCollide(ent)
-	return ent:IsPlayer()
+function ENT:Initialize()
+util.PrecacheModel("models/props_junk/sawblade001a.mdl")
 end
 
-util.PrecacheModel("models/props_junk/sawblade001a.mdl")
+function ENT:ShouldNotCollide(ent)
+	return ent:IsPlayer() and ent:Team() == TEAM_HUMAN
+end

@@ -8,7 +8,7 @@ if CLIENT then
 	SWEP.ViewModelFOV = 48
 end
 
-SWEP.ViewModel = Model("models/weapons/v_pza.mdl")
+SWEP.ViewModel = Model("models/weapons/zombie_arms/z_poison.mdl")
 
 SWEP.MeleeReach = 78
 SWEP.MeleeForceScale = 1.45

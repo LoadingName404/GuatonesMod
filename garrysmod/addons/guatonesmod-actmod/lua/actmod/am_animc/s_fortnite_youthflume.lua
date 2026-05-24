@@ -13,10 +13,10 @@ return{
 		,Coop = { Sync = true ,MaxDist = 300 }
 		,Movement = { Type = 3 ,Speed = 80 }
 		,Sounds = {
-			Start = { Sound = "actmod/i_act/am4/fortnite/Emote_YouthFlume_Music_1.mp3" }
-			,Repeat = { Sound = "actmod/i_act/am4/fortnite/Emote_YouthFlume_Music_2.mp3" }
+			Start = { Sound = "actmod/i_act/am4/fortnite/emote_youthflume_music_1.mp3" }
+			,Repeat = { Sound = "actmod/i_act/am4/fortnite/emote_youthflume_music_2.mp3" }
 		}
-		,Models = { [1] = { Model = "models/actmod/prop/YouthFlume_Gadget.mdl" } }
+		,Models = { [1] = { Model = "models/actmod/prop/youthflume_gadget.mdl" } }
 		,Scrpt = function()
 			local AAEffect = A_AM.ActMod.aTabDa_RunCyc["AAEffect"]
 			return {

@@ -22,8 +22,8 @@ SWEP.CSMuzzleFlashes = false
 SWEP.ReloadDelay = 0.5
 
 SWEP.Primary.Sound = Sound("weapons/shotgun/shotgun_dbl_fire.wav")
-SWEP.Primary.Damage = 27
-SWEP.Primary.NumShots = 6
+SWEP.Primary.Damage = 15.75
+SWEP.Primary.NumShots = 12
 SWEP.Primary.Delay = 1
 
 SWEP.Recoil = 7.5
@@ -33,8 +33,8 @@ SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "buckshot"
 SWEP.Primary.DefaultClip = 28
 
-SWEP.ConeMax = 11.5
-SWEP.ConeMin = 10
+SWEP.ConeMax = 10.5
+SWEP.ConeMin = 9
 
 SWEP.Tier = 5
 SWEP.MaxStock = 2
@@ -53,7 +53,7 @@ GAMEMODE:AddNewRemantleBranch(SWEP, 1, "Lithe Stick", "Decreased damage but fast
 	wept.Primary.Damage = wept.Primary.Damage * 0.75
 	wept.ReloadSpeed = wept.ReloadSpeed * 1.25
 	wept.Primary.Delay = wept.Primary.Delay * 0.5
-	wept.Knockback = 100
+	wept.Knockback = 110
 	wept.WalkSpeed = SPEED_SLOW
 end)
 

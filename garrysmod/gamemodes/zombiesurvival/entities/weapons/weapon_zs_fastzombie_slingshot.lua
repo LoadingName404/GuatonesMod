@@ -4,7 +4,7 @@ SWEP.Base = "weapon_zs_zombie"
 
 SWEP.PrintName = "Slingshot Zombie"
 
-SWEP.ViewModel = Model("models/weapons/v_fza.mdl")
+SWEP.ViewModel = Model("models/weapons/v_nfza.mdl")
 SWEP.WorldModel = Model("models/weapons/w_crowbar.mdl")
 
 if CLIENT then

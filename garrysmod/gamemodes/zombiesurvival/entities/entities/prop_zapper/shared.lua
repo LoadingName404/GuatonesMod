@@ -5,7 +5,7 @@ ENT.CanPackUp = true
 ENT.PackUpTime = 4
 ENT.MaxAmmo = 150
 ENT.PointsMultiplier = 1.25
-ENT.Damage = 25
+ENT.Damage = 33
 ENT.LegDamage = 10
 
 ENT.m_NoNailUnfreeze = true

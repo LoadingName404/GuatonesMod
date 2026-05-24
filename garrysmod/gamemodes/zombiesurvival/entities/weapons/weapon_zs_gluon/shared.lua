@@ -11,11 +11,11 @@ SWEP.ShowViewModel = false
 SWEP.ShowWorldModel = false
 SWEP.UseHands = true
 
-SWEP.Primary.Damage = 13.25
+SWEP.Primary.Damage = 20
 SWEP.Primary.NumShots = 1
-SWEP.Primary.Delay = 0.09
+SWEP.Primary.Delay = 0.047
 SWEP.Primary.KnockbackScale = 0.1
-SWEP.Primary.MaxDistance = 764
+SWEP.Primary.MaxDistance = 1028
 
 SWEP.Primary.ClipSize = 30
 SWEP.Primary.Automatic = true
@@ -53,6 +53,7 @@ local branch = GAMEMODE:AddNewRemantleBranch(SWEP, 1, "'Hades' Higgs Gun", "Has 
 	end
 	wept.FireSoundPitch = 96
 	wept.LegDamage = true
+	wept.Primary.MaxDistance = 1028
 end)
 branch.Colors = {Color(160, 160, 160), Color(105, 105, 105), Color(50, 50, 50)}
 branch.NewNames = {"Deep", "Null", "Void"}
@@ -128,7 +129,7 @@ function SWEP:PrimaryAttack()
 	if self:GetGunState() ~= 1 then
 		if IsFirstTimePredicted() then
 			self:EmitStartFiringSound()
-			self:GetOwner():ViewPunch(Angle(math.Rand(-2, 2), math.Rand(-2, 2), math.Rand(-5, 5)))
+			--self:GetOwner():ViewPunch(Angle(math.Rand(-2, 2), math.Rand(-2, 2), math.Rand(-2, 2)))
 		end
 
 		-- We prevent a bit of tapping fire by doing this.
@@ -232,7 +233,7 @@ function SWEP:ManageHeat()
 			self:SetShortHeat(math.min(self:GetShortHeat() + frametime * self.HeatBuildShort, 1))
 			self:SetLongHeat(math.min(self:GetLongHeat() + frametime * self.HeatBuildLong, 1))
 
-			if CLIENT then owner.GunSway = true end
+			--if CLIENT then owner.GunSway = true end
 		elseif self:GetGunState() == 2 then
 			self.FiringSound:Stop()
 			if CLIENT then

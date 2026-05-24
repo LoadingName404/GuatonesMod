@@ -8,7 +8,7 @@ CLASS.Boss = true
 CLASS.KnockbackScale = 0
 
 CLASS.Health = 1600
-CLASS.Speed = 215
+CLASS.Speed = 250
 
 CLASS.CanTaunt = true
 

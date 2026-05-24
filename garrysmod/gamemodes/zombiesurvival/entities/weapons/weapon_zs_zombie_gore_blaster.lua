@@ -4,9 +4,9 @@ SWEP.PrintName = "Gore Blaster Zombie"
 
 SWEP.Base = "weapon_zs_zombie"
 
-SWEP.MeleeDamage = 21
+SWEP.MeleeDamage = 28
 SWEP.BleedDamageMul = 10 / SWEP.MeleeDamage
-SWEP.MeleeDamageVsProps = 28
+SWEP.MeleeDamageVsProps = 32
 
 SWEP.AlertDelay = 2.75
 

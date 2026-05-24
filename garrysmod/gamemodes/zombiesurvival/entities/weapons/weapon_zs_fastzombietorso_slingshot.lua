@@ -4,7 +4,7 @@ SWEP.Base = "weapon_zs_zombie"
 
 SWEP.PrintName = "Slingshot Zombie Torso"
 
-SWEP.ViewModel = Model("models/weapons/v_fza.mdl")
+SWEP.ViewModel = Model("models/weapons/v_nfza.mdl")
 
 SWEP.MeleeDelay = 0.25
 SWEP.MeleeDamage = 20

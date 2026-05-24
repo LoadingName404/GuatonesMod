@@ -12,7 +12,7 @@ SWEP.MeleeAnimationDelay = 0
 
 SWEP.Secondary.Delay = 0.88
 
-SWEP.ViewModel = Model("models/weapons/v_pza.mdl")
+SWEP.ViewModel = Model("models/weapons/zombie_arms/z_poison.mdl")
 SWEP.WorldModel = ""
 
 AccessorFuncDT(SWEP, "Tormented", "Float", 1)

@@ -4,6 +4,8 @@ SWEP.Base = "weapon_zs_zombie"
 
 SWEP.PrintName = "Agile Dead"
 
+SWEP.ViewModel = Model("models/weapons/zombie_arms/z_classic.mdl")
+
 SWEP.MeleeDamage = 20
 SWEP.Primary.Delay = 1.2
 

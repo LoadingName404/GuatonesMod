@@ -21,7 +21,7 @@ end
 
 SWEP.Base = "weapon_zs_hammer"
 
-SWEP.MeleeDamage = 19 --40
+SWEP.MeleeDamage = 37 --40
 SWEP.HealStrength = 1.4
 
 SWEP.ViewModel = "models/weapons/v_hammer/c_hammer.mdl"

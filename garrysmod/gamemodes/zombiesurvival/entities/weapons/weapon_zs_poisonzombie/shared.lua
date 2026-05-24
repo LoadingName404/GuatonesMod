@@ -5,7 +5,7 @@ SWEP.PrintName = "Poison Zombie"
 SWEP.MeleeReach = 48
 SWEP.MeleeDelay = 0.9
 SWEP.MeleeSize = 4.5
-SWEP.MeleeDamage = 40
+SWEP.MeleeDamage = 43
 SWEP.MeleeDamageType = DMG_SLASH
 SWEP.MeleeAnimationDelay = 0.35
 
@@ -15,7 +15,7 @@ SWEP.Secondary.Delay = 4
 SWEP.PoisonThrowDelay = 1
 SWEP.PoisonThrowSpeed = 380
 
-SWEP.ViewModel = Model("models/weapons/v_pza.mdl")
+SWEP.ViewModel = Model("models/weapons/zombie_arms/z_poison.mdl")
 SWEP.WorldModel = ""
 
 function SWEP:Think()

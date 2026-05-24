@@ -11,7 +11,7 @@ SWEP.ViewModel = "models/weapons/c_crowbar.mdl"
 SWEP.WorldModel = "models/weapons/w_crowbar.mdl"
 SWEP.UseHands = true
 
-SWEP.MeleeDamage = 97.5
+SWEP.MeleeDamage = 82
 SWEP.MeleeRange = 75
 SWEP.MeleeSize = 3.5
 SWEP.MeleeKnockBack = 0
@@ -26,11 +26,29 @@ SWEP.SwingTime = 0.35
 SWEP.SwingHoldType = "melee"
 
 SWEP.Tier = 4
-SWEP.MaxStock = 3
+--SWEP.MaxStock = 3
 
 SWEP.AllowQualityWeapons = true
 
 GAMEMODE:AttachWeaponModifier(SWEP, WEAPON_MODIFIER_FIRE_DELAY, -0.12)
+
+GAMEMODE:AddNewRemantleBranch(SWEP, 1, "'Reaper' Great Scythe", "Grants a reaper stack on kill, less base damage", function(wept)
+	wept.MeleeDamage = wept.MeleeDamage * 0.85
+
+
+wept.OnZombieKilled = function(self, zombie, total, dmginfo)
+		local killer = self:GetOwner()
+
+ if killer:IsValid() then
+		local reaperstatus = killer:GiveStatus("reaper", 8)
+		if reaperstatus and reaperstatus:IsValid() then
+			reaperstatus:SetDTInt(1, math.min(reaperstatus:GetDTInt(1) + 1, 3))
+			killer:EmitSound("hl1/ambience/particle_suck1.wav", 55, 150 + reaperstatus:GetDTInt(1) * 30, 0.45)
+		end
+	end
+end
+end)
+
 
 function SWEP:PlaySwingSound()
 	self:EmitSound("weapons/iceaxe/iceaxe_swing1.wav", 75, math.random(55, 65))
@@ -91,6 +109,7 @@ function SWEP:MeleeSwing()
 		damagemultiplier = damagemultiplier * 1.35
 	end
 
+	local i = 0
 	for _, trace in ipairs(tr) do
 		if not trace.Hit then continue end
 
@@ -109,7 +128,7 @@ function SWEP:MeleeSwing()
 
 		end
 
-		if ent and ent:IsValid() then
+		if ent and ent:IsValid() and i < 3 then
 			if SERVER then
 				self:ServerMeleeHitEntity(trace, ent, damagemultiplier)
 			end
@@ -122,6 +141,7 @@ function SWEP:MeleeSwing()
 
 			if owner.GlassWeaponShouldBreak then break end
 		end
+		i = i + 1
 	end
 
 	if hit then
@@ -232,6 +252,7 @@ function SWEP:MeleeHitEntity(tr, hitent, damagemultiplier, damage)
 			hitent:AddLegDamage(owner.MeleeLegDamageAdd)
 		end
 	end
+	
 
 	local effectdata = EffectData()
 	effectdata:SetOrigin(tr.HitPos)
@@ -244,5 +265,5 @@ function SWEP:MeleeHitEntity(tr, hitent, damagemultiplier, damage)
 		effectdata:SetHitBox(tr.HitBox)
 		effectdata:SetEntity(hitent)
 		util.Effect("Impact", effectdata)
-	end
+    end
 end

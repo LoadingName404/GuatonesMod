@@ -5,7 +5,7 @@ CLASS.Help = "controls_eradicator"
 
 CLASS.Wave = 6 / 6
 
-CLASS.Health = 410
+CLASS.Health = 530
 CLASS.Speed = 150
 
 CLASS.CanTaunt = true

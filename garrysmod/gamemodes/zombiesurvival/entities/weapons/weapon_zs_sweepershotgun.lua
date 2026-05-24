@@ -25,8 +25,8 @@ SWEP.UseHands = true
 SWEP.ReloadDelay = 0.45
 
 SWEP.Primary.Sound = Sound("Weapon_M3.Single")
-SWEP.Primary.Damage = 14.75
-SWEP.Primary.NumShots = 8
+SWEP.Primary.Damage = 16.75
+SWEP.Primary.NumShots = 10
 SWEP.Primary.Delay = 0.87
 
 SWEP.Primary.ClipSize = 6

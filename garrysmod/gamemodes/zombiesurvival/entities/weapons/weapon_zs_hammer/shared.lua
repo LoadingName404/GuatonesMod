@@ -7,24 +7,34 @@ SWEP.DamageType = DMG_CLUB
 
 SWEP.ViewModel = "models/weapons/v_hammer/c_hammer.mdl"
 SWEP.WorldModel = "models/weapons/w_hammer.mdl"
+SWEP.ShowWorldModel = false
 SWEP.UseHands = true
 
 SWEP.Primary.ClipSize = 1
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "GaussEnergy"
-SWEP.Primary.Delay = 0.75
+SWEP.Primary.Delay = 1
 SWEP.Primary.DefaultClip = 16
 
 SWEP.Secondary.ClipSize = 1
 SWEP.Secondary.DefaultClip = 1
 SWEP.Secondary.Ammo = "dummy"
 
+if CLIENT then
+
+	SWEP.WElements = {
+	["hammeritself"] = { type = "Model", model = "models/weapons/w_hammer.mdl", bone = "ValveBiped.Bip01_R_Hand", rel = "", pos = Vector(2.599, 0.6, 0), angle = Angle(-5, -90, -157.793), size = Vector(0.75, 0.75, 0.75), color = Color(255, 255, 255, 255), surpresslightning = false, material = "", skin = 0, bodygroup = {} }
+	}
+end
+
 --SWEP.MeleeDamage = 35 -- Reduced due to instant swing speed
 SWEP.MeleeDamage = 15
-SWEP.MeleeRange = 55
+SWEP.MeleeRange = 50
 SWEP.MeleeSize = 0.875
 
-SWEP.MaxStock = 5
+SWEP.DoorDamage = 100
+
+--SWEP.MaxStock = 5
 
 SWEP.UseMelee1 = true
 

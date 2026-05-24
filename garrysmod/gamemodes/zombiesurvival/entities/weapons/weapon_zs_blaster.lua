@@ -8,31 +8,31 @@ SWEP.Description = "A basic shotgun that can deal significant amounts of damage 
 if CLIENT then
 	SWEP.ViewModelFlip = false
 
-	SWEP.HUD3DPos = Vector(4, -3.5, -1.2)
-	SWEP.HUD3DAng = Angle(90, 0, -30)
+	SWEP.HUD3DPos = Vector(6.75, 0, -2)
+	SWEP.HUD3DAng = Angle(90, 0, 0)
 	SWEP.HUD3DScale = 0.02
-	SWEP.HUD3DBone = "SS.Grip.Dummy"
+	SWEP.HUD3DBone = "Weapon_Controller"
 end
 
 SWEP.HoldType = "shotgun"
 
-SWEP.ViewModel = "models/weapons/v_supershorty/v_supershorty.mdl"
+SWEP.ViewModel = "models/weapons/c_blaster/c_blaster.mdl"
 SWEP.WorldModel = "models/weapons/w_supershorty.mdl"
-SWEP.UseHands = false
+SWEP.UseHands = true
 
 SWEP.ReloadDelay = 0.4
 
 SWEP.Primary.Sound = Sound("Weapon_Shotgun.NPC_Single")
-SWEP.Primary.Damage = 8.325
+SWEP.Primary.Damage = 9.5
 SWEP.Primary.NumShots = 8
-SWEP.Primary.Delay = 0.8
+SWEP.Primary.Delay = 0.7
 
 SWEP.Primary.ClipSize = 5
 SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "buckshot"
 GAMEMODE:SetupDefaultClip(SWEP.Primary)
 
-SWEP.ConeMax = 8.75
+SWEP.ConeMax = 8.25
 SWEP.ConeMin = 5
 
 SWEP.WalkSpeed = SPEED_SLOWER

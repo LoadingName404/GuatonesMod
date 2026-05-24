@@ -16,8 +16,6 @@ AddCSLuaFile()
 
 
 if SERVER then
-	resource.AddWorkshop("2538387266") -- ActMod
-	resource.AddWorkshop("2615656036") -- Base Anim-AM4
 	MsgC(Color( 100, 220, 255 ),"\n\nServer: " ,Color( 50, 200, 255 ),"[" ,Color( 100, 255, 255 ),"(ActMod)" ,Color( 50, 200, 255 ),"] Loading ...\n" )
 else
 	MsgC(Color( 240, 240, 100 ),"\nClient: " ,Color( 50, 200, 255 ),"[" ,Color( 100, 255, 255 ),"(ActMod)" ,Color( 50, 200, 255 ),"] Loading ...\n" )

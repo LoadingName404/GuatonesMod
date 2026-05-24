@@ -4,7 +4,7 @@ DEFINE_BASECLASS("weapon_zs_zombie")
 
 SWEP.PrintName = "Fast Zombie"
 
-SWEP.ViewModel = Model("models/weapons/v_fza.mdl")
+SWEP.ViewModel = Model("models/weapons/v_nfza.mdl")
 SWEP.WorldModel = ""
 
 if CLIENT then

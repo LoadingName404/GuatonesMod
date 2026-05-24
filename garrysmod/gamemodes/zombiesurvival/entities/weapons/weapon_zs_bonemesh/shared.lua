@@ -9,7 +9,7 @@ SWEP.MeleeAnimationDelay = 0.05
 
 SWEP.Primary.Delay = 1.6
 
-SWEP.ViewModel = Model("models/weapons/v_pza.mdl")
+SWEP.ViewModel = Model("models/weapons/zombie_arms/z_poison.mdl")
 SWEP.WorldModel = "models/weapons/w_crowbar.mdl"
 
 function SWEP:CheckMoaning()

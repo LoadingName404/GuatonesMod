@@ -4,6 +4,8 @@ SWEP.Base = "weapon_zs_zombie"
 
 SWEP.PrintName = "Super Zombie"
 
+SWEP.ViewModel = Model("models/weapons/zombie_arms/z_classic.mdl")
+
 SWEP.MeleeDamage = 45
 
 function SWEP:Reload()

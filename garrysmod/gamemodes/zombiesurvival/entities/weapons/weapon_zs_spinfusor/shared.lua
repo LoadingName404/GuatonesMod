@@ -1,5 +1,5 @@
 SWEP.PrintName = "'Spinfusor' Pulse Disc Launcher"
-SWEP.Description = "Launches pulse projectiles that react on walls, sending energy back in the direction they travelled."
+SWEP.Description = "A device capable of firing volatile pulse discs that detonate upon impact."
 
 SWEP.Slot = 3
 SWEP.SlotPos = 0
@@ -27,7 +27,7 @@ SWEP.UseHands = true
 
 SWEP.CSMuzzleFlashes = false
 
-SWEP.Primary.Damage = 86
+SWEP.Primary.Damage = 106
 SWEP.Primary.Delay = 1.2
 SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "pulse"

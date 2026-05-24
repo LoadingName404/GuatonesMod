@@ -8,7 +8,7 @@ CLASS.Help = "controls_gravedigger"
 CLASS.Boss = true
 
 CLASS.Health = 1600
-CLASS.Speed = 200
+CLASS.Speed = 225
 
 CLASS.CanTaunt = true
 

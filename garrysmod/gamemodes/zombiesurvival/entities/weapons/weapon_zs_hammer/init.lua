@@ -133,13 +133,9 @@ function SWEP:SecondaryAttack()
 		owner:PrintTranslatedMessage(HUD_PRINTCENTER, "impossible")
 		return
 	end
-	if tr.MatType == MAT_GLASS then
-		owner:PrintTranslatedMessage(HUD_PRINTCENTER, "trying_to_put_nails_in_glass")
-		return
-	end
 
 	for _, nail in pairs(ents.FindByClass("prop_nail")) do
-		if nail:GetParent() == trent and nail:GetActualPos():DistToSqr(tr.HitPos) <= 81 then
+		if nail:GetParent() == trent and nail:GetActualPos():DistToSqr(tr.HitPos) <= 2 then
 			owner:PrintTranslatedMessage(HUD_PRINTCENTER, "too_close_to_another_nail")
 			return
 		end

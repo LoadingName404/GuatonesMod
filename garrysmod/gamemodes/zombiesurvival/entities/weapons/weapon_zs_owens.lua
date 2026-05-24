@@ -29,9 +29,9 @@ SWEP.ReloadSound = Sound("Weapon_Pistol.Reload")
 SWEP.Primary.Sound = Sound("Weapon_Pistol.NPC_Single")
 SWEP.Primary.Damage = 14.2
 SWEP.Primary.NumShots = 2
-SWEP.Primary.Delay = 0.2
+SWEP.Primary.Delay = 0.185
 
-SWEP.Primary.ClipSize = 10
+SWEP.Primary.ClipSize = 11
 SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "pistol"
 SWEP.Primary.ClipMultiplier = 12/10

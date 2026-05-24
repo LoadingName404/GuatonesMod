@@ -3,13 +3,13 @@ SWEP.IsMelee = true
 
 SWEP.PrintName = "Zombie"
 
-SWEP.ViewModel = Model("models/Weapons/v_zombiearms.mdl")
+SWEP.ViewModel = Model("models/Weapons/v_zombiearms_new.mdl")
 SWEP.WorldModel = ""
 
 SWEP.MeleeDelay = 0.74
 SWEP.MeleeReach = 48
 SWEP.MeleeSize = 4.5 --1.5
-SWEP.MeleeDamage = 35
+SWEP.MeleeDamage = 30
 SWEP.MeleeForceScale = 1
 SWEP.MeleeDamageType = DMG_SLASH
 

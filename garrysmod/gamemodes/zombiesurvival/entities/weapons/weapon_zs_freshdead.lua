@@ -2,6 +2,8 @@ AddCSLuaFile()
 
 SWEP.Base = "weapon_zs_zombie"
 
+SWEP.ViewModel = Model("models/weapons/zombie_arms/z_classic.mdl")
+
 SWEP.PrintName = "Fresh Dead"
 
 SWEP.MeleeDamage = 20

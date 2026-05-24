@@ -4,7 +4,7 @@ SWEP.PrintName = "Noxious Ghoul"
 
 SWEP.Base = "weapon_zs_zombie"
 
-SWEP.MeleeDamage = 32
+SWEP.MeleeDamage = 28
 SWEP.MeleeDamageVsProps = 24
 SWEP.MeleeForceScale = 0.5
 SWEP.SlowDownScale = 0.25

@@ -1,5 +1,5 @@
 SWEP.PrintName = "'Zeus' Voltaic Crossbow"
-SWEP.Description = "An electrified crossbow which nullifies zombie buffs and prevents healing or reviving. Has a low flight arc but does not headshot, and shoots a bolt as it travels."
+SWEP.Description = "A crossbow that fires an electrified bolt that shocks zombies near where it strikes."
 
 SWEP.Base = "weapon_zs_baseproj"
 
@@ -15,26 +15,26 @@ SWEP.Primary.Sound = Sound("ambient/levels/labs/electric_explosion5.wav")
 SWEP.ReloadFinishSound = Sound("npc/vort/attack_shoot.wav")
 SWEP.Primary.Delay = 1
 SWEP.Primary.Automatic = true
-SWEP.Primary.Damage = 123
+SWEP.Primary.Damage = 125
 
-SWEP.Primary.ClipSize = 1
+SWEP.Primary.ClipSize = 2
 SWEP.Primary.Ammo = "XBowBolt"
 SWEP.Primary.DefaultClip = 15
-SWEP.RequiredClip = 1
+SWEP.RequiredClip = 2
 
 SWEP.SecondaryDelay = 0.25
 
 SWEP.WalkSpeed = SPEED_SLOW
 
-SWEP.Tier = 4
-SWEP.MaxStock = 3
+SWEP.Tier = 5
+SWEP.MaxStock = 2
 
 SWEP.ConeMax = 0
 SWEP.ConeMin = 0
 
 SWEP.NextZoom = 0
 
-SWEP.ReloadSpeed = 0.8
+SWEP.ReloadSpeed = 1
 
 GAMEMODE:AttachWeaponModifier(SWEP, WEAPON_MODIFIER_RELOAD_SPEED, 0.065)
 

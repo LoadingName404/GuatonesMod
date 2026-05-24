@@ -24,17 +24,17 @@ SWEP.WorldModel = "models/weapons/w_rif_galil.mdl"
 SWEP.UseHands = true
 
 SWEP.Primary.Sound = Sound("Weapon_Galil.Single")
-SWEP.Primary.Damage = 9.5
+SWEP.Primary.Damage = 10.5
 SWEP.Primary.NumShots = 8
-SWEP.Primary.Delay = 0.4
+SWEP.Primary.Delay = 0.366
 
 SWEP.Primary.ClipSize = 8
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "buckshot"
 GAMEMODE:SetupDefaultClip(SWEP.Primary)
 
-SWEP.ConeMax = 5.625
-SWEP.ConeMin = 4.875
+SWEP.ConeMax = 4.625
+SWEP.ConeMin = 3.875
 
 SWEP.WalkSpeed = SPEED_SLOWER
 

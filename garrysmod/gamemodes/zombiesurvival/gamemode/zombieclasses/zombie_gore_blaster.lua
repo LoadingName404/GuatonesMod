@@ -7,10 +7,9 @@ CLASS.Help = "controls_zombie_gore_blaster"
 
 CLASS.BetterVersion = "Chem Burster"
 
-CLASS.Wave = 0
-CLASS.Unlocked = true
+CLASS.Wave = 3 / 6
 
-CLASS.Health = 220
+CLASS.Health = 265
 CLASS.Speed = 180
 CLASS.Revives = false
 

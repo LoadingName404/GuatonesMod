@@ -13,7 +13,7 @@ SWEP.AlertDelay = 6
 
 SWEP.Primary.Delay = 1.8
 
-SWEP.ViewModel = Model("models/weapons/v_pza.mdl")
+SWEP.ViewModel = Model("models/weapons/zombie_arms/z_poison.mdl")
 SWEP.WorldModel = ""
 
 function SWEP:StopMoaningSound()

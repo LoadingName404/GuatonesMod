@@ -4,11 +4,11 @@ DEFINE_BASECLASS("weapon_zs_fastzombie")
 
 SWEP.PrintName = "Lacerator"
 
-SWEP.ViewModel = Model("models/weapons/v_fza.mdl") --Model("models/weapons/v_pza.mdl")
+SWEP.ViewModel = Model("models/weapons/v_nfza.mdl") --Model("models/weapons/v_pza.mdl")
 SWEP.WorldModel = ""
 
 if CLIENT then
-	SWEP.ViewModelFOV = 42
+	SWEP.ViewModelFOV = 70
 end
 
 sound.Add({

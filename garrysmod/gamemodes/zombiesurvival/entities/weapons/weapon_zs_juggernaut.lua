@@ -25,7 +25,7 @@ SWEP.WorldModel = "models/weapons/w_mach_m249para.mdl"
 SWEP.UseHands = true
 
 SWEP.Primary.Sound = Sound("weapons/m249/m249-1.wav")
-SWEP.Primary.Damage = 20
+SWEP.Primary.Damage = 26
 SWEP.Primary.NumShots = 1
 SWEP.Primary.Delay = 0.08
 
