@@ -30,12 +30,12 @@ D3bot.BotJumpAntichance = 25
 D3bot.BotDuckAntichance = 25
 D3bot.FaceTargetOffshootFactor = 0.2			-- Factor that reduces the offshoot when the target is within attack range. Increase value to prevent bots from "locking" onto target.
 
-D3bot.ZombiesPerPlayer = 0.3			-- Number of bot zombies per player.
+D3bot.ZombiesPerPlayer = 1.0			-- Number of bot zombies per player.
 D3bot.ZombiesPerPlayerMax = 2.0			-- Limits amount of zombies to this zombie/player ratio. (Not including ZombiesCountAddition)
-D3bot.ZombiesPerPlayerWave = 0.20		-- Number of additional bot zombies every wave for every player on the server.
+D3bot.ZombiesPerPlayerWave = 0.33		-- Number of additional bot zombies every wave for every player on the server.
 D3bot.ZombiesPerMinute = 0				-- Number of additional bot zombies every minute.
-D3bot.ZombiesPerWave = 0.4				-- Number of additional bot zombies every wave.
-D3bot.ZombiesCountAddition = 0			-- Number of additional bot zombies.
+D3bot.ZombiesPerWave = 0.5				-- Number of additional bot zombies every wave.
+D3bot.ZombiesCountAddition = 1			-- Number of additional bot zombies.
 D3bot.SurvivorsPerPlayer = 0--1.2		-- Survivor bots per total player (non bot) amount. They will only spawn pre round.
 D3bot.SurvivorCountAddition = 0			-- BotMod for survivor bots.
 
@@ -46,10 +46,10 @@ D3bot.IsSelfRedeemEnabled = false		-- Enable or disable the !human command.
 D3bot.SelfRedeemWaveMax = 1				-- The maximum wave a player can use !human. (Setting it to 2 would allow the players to redeem in the first and second wave)
 D3bot.StartBonus = nil					-- Number of additional points, that players get at the start of a round.
 
-D3bot.DisableBotCrows = false			-- Disable crows from being controlled by the bot.
+D3bot.DisableBotCrows = true			-- Disable crows from being controlled by the bot.
 
 -- Uncomment the name file you want to use. If you comment out all of the name files, standard names will be used. (Bot, Bot(2), Bot(3), ...)
-D3bot.BotNameFile = "fng_usernames"
+D3bot.BotNameFile = "fakeplayers"
 --D3bot.BotNameFile = "bottish"
 
 D3bot.UseConsoleBots = false			-- If true, bots will be spawned "the old way". But this will disable custom names.
@@ -63,4 +63,4 @@ D3bot.BotUpdateDelay = 1 				-- Delay in seconds on how long it takes for a bot 
 										-- Due to small lag when a bot joins/leaves, having this set to 0 and spawning lots of bots at once will heavily lag for a few seconds.
 										-- Sigilmare EDIT: I tested this with 0 delay and I didn't seem to lag, but that might just be on my end. So don't take my word for it.
 
-D3bot.BotKickReason = "I did my job. :)"
+D3bot.BotKickReason = "Job done."
