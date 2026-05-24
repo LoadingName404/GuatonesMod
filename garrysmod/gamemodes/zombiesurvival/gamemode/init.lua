@@ -1132,20 +1132,9 @@ function GM:SpawnBossZombie(bossplayer, silent, bossindex, triggerboss)
 	bossplayer:SetZombieClass(bossindex)
     bossplayer:DoHulls(bossindex, TEAM_UNDEAD)
     bossplayer.DeathClass = nil
-    
-    -- 1. Primero lo spawneamos (esto le pondrá los 1600 por defecto)
-    bossplayer:UnSpectateAndSpawn() 
-    
-    -- 2. AHORA sobreescribimos la vida una vez que ya está en el mapa
-    local num_humanos = #team.GetPlayers(TEAM_HUMAN)
-    local hp_dinamica = 1000 + (num_humanos * 200)
-    
-    bossplayer:SetMaxHealth(hp_dinamica)
-    bossplayer:SetHealth(hp_dinamica)
-    
-    -- 3. Seguimos con el resto
-    bossplayer.DeathClass = curclass
-    bossplayer.BossHealRemaining = 750
+    bossplayer:UnSpectateAndSpawn()
+	bossplayer.DeathClass = curclass
+	bossplayer.BossHealRemaining = 750
 
 	if not silent then
 		net.Start("zs_boss_spawned")
