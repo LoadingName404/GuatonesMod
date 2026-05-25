@@ -165,10 +165,6 @@ function SWEP:SecondaryAttack()
 			owner:PrintTranslatedMessage(HUD_PRINTCENTER, "impossible")
 			return
 		end
-		if trtwo.MatType == MAT_GLASS then
-			owner:PrintTranslatedMessage(HUD_PRINTCENTER, "trying_to_put_nails_in_glass")
-			return
-		end
 
 		if ent and ent:IsValid() and (ent:IsProjectile() or ent.NoNails or ent:IsNailed() and (#ent.Nails >= 8 or ent:GetPropsInContraption() >= GAMEMODE.MaxPropsInBarricade)) then return end
 
