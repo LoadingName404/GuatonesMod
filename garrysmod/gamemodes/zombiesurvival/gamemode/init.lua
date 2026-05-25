@@ -2717,6 +2717,14 @@ function GM:EntityTakeDamage(ent, dmginfo)
 		return
 	end
 
+	if ent:IsValid() and ent:GetClass() == "prop_door_rotating" then -- makes sure that the door being damaged is a prop door and not a func_door.
+		local doordamage = dmginfo:GetDamage() -- the working part of the property.
+		if inflictor.DoorDamage then
+				doordamage = inflictor.DoorDamage + ((inflictor.QualityTier or 0) * (inflictor.Tier or 1) * 10) -- remantler scaling for door damage without giving hammers increased damage on remantle.
+			end
+			dmginfo:SetDamage(doordamage * (attacker.IncreasedDoorDamage or 1))
+		end
+
 	-- We need to stop explosive chains team killing.
 	if inflictor:IsValid() then
 		local dmgtype = dmginfo:GetDamageType()
