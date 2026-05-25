@@ -89,13 +89,13 @@ DEFAULT_MASS = 80
 DEFAULT_MODELSCALE = 1
 
 -- Humans can not carry OR drag anything heavier than this (in kg.)
-CARRY_MAXIMUM_MASS = 300
+CARRY_MAXIMUM_MASS = 500
 -- Humans can not carry anything with a volume more than this (OBBMins():Length() + OBBMaxs():Length()).
-CARRY_MAXIMUM_VOLUME = 150
+CARRY_MAXIMUM_VOLUME = 350
 -- Objects with more mass than this will be dragged instead of carried.
-CARRY_DRAG_MASS = 145
+CARRY_DRAG_MASS = 160
 -- Anything bigger than this is dragged regardless of mass.
-CARRY_DRAG_VOLUME = 120
+CARRY_DRAG_VOLUME = 125
 -- Humans are slowed by this amount per kg carried...
 CARRY_SPEEDLOSS_PERKG = 1.3
 -- but can never be slower than this.
@@ -107,7 +107,7 @@ GM.MaxArmDamage = 3
 GM.UtilityKey = IN_SPEED
 GM.MenuKey = IN_WALK -- I would use the spawn menu but it has no IN_ key assignment.
 
-GM.ArsenalCrateCommission = 0.04
+GM.ArsenalCrateCommission = 0.1
 
 GM.BaseDeploySpeed = 1 -- Put this back to 1 to increase the value of it
 
