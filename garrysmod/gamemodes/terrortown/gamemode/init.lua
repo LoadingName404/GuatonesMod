@@ -328,7 +328,7 @@ local function NameChangeKick()
       for _, ply in ipairs(player.GetHumans()) do
          if ply.spawn_nick then
             if ply.has_spawned and ply.spawn_nick != ply:Nick() and not hook.Call("TTTNameChangeKick", GAMEMODE, ply) then
-               RunConsoleCommand("ulx", "slay", ply:Nick(), "100")
+               ply:Kick("Reingresa al servidor para aplicar cambio de nombre.")
                ply.spawn_nick = ply:Nick()
             end
          else

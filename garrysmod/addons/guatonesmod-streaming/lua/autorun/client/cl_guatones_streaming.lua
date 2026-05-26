@@ -23,13 +23,13 @@ end
 -- Mirrors ActMod's volume calculation from A_aSond
 local function calcVol(pl, aLevel)
     if not pl:IsPlayer() then
-        return math.Remap(math.Clamp(math.min(aLevel / 1.5, 45), 1, 45), 0, 100, 0, 1)
+        return math.Remap(math.Clamp(math.min(aLevel / 1.5, 45), 1, 45), 0, 100, 0, 1) * 0.3
     elseif pl == LocalPlayer() then
         local cap = GetConVarNumber("actmod_cl_soundlevel")
-        return math.Remap(math.Clamp(math.min(aLevel, cap), 5, 100), 0, 100, 0, 1)
+        return math.Remap(math.Clamp(math.min(aLevel, cap), 5, 100), 0, 100, 0, 1) * 0.3
     else
         local cap = math.min(GetConVarNumber("actmod_cl_soundlevelother"), GetConVarNumber("actmod_sv_soundlevel"))
-        return math.Remap(math.Clamp(math.min(aLevel, cap), 5, 100), 0, 100, 0, 1)
+        return math.Remap(math.Clamp(math.min(aLevel, cap), 5, 100), 0, 100, 0, 1) * 0.3
     end
 end
 
