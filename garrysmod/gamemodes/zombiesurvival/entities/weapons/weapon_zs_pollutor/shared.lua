@@ -14,13 +14,13 @@ SWEP.CSMuzzleFlashes = false
 SWEP.Primary.ClipSize = 20
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "chemical"
-SWEP.Primary.Delay = 0.45
+SWEP.Primary.Delay = 0.375
 SWEP.Primary.DefaultClip = 20
-SWEP.Primary.Damage = 34
+SWEP.Primary.Damage = 41
 SWEP.Primary.NumShots = 1
 
-SWEP.ConeMax = 3
-SWEP.ConeMin = 2.5
+SWEP.ConeMax = 2.5
+SWEP.ConeMin = 2
 
 SWEP.WalkSpeed = SPEED_SLOW
 
@@ -49,7 +49,7 @@ branch.Colors = {Color(255, 160, 50), Color(215, 120, 50), Color(175, 100, 40)}
 branch.NewNames = {"Hot", "Searing", "Torching"}
 
 branch = GAMEMODE:AddNewRemantleBranch(SWEP, 2, "'Glaze' Cryo Rifle", "Launches cryoblobs that slow zombies down at the cost of damage", function(wept)
-	wept.Primary.Damage = wept.Primary.Damage * 0.77
+	wept.Primary.Damage = wept.Primary.Damage * 0.86
 
 	if SERVER then
 		wept.EntModify = function(self, ent)
