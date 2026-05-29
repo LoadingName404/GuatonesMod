@@ -5,14 +5,11 @@ HANDLER.AngOffshoot = 45
 HANDLER.BotTgtFixationDistMin = 250
 HANDLER.BotClasses = {
 	"Zombie", "Zombie", "Zombie",
-	"Ghoul", "Ghoul"
-	"Chilled Ghoul", "Chilled Ghoul",
-	"Elder Ghoul", "Ender Ghoul",
-	"Wraith", "Wraith",
+	"Ghoul", "Ghoul",
 	"Shadow Walker", "Shadow Walker",
+	"Skeletal Walker", "Skeletal Walker",
+	"Wraith", "Wraith",
 	"Bloated Zombie", "Bloated Zombie", "Bloated Zombie",
-	"Gore Blaster Zombie", "Gore Blaster Zombie"
-	"Skeletal Walker", "Skeletal Walker"
 	"Fast Zombie", "Fast Zombie",
 	"Poison Zombie", "Poison Zombie", "Poison Zombie",
 	"Zombine", "Zombine", "Zombine", "Zombine", "Zombine"
