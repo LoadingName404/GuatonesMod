@@ -68,7 +68,7 @@ SWEP.ReloadSound = Sound("Weapon_AWP.ClipOut")
 SWEP.Primary.Sound = Sound("Weapon_Quasar.Single")
 SWEP.Primary.Damage = 110
 SWEP.Primary.NumShots = 1
-SWEP.Primary.Delay = 1.05
+SWEP.Primary.Delay = 1
 SWEP.ReloadDelay = SWEP.Primary.Delay
 SWEP.RequiredClip = 4
 

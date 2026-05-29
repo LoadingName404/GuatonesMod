@@ -2,7 +2,7 @@ AddCSLuaFile()
 DEFINE_BASECLASS("weapon_zs_baseshotgun")
 
 SWEP.PrintName = "'Tiny' Slug Rifle"
-SWEP.Description = "This powerful rifle deals massive damage on a head shot."
+SWEP.Description = "This powerful rifle deals massive four times the damage on a head shot."
 SWEP.Slot = 3
 SWEP.SlotPos = 0
 
@@ -64,7 +64,7 @@ SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "357"
 SWEP.Primary.DefaultClip = 10
 
-SWEP.HeadshotMulti = 2.5
+SWEP.HeadshotMulti = 4
 
 SWEP.Primary.Gesture = ACT_HL2MP_GESTURE_RANGE_ATTACK_CROSSBOW
 SWEP.ReloadGesture = ACT_HL2MP_GESTURE_RELOAD_SHOTGUN

@@ -60,8 +60,8 @@ SWEP.WorldModel = "models/weapons/w_pist_elite.mdl"
 SWEP.FakeWorldModel = "models/weapons/w_shotgun.mdl"
 SWEP.UseHands = true
 
-SWEP.Primary.Damage = 15.75
-SWEP.Primary.NumShots = 8
+SWEP.Primary.Damage = 12.75
+SWEP.Primary.NumShots = 10
 SWEP.Primary.Delay = 0.6
 
 SWEP.Primary.ClipSize = 8

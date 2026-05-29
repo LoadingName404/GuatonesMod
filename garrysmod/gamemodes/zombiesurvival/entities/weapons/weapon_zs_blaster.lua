@@ -23,7 +23,7 @@ SWEP.UseHands = true
 SWEP.ReloadDelay = 0.4
 
 SWEP.Primary.Sound = Sound("Weapon_Shotgun.NPC_Single")
-SWEP.Primary.Damage = 9.5
+SWEP.Primary.Damage = 8.75
 SWEP.Primary.NumShots = 8
 SWEP.Primary.Delay = 0.7
 
@@ -32,8 +32,8 @@ SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "buckshot"
 GAMEMODE:SetupDefaultClip(SWEP.Primary)
 
-SWEP.ConeMax = 8.25
-SWEP.ConeMin = 5
+SWEP.ConeMax = 7.15
+SWEP.ConeMin = 4.175
 
 SWEP.WalkSpeed = SPEED_SLOWER
 

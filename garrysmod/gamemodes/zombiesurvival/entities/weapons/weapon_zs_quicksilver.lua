@@ -27,7 +27,7 @@ SWEP.UseHands = true
 SWEP.Primary.Sound = Sound("Weapon_G3SG1.Single")
 SWEP.Primary.Damage = 78.5
 SWEP.Primary.NumShots = 1
-SWEP.Primary.Delay = 0.38
+SWEP.Primary.Delay = 0.3
 
 SWEP.Primary.ClipSize = 10
 SWEP.Primary.Automatic = false

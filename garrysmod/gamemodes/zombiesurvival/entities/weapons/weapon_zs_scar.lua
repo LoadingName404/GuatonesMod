@@ -2,7 +2,7 @@ AddCSLuaFile()
 DEFINE_BASECLASS("weapon_zs_base")
 
 SWEP.PrintName = "'Terminus' SCAR-L"
-SWEP.Description = "A powerful assault rifle that gets more accurate for every shot that hits in a clip."
+SWEP.Description = "A powerful assault rifle that gains damage as bullets in the clip decreases."
 
 SWEP.Slot = 2
 SWEP.SlotPos = 0
@@ -84,11 +84,11 @@ SWEP.WorldModel = "models/weapons/w_snip_sg550.mdl"
 SWEP.UseHands = true
 
 SWEP.Primary.Sound = Sound("Weapon_Scar.Single")
-SWEP.Primary.Damage = 27.5
+SWEP.Primary.Damage = 29
 SWEP.Primary.NumShots = 1
-SWEP.Primary.Delay = 0.1
+SWEP.Primary.Delay = 0.095
 
-SWEP.Primary.ClipSize = 30
+SWEP.Primary.ClipSize = 32
 SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "ar2"
 GAMEMODE:SetupDefaultClip(SWEP.Primary)
@@ -96,13 +96,14 @@ GAMEMODE:SetupDefaultClip(SWEP.Primary)
 SWEP.Primary.Gesture = ACT_HL2MP_GESTURE_RANGE_ATTACK_AR2
 SWEP.ReloadGesture = ACT_HL2MP_GESTURE_RELOAD_AR2
 
-SWEP.ConeMax = 3.5
-SWEP.ConeMin = 1.4
+SWEP.ConeMax = 2.7
+SWEP.ConeMin = 1.25
 
 SWEP.WalkSpeed = SPEED_SLOW
 
 SWEP.Tier = 5
-SWEP.MaxStock = 2
+
+SWEP.HeadshotMulti = 2
 
 SWEP.FireAnimSpeed = 0.65
 
@@ -110,29 +111,9 @@ SWEP.IronSightsPos = Vector(-7.361, 0, 0.62)
 
 GAMEMODE:AttachWeaponModifier(SWEP, WEAPON_MODIFIER_CLIP_SIZE, 3)
 
-function SWEP:SetHitStacks(stacks)
-	self:SetDTInt(9, stacks)
-end
 
-function SWEP:GetHitStacks()
-	return self:GetDTInt(9)
-end
+function SWEP:ShootBullets(dmg, numbul, cone)
+	dmg = math.floor(dmg * (1 + ((self.Primary.ClipSize - self:Clip1()) / self.Primary.ClipSize * 0.90)))
 
-function SWEP:FinishReload()
-	self:SetHitStacks(0)
-	BaseClass.FinishReload(self)
-end
-
-function SWEP:GetCone()
-	return BaseClass.GetCone(self) * (1 - self:GetHitStacks()/35)
-end
-
-function SWEP.BulletCallback(attacker, tr, dmginfo)
-	local ent = tr.Entity
-	if SERVER then
-		local wep = attacker:GetActiveWeapon()
-		if ent:IsValidZombie() then
-			wep:SetHitStacks(wep:GetHitStacks() + 1)
-		end
-	end
+	BaseClass.ShootBullets(self, dmg, numbul, cone)
 end

@@ -63,7 +63,7 @@ SWEP.UseHands = false
 SWEP.Primary.Damage = 135
 SWEP.Primary.NumShots = 1
 SWEP.Primary.Delay = 1
-SWEP.HeadshotMulti = 1.75
+SWEP.HeadshotMulti = 2.75
 SWEP.ReloadSound = Sound("ambient/machines/thumper_startup1.wav")
 
 SWEP.Primary.ClipSize = 1
