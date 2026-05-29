@@ -31,11 +31,11 @@ D3bot.BotDuckAntichance = 25
 D3bot.FaceTargetOffshootFactor = 0.33			-- Factor that reduces the offshoot when the target is within attack range. Increase value to prevent bots from "locking" onto target.
 
 D3bot.ZombiesPerPlayer = 1.0			-- Number of bot zombies per player.
-D3bot.ZombiesPerPlayerMax = 1.75			-- Limits amount of zombies to this zombie/player ratio. (Not including ZombiesCountAddition)
-D3bot.ZombiesPerPlayerWave = 0		-- Number of additional bot zombies every wave for every player on the server.
+D3bot.ZombiesPerPlayerMax = 1.5			-- Limits amount of zombies to this zombie/player ratio. (Not including ZombiesCountAddition)
+D3bot.ZombiesPerPlayerWave = 0.5		-- Number of additional bot zombies every wave for every player on the server.
 D3bot.ZombiesPerMinute = 0				-- Number of additional bot zombies every minute.
-D3bot.ZombiesPerWave = 1.25				-- Number of additional bot zombies every wave.
-D3bot.ZombiesCountAddition = 0			-- Number of additional bot zombies.
+D3bot.ZombiesPerWave = 1.0				-- Number of additional bot zombies every wave.
+D3bot.ZombiesCountAddition = 1			-- Number of additional bot zombies.
 D3bot.SurvivorsPerPlayer = 0--1.2		-- Survivor bots per total player (non bot) amount. They will only spawn pre round.
 D3bot.SurvivorCountAddition = 0			-- BotMod for survivor bots.
 
@@ -63,4 +63,4 @@ D3bot.BotUpdateDelay = 1 				-- Delay in seconds on how long it takes for a bot 
 										-- Due to small lag when a bot joins/leaves, having this set to 0 and spawning lots of bots at once will heavily lag for a few seconds.
 										-- Sigilmare EDIT: I tested this with 0 delay and I didn't seem to lag, but that might just be on my end. So don't take my word for it.
 
-D3bot.BotKickReason = "Job done."
+D3bot.BotKickReason = "Caballero hace lo suyo y se retira."
