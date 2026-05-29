@@ -248,8 +248,8 @@ GM:AddStartingItem("rollermine",		ITEMCAT_DEPLOYABLES,			60,				"weapon_zs_rolle
 item.Countables = "prop_rollermine"
 item.SkillRequirement = SKILL_U_ROLLERMINE
 
-GM:AddStartingItem("wrench",			ITEMCAT_TOOLS,			20,				"weapon_zs_wrench").NoClassicMode = true
-GM:AddStartingItem("crphmr",			ITEMCAT_TOOLS,			30,				"weapon_zs_hammer").NoClassicMode = true
+GM:AddStartingItem("wrench",			ITEMCAT_TOOLS,			15,				"weapon_zs_wrench").NoClassicMode = true
+GM:AddStartingItem("crphmr",			ITEMCAT_TOOLS,			20,				"weapon_zs_hammer").NoClassicMode = true
 GM:AddStartingItem("junkpack",			ITEMCAT_DEPLOYABLES,	20,				"weapon_zs_boardpack")
 GM:AddStartingItem("propanetank",		ITEMCAT_TOOLS,			20,				"comp_propanecan")
 GM:AddStartingItem("busthead",			ITEMCAT_TOOLS,			20,				"comp_busthead")
@@ -751,19 +751,19 @@ GM.WaveOneLength = 220
 GM.TimeAddedPerWave = 15
 
 -- New players are put on the zombie team if the current wave is this or higher. Do not put it lower than 1 or you'll break the game.
-GM.NoNewHumansWave = 4
+GM.NoNewHumansWave = 3
 
 -- Humans can not commit suicide if the current wave is this or lower.
 GM.NoSuicideWave = 1
 
 -- How long 'wave 0' should last in seconds. This is the time you should give for new players to join and get ready.
-GM.WaveZeroLength = 300
+GM.WaveZeroLength = 210
 
 -- Time humans have between waves to do stuff without NEW zombies spawning. Any dead zombies will be in spectator (crow) view and any living ones will still be living.
 GM.WaveIntermissionLength = 60
 
 -- Time in seconds between end round and next map.
-GM.EndGameTime = 25
+GM.EndGameTime = 30
 
 -- How many clips of ammo guns from the Worth menu start with. Some guns such as shotguns and sniper rifles have multipliers on this.
 GM.SurvivalClips = 4 --2
