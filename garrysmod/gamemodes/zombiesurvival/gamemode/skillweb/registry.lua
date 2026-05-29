@@ -387,13 +387,13 @@ GM:AddSkill(SKILL_VITALITY2, "Vitality II", GOOD.."+2 maximum health",
 																0,			-2,					{SKILL_VITALITY3}, TREE_HEALTHTREE)
 GM:AddSkill(SKILL_VITALITY3, "Vitality III", GOOD.."+2 maximum health",
 																0,			-0,					{SKILL_D_WEAKNESS}, TREE_HEALTHTREE)
-GM:AddSkill(SKILL_TANKER, "Tanker", GOOD.."+20 maximum health\n"..BAD.."-15 movement speed",
+GM:AddSkill(SKILL_TANKER, "Tanker", GOOD.."+20 maximum health\n"..BAD.."-10 movement speed",
 																-5,			4,					{}, TREE_HEALTHTREE)
 GM:AddSkill(SKILL_FORAGER, "Forager", GOOD.."25% chance to collect food from resupply boxes\n"..BAD.."+20% resupply box delay",
 																5,			-2,					{SKILL_GOURMET}, TREE_HEALTHTREE)
 GM:AddSkill(SKILL_SUGARRUSH, "Sugar Rush", GOOD.."+35 speed boost from food for 14 seconds\n"..BAD.."-35% recovery from food\n",
 																4,			0,					{SKILL_GOURMET}, TREE_HEALTHTREE)
-GM:AddSkill(SKILL_CIRCULATION, "Circulation", GOOD.."+1 maximum blood armor",
+GM:AddSkill(SKILL_CIRCULATION, "Circulation", GOOD.."+8 maximum blood armor",
 																4,			4,					{SKILL_SANGUINE}, TREE_HEALTHTREE)
 GM:AddSkill(SKILL_SANGUINE, "Sanguine", GOOD.."+12 maximum blood armor\n"..BAD.."-8 maximum health",
 																6,			2,					{}, TREE_HEALTHTREE)
@@ -1017,7 +1017,7 @@ GM:AddSkillModifier(SKILL_WOOISM, SKILLMOD_IRONSIGHT_EFF_MUL, -0.25)
 GM:AddSkillModifier(SKILL_GLUTTON, SKILLMOD_HEALTH, -5)
 
 GM:AddSkillModifier(SKILL_TANKER, SKILLMOD_HEALTH, 20)
-GM:AddSkillModifier(SKILL_TANKER, SKILLMOD_SPEED, -15)
+GM:AddSkillModifier(SKILL_TANKER, SKILLMOD_SPEED, -10)
 
 GM:AddSkillModifier(SKILL_ULTRANIMBLE, SKILLMOD_HEALTH, -10)
 GM:AddSkillModifier(SKILL_ULTRANIMBLE, SKILLMOD_SPEED, 13.5)
@@ -1228,7 +1228,7 @@ GM:AddSkillModifier(SKILL_DISPERSION, SKILLMOD_CLOUD_TIME, -0.1)
 GM:AddSkillModifier(SKILL_BRASH, SKILLMOD_MELEE_SWING_DELAY_MUL, -0.16)
 GM:AddSkillModifier(SKILL_BRASH, SKILLMOD_MELEE_MOVEMENTSPEED_ON_KILL, -15)
 
-GM:AddSkillModifier(SKILL_CIRCULATION, SKILLMOD_BLOODARMOR, 1)
+GM:AddSkillModifier(SKILL_CIRCULATION, SKILLMOD_BLOODARMOR, 8)
 
 GM:AddSkillModifier(SKILL_SANGUINE, SKILLMOD_BLOODARMOR, 12)
 GM:AddSkillModifier(SKILL_SANGUINE, SKILLMOD_HEALTH, -8)

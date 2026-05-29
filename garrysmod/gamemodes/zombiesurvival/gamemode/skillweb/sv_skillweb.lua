@@ -168,7 +168,7 @@ end
 
 function meta:AddZSXP(xp)
 	-- TODO: Level change checking. Cache the "XP for next level" in the vault load and compare it here instead of checking every add.
-	self:SetZSXP(self:GetZSXP() + xp * 2.5)
+	self:SetZSXP(self:GetZSXP() + xp * 3)
 end
 
 -- Done on team switch to anything except human.
