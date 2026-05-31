@@ -5,7 +5,7 @@ SWEP.PrintName = "Poison Zombie"
 SWEP.MeleeReach = 48
 SWEP.MeleeDelay = 0.9
 SWEP.MeleeSize = 4.5
-SWEP.MeleeDamage = 43
+SWEP.MeleeDamage = 42
 SWEP.MeleeDamageType = DMG_SLASH
 SWEP.MeleeAnimationDelay = 0.35
 
