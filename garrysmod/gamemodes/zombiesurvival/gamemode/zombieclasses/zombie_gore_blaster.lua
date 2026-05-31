@@ -9,7 +9,7 @@ CLASS.BetterVersion = "Chem Burster"
 
 CLASS.Wave = 3 / 6
 
-CLASS.Health = 265
+CLASS.Health = 220
 CLASS.Speed = 180
 CLASS.Revives = false
 

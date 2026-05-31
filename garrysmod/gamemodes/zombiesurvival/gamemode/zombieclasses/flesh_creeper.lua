@@ -7,7 +7,7 @@ CLASS.Wave = 2 / 6
 CLASS.Hidden = true
 CLASS.NotRandomStart = true
 
-CLASS.Health = 175
+CLASS.Health = 150
 CLASS.SWEP = "weapon_zs_fleshcreeper"
 CLASS.Model = Model("models/antlion.mdl")
 CLASS.Speed = 160

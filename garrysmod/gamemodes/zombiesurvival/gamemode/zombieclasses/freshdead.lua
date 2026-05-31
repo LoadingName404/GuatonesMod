@@ -7,7 +7,7 @@ CLASS.Wave = 0
 CLASS.Unlocked = true
 CLASS.Hidden = true
 
-CLASS.Health = 130
+CLASS.Health = 125
 CLASS.Speed = 195
 
 CLASS.Points = CLASS.Health/GM.HumanoidZombiePointRatio
