@@ -2,7 +2,7 @@ DEFINE_BASECLASS("weapon_zs_poisonzombie")
 
 SWEP.PrintName = "Wild Poison Zombie"
 
-SWEP.MeleeDamage = 50
+SWEP.MeleeDamage = 46
 SWEP.PoisonThrowSpeed = 420
 
 function SWEP:PlayAttackSound()
