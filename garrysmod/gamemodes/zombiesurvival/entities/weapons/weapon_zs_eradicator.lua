@@ -4,7 +4,7 @@ SWEP.PrintName = "Eradicator"
 
 SWEP.Base = "weapon_zs_zombie"
 
-SWEP.MeleeDamage = 48
+SWEP.MeleeDamage = 40
 SWEP.SlowDownScale = 0
 
 SWEP.AlertDelay = 3.5
