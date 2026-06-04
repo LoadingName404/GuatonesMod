@@ -1,13 +1,14 @@
 if not SERVER then return end
 
-local RELAY_URL = "http://127.0.0.1:9001/webhook"
+local RELAY_URL   = "http://127.0.0.1:9001/webhook"
+local RELAY_TOKEN = "CHANGEME-TokenDelRelay"
 
 local function Send(type, data)
     HTTP({
         url     = RELAY_URL,
         method  = "POST",
         body    = util.TableToJSON({ channel = "connections", type = type, data = data }),
-        headers = { ["Content-Type"] = "application/json" },
+        headers = { ["Content-Type"] = "application/json", ["X-Relay-Token"] = RELAY_TOKEN },
         success = function(code) print("[Discord:connections] OK " .. code) end,
         failed  = function(err)  print("[Discord:connections] FAIL " .. err) end,
     })

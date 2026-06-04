@@ -4,6 +4,8 @@ const fs    = require("fs");
 
 // ─── Config ────────────────────────────────────────────────────────────────
 
+const RELAY_TOKEN = "CHANGEME-GeneraUnaClaveAleatoria";
+
 const WEBHOOKS = {
     status:      "https://discord.com/api/webhooks/URL_WEBHOOK",
     ttt:         "https://discord.com/api/webhooks/URL_WEBHOOK",
@@ -113,6 +115,47 @@ function sendToDiscord(channel, payload, persistent = false) {
     req.end();
 }
 
+// ─── Batch / debounce para reducir requests a Discord ─────────────────────
+// Canales que acumulan texto y lo fusionan en un solo mensaje cada N segundos
+const BATCH_CHANNELS     = new Set(["connections"]);
+const BATCH_DELAY_MS     = 5000; // ventana de agrupación (ms)
+const DEBOUNCE_STATUS_MS = 3000; // debounce para mensajes persistentes (ms)
+
+const batchQueues   = {}; // channel → { lines: string[], timer }
+const debounceState = {}; // channel → { timer, payload }
+
+function flushBatch(channel) {
+    const q = batchQueues[channel];
+    if (!q || !q.lines.length) return;
+    const lines = q.lines.splice(0);
+    q.timer = null;
+    for (const chunk of chunkLines(lines)) {
+        sendToDiscord(channel, { content: chunk });
+    }
+}
+
+// Decide si el mensaje va al batch, al debounce o directo
+function scheduleOrSend(channel, payload, persistent) {
+    if (BATCH_CHANNELS.has(channel) && payload.content) {
+        if (!batchQueues[channel]) batchQueues[channel] = { lines: [], timer: null };
+        const q = batchQueues[channel];
+        q.lines.push(payload.content);
+        if (!q.timer) q.timer = setTimeout(() => flushBatch(channel), BATCH_DELAY_MS);
+    } else if (persistent) {
+        // Solo envía el último estado; cancela el envío anterior si aún no se mandó
+        if (debounceState[channel]) clearTimeout(debounceState[channel].timer);
+        debounceState[channel] = {
+            payload,
+            timer: setTimeout(() => {
+                sendToDiscord(channel, payload, true);
+                delete debounceState[channel];
+            }, DEBOUNCE_STATUS_MS),
+        };
+    } else {
+        sendToDiscord(channel, payload, false);
+    }
+}
+
 // ─── VPN check via proxycheck.io ───────────────────────────────────────────
 
 function checkProxyIO(ip, apiKey) {
@@ -146,11 +189,11 @@ function handleVPNRequest(type, data, res) {
 
     } else if (type === "vpn_query") {
         const cached = vpnCache.get(data.ip);
-        if (!cached || cached.pending) {
-            res.writeHead(200); res.end(JSON.stringify({ status: "pending" }));
-        } else {
-            res.writeHead(200); res.end(JSON.stringify({ status: "ok", vpn: cached.vpn }));
-        }
+        const respBody = JSON.stringify(
+            (!cached || cached.pending) ? { status: "pending" } : { status: "ok", vpn: cached.vpn }
+        );
+        res.writeHead(200, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(respBody) });
+        res.end(respBody);
 
     } else {
         res.writeHead(400); res.end(`Unknown VPN type: ${type}`);
@@ -352,6 +395,7 @@ const FORMATTERS = {
 
 http.createServer((req, res) => {
     if (req.method !== "POST") { res.writeHead(405); return res.end(); }
+    if (req.headers["x-relay-token"] !== RELAY_TOKEN) { res.writeHead(403); return res.end("Forbidden"); }
 
     let body = "";
     req.on("data", c => body += c);
@@ -371,11 +415,11 @@ http.createServer((req, res) => {
                 const fmt = FORMATTERS[type];
                 if (!fmt) { res.writeHead(400); return res.end(`Unknown type: ${type}`); }
                 for (const { payload: p, delay } of fmt(data)) {
-                    setTimeout(() => sendToDiscord(channel, p, persistent === true), delay);
+                    setTimeout(() => scheduleOrSend(channel, p, persistent === true), delay);
                 }
             } else if (payload) {
                 // Formato legado: payload ya construido (ttt_karma_progressive_ban, etc.)
-                sendToDiscord(channel, payload, persistent === true);
+                scheduleOrSend(channel, payload, persistent === true);
             } else {
                 res.writeHead(400); return res.end("Missing type+data or payload");
             }
@@ -389,7 +433,7 @@ http.createServer((req, res) => {
     req.on("error", err => console.error(`[Relay] Error en request entrante: ${err.message}`));
 
 }).listen(9001, "127.0.0.1", () => {
-    console.log("[Relay] Escuchando en 127.0.0.1:9001");
+    console.log("[Relay] Escuchando en 127.0.0.1:9001 (expuesto via relay.guatonesmod.cl)");
     console.log("[Relay] Canales:", Object.keys(WEBHOOKS).join(", "));
 });
 

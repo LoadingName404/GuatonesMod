@@ -1,8 +1,10 @@
 if not SERVER then return end
 
-local RELAY_URL = "http://127.0.0.1:9001/webhook"
+local RELAY_URL   = "http://127.0.0.1:9001/webhook"
+local RELAY_TOKEN = "CHANGEME-TokenDelRelay"
+local vpnResults  = {} -- ip → true (VPN) | false (limpia) | nil (desconocida)
 
--- Avisa al relay para que inicie la consulta a proxycheck.io (sin esperar respuesta)
+-- Avisa al relay para que inicie la consulta a proxycheck.io (fire-and-forget)
 local function StartCheck(ip, steamid64)
     HTTP({
         url     = RELAY_URL,
@@ -11,12 +13,13 @@ local function StartCheck(ip, steamid64)
             ip        = ip,
             steamid64 = steamid64,
         }}),
-        headers = { ["Content-Type"] = "application/json" },
+        headers = { ["Content-Type"] = "application/json", ["X-Relay-Token"] = RELAY_TOKEN },
         failed  = function(err) print("[VPN] StartCheck FAIL: " .. tostring(err)) end,
     })
 end
 
--- Consulta el resultado cacheado al relay y kickea si es VPN (reintenta si aún está pendiente)
+-- Consulta el resultado cacheado al relay y kickea si es VPN
+-- Firma real en este GMod: success(code, body, headers)
 local function QueryAndKick(ply, ip, attempts)
     if not IsValid(ply) then return end
 
@@ -24,42 +27,70 @@ local function QueryAndKick(ply, ip, attempts)
         url     = RELAY_URL,
         method  = "POST",
         body    = util.TableToJSON({ channel = "vpn", type = "vpn_query", data = { ip = ip } }),
-        headers = { ["Content-Type"] = "application/json" },
-        success = function(body)
+        headers = { ["Content-Type"] = "application/json", ["X-Relay-Token"] = RELAY_TOKEN },
+        success = function(code, body)
             if not IsValid(ply) then return end
-            local result = util.JSONToTable(body)
-            if not result then return end
+            local result = body and util.JSONToTable(body)
+            if not result then
+                print("[VPN] QueryAndKick: respuesta invalida, body=" .. tostring(body))
+                return
+            end
 
             if result.status == "ok" then
+                vpnResults[ip] = result.vpn
                 if result.vpn then
                     print("[VPN] Kicking " .. ply:Nick() .. " (" .. ip .. ")")
                     ply:Kick("VPN no permitido en este servidor")
+                else
+                    print("[VPN] " .. ply:Nick() .. " (" .. ip .. ") OK")
                 end
-            elseif result.status == "pending" and (attempts or 0) < 5 then
-                timer.Simple(1, function() QueryAndKick(ply, ip, (attempts or 0) + 1) end)
+            elseif result.status == "pending" then
+                if (attempts or 0) == 0 then
+                    print("[VPN] " .. ip .. " pendiente, disparando StartCheck de fallback")
+                    StartCheck(ip, IsValid(ply) and ply:SteamID64() or "?")
+                end
+                if (attempts or 0) < 10 then
+                    timer.Simple(1, function() QueryAndKick(ply, ip, (attempts or 0) + 1) end)
+                else
+                    print("[VPN] " .. ip .. " timeout tras 10 reintentos")
+                end
             end
         end,
         failed = function(err) print("[VPN] QueryAndKick FAIL: " .. tostring(err)) end,
     })
 end
 
--- Al primer contacto (antes de cargar el mapa): dispara la consulta en el relay
+-- Al primer contacto: rechaza IPs VPN ya conocidas (sin pantalla de carga),
+-- o dispara la consulta async al relay si la IP es nueva.
 hook.Add("CheckPassword", "VPN_StartCheck", function(steamID64, ipAddress)
-    timer.Simple(0, function()
-        local ip = string.Split(ipAddress or "", ":")[1]
-        if not ip or ip == "" or ip == "127.0.0.1" then return end
-        StartCheck(ip, steamID64 or "?")
-    end)
+    local ip = string.Split(ipAddress or "", ":")[1]
+    if not ip or ip == "" or ip == "127.0.0.1" then return nil end
+
+    if vpnResults[ip] == true then
+        print("[VPN] Rechazando " .. ip .. " en CheckPassword (cache local)")
+        return "VPN no permitido en este servidor"
+    end
+
+    StartCheck(ip, steamID64 or "?")
     return nil
 end)
 
--- Al spawnear: consulta el resultado (el relay ya debería tenerlo)
+-- Al spawnear: usa cache local si ya hay resultado; si no, consulta el relay.
 hook.Add("PlayerInitialSpawn", "VPN_CheckResult", function(ply)
     if not IsValid(ply) or ply:IsBot() then return end
     timer.Simple(1, function()
         if not IsValid(ply) then return end
         local ip = string.Split(ply:IPAddress() or "", ":")[1]
         if not ip or ip == "" or ip == "127.0.0.1" then return end
+
+        if vpnResults[ip] ~= nil then
+            if vpnResults[ip] then
+                print("[VPN] Kicking " .. ply:Nick() .. " (" .. ip .. ") [cache local]")
+                ply:Kick("VPN no permitido en este servidor")
+            end
+            return
+        end
+
         QueryAndKick(ply, ip)
     end)
 end)

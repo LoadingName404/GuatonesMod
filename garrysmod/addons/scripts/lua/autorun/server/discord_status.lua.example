@@ -1,6 +1,7 @@
 if not SERVER then return end
 
-local RELAY_URL = "http://127.0.0.1:9001/webhook"
+local RELAY_URL   = "http://127.0.0.1:9001/webhook"
+local RELAY_TOKEN = "CHANGEME-TokenDelRelay"
 
 local function SendStatus(offline)
     local data
@@ -19,7 +20,7 @@ local function SendStatus(offline)
         url     = RELAY_URL,
         method  = "POST",
         body    = util.TableToJSON({ channel = "status", type = "status_update", persistent = true, data = data }),
-        headers = { ["Content-Type"] = "application/json" },
+        headers = { ["Content-Type"] = "application/json", ["X-Relay-Token"] = RELAY_TOKEN },
         success = function(code) print("[Discord:status] OK " .. code) end,
         failed  = function(err)  print("[Discord:status] FAIL " .. err) end,
     })
