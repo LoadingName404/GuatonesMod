@@ -16,7 +16,6 @@ local WORKSHOP_GLOBAL = {
     "2916561591", --[wOS] DynaBase - Dynamic Animation Manager
     "3656974264", --VManip Server Patch
     "2155841271", --[VManip] Contextual Animations
-    "3683632559", --[TTT] Classic Weapons Remake
 
     "3728779375", --GuatonesMod ActMod - Content
     "3682041393", --Expansion pack
@@ -93,6 +92,10 @@ local WORKSHOP_POR_GAMEMODE = {
 
     ["stopitslender"] = {
         "171728689",
+    },
+
+    ["terrortown"] = {
+        "3683632559", --[TTT] Classic Weapons Remake
     },
 
     ["thehidden"] = {
