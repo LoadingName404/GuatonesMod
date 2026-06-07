@@ -87,7 +87,7 @@ function PANEL:Init( )
 			btn:Dock( TOP )
 			btn:SetTall( 30 )
 			btn:DockMargin( 5, 0, 5, 5 ) -- Lowered the margin for these buttons a bit to work/look better on lower resolutions
-			btn:SetText( amount .. " points" )
+			btn:SetText( amount .. " Puntos" )
 			function btn.DoClick( )
 				self.Bet = amount
 				self:OnBetChanged( )
@@ -116,7 +116,7 @@ function PANEL:Init( )
 
 	self.go = vgui.Create( "DButton", self )
 	self.go:Dock( TOP )
-	self.go:SetText( "Spin" )
+	self.go:SetText( "Girar" )
 	self.go:SetTall( 40 ) -- 75 was a bit much lol
 	function self.go:Think( )
 		if self:GetParent( ).Spinning or self.Bet == 0 or LocalPlayer().PS2_Wallet.points < self:GetParent().Bet then
@@ -130,7 +130,7 @@ function PANEL:Init( )
 	end
 
 	local label = vgui.Create( "DLabel", self )
-	label:SetText( "Select Bet" )
+	label:SetText( "Apostar" )
 	label:SetFont( self:GetSkin( ).SmallTitleFont )
 	label:SizeToContents( )
 	label:Dock( TOP )
@@ -161,7 +161,7 @@ function PANEL:StartSpin( )
 					end
 
 					self.wonLabel:SetVisible( true )
-					self.wonLabel:SetText( "YOU WON " .. winAmount .. " POINTS!" )
+					self.wonLabel:SetText( "¡HAS GANADO " .. winAmount .. " PUNTOS!" )
 				end
 				self.Spinning = false
 			end
@@ -176,7 +176,7 @@ function PANEL:StartSpin( )
 end
 
 function PANEL:OnBetChanged( )
-	self.betLabel:SetText( "Bet: " .. self.Bet .. " points" )
+	self.betLabel:SetText( "Apuesta: " .. self.Bet .. " Puntos" )
 end
 
 function PANEL:PerformLayout( )

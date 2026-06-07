@@ -39,7 +39,9 @@ local amounts = {
 	10,
 	50,
 	100,
-	1000
+	500,
+	1000,
+	5000
 }
 
 Pointshop2.Gambling.BetAmounts = {}

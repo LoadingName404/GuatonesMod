@@ -26,7 +26,7 @@ function PANEL:Init( )
 	Derma_Hook( self.right, "Paint", "Paint", "InnerPanel" )
 
 	self.right.label = vgui.Create( "DLabel", self.right )
-	self.right.label:SetText( "Rewards" )
+	self.right.label:SetText( "RECOMPENSAS" )
 	self.right.label:SizeToContents( )
 	self.right.label:Dock( TOP )
 	self.right.label:DockMargin( 0, 0, 0, 5 )
@@ -73,7 +73,7 @@ function PANEL:InitRewardsPanel( )
 
 		local label = vgui.Create( "DLabel", panel )
 		function label.Think( )
-			label:SetText( "x3 = " .. self:GetBet( ) * Pointshop2.Gambling.WinMultiplier[i] .. " points" )
+			label:SetText( "x3 = " .. self:GetBet( ) * Pointshop2.Gambling.WinMultiplier[i] .. " Puntos." )
 		end
 		label:SetColor( Color( 255, 255, 255, 255 ) )
 		label:DockMargin( 5, 0, 0, 0 )
@@ -110,7 +110,7 @@ function PANEL:InitRewardsPanel( )
 	end
 
 	local label = vgui.Create( "DLabel", panel )
-	label:SetText( "Align three of the same symbols in \nthe center row to win!" ) -- moved the \n over a word because it was butchering "the" lol
+	label:SetText( "¡Consigue tres símbolos iguales en la fila central para \nganar!" ) -- moved the \n over a word because it was butchering "the" lol
 	label:SetColor( Color( 255, 255, 255, 255 ) )
 	label:DockMargin( 5, 0, 0, 0 )
 	label:SetPos( 32 + 20, 5 ) -- Centered this just right
@@ -143,4 +143,4 @@ function PANEL:Paint()
 end
 
 vgui.Register( "DSlotsTab", PANEL, "DPanel" )
-Pointshop2:AddInventoryPanel( "Gambling", "pointshop2/dollar103.png", "DSlotsTab" )
+Pointshop2:AddInventoryPanel( "Lotería", "pointshop2/dollar103.png", "DSlotsTab" )

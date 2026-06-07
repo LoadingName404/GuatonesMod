@@ -207,7 +207,7 @@ L.search_eyes   = "Gracias a tus habilidades de detective, has identificado que 
 
 -- Scoreboard
 L.sb_playing    = "Estás jugando en..."
-L.sb_mapchange  = "El mapa cambia en {num} rondas o {time}"
+L.sb_mapchange  = "El mapa cambiará en {num} rondas o {time}"
 
 L.sb_mia        = "Perdido en combate"
 L.sb_confirmed  = "Muerto confirmado"
@@ -552,7 +552,6 @@ número de usos es limitado.]]
 
 -- Ammo names, shown when picked up
 L.ammo_pistol     = "Balas de 9mm"
-
 L.ammo_smg1       = "Munición del subfusil"
 L.ammo_buckshot   = "Munición de la escopeta"
 L.ammo_357        = "Munición del rifle"
@@ -567,7 +566,7 @@ L.ammo_gravity    = "Munición de poltergeist"
 L.round_wait   = "Esperando"
 L.round_prep   = "Preparando"
 L.round_active = "En Progreso"
-L.round_post   = "Ronda Acabada"
+L.round_post   = "Conclusión"
 
 -- Health, ammo and time area
 L.overtime     = "PRÓRROGA"
@@ -611,10 +610,10 @@ L.disg_hud     = "Disfrazado. Se ha ocultado tu nombre."
 L.radar_hud    = "El radar estará listo en: {time}"
 
 -- Spectator muting of living/dead
-L.mute_living  = "Jugadores vivos enmudecidos"
-L.mute_specs   = "Espectadores enmudecidos"
-L.mute_all     = "Cada enmudecido"
-L.mute_off     = "Nadie enmudecido"
+L.mute_living  = "Jugadores Vivos Silenciados"
+L.mute_specs   = "Espectadores Silenciados"
+L.mute_all     = "Todos Silenciados"
+L.mute_off     = "Nadie Silenciado"
 
 -- Spectators and prop possession
 L.punch_title  = "PUÑÓMETRO"
@@ -665,7 +664,7 @@ L.idle_popup_off   = "Desactivar el modo ahora"
 
 L.idle_warning = "Aviso: parece que estás ausente, ¡serás movido a espectador si no muestras actividad!"
 
-L.spec_mode_warning = "Estás en espectador y no reaparecerás en las siguientes rondas. Para desactivar esto, pulsa F1, ve a Ajustes y desmarca 'modo sólo espectador'."
+L.spec_mode_warning = "Estás en modo espectador y no reaparecerás en las próximas rondas. Para desactivar esto, pulsa F1, ve a Ajustes y desmarca 'Modo sólo espectador'."
 
 
 --- Tips, shown at bottom of screen to spectators
@@ -1068,7 +1067,7 @@ L.set_cross_size = "Tamaño de la mira"
 L.hat_retrieve = "Recogiste el sombrero de un detective."
 
 --- 2017-03-09
-L.sb_sortby = "Ordene por:"
+L.sb_sortby = "Ordenar por:"
 
 --- 2018-07-24
 L.equip_tooltip_main = "Menú de equipamiento"
