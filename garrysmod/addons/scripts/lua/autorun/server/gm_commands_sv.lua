@@ -275,13 +275,13 @@ local gmCommands = {
     zombiesurvival = {
         --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
-        "push_enabled 1",
-        "mf_enabled 1",
+        "push_enabled 0", --Inutil debido a que en este mod se traspasan entre todos.
+        "mf_enabled 0", --Imposible balancear esta weá.
         "mf_doorkick 0",
         "mf_doorrespawn 0",
         "mf_mindamage 50",
         "mf_maxdamage 100",
-        "vault_enabled 1",
+        "vault_enabled 0", --Se vive bugeando cuando agarras objetos.
         "proximity_enabled 0",
         "proximity_deadtalk 1",
         "sv_gravity 600",
