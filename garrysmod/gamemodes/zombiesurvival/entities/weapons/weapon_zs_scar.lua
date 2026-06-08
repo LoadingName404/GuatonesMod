@@ -102,6 +102,7 @@ SWEP.ConeMin = 1.25
 SWEP.WalkSpeed = SPEED_SLOW
 
 SWEP.Tier = 5
+SWEP.MaxStock = 2
 
 SWEP.HeadshotMulti = 2
 
