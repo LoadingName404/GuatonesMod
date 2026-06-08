@@ -40,22 +40,22 @@ ITEMSUBCAT_TRINKETS_SUPPORT = 5
 ITEMSUBCAT_TRINKETS_SPECIAL = 6
 
 GM.ItemCategories = {
-	[ITEMCAT_GUNS] = "Armas",
-	[ITEMCAT_AMMO] = "Munición",
-	[ITEMCAT_MELEE] = "Cuerpo a cuerpo",
-	[ITEMCAT_TOOLS] = "Herramientas",
-	[ITEMCAT_DEPLOYABLES] = "Desplegables",
-	[ITEMCAT_TRINKETS] = "Mejoras",
-	[ITEMCAT_OTHER] = "Otros"
+	[ITEMCAT_GUNS] = "Guns",
+	[ITEMCAT_AMMO] = "Ammunition",
+	[ITEMCAT_MELEE] = "Melee",
+	[ITEMCAT_TOOLS] = "Tools",
+	[ITEMCAT_DEPLOYABLES] = "Deployables",
+	[ITEMCAT_TRINKETS] = "Trinkets",
+	[ITEMCAT_OTHER] = "Other"
 }
 
 GM.ItemSubCategories = {
-	[ITEMSUBCAT_TRINKETS_DEFENSIVE] = "Defensivas",
-	[ITEMSUBCAT_TRINKETS_OFFENSIVE] = "Ofensivas",
-	[ITEMSUBCAT_TRINKETS_MELEE] = "Cuerpo a cuerpo",
-	[ITEMSUBCAT_TRINKETS_PERFORMANCE] = "Rendimiento",
-	[ITEMSUBCAT_TRINKETS_SUPPORT] = "Soporte",
-	[ITEMSUBCAT_TRINKETS_SPECIAL] = "Especiales"
+	[ITEMSUBCAT_TRINKETS_DEFENSIVE] = "Defensive",
+	[ITEMSUBCAT_TRINKETS_OFFENSIVE] = "Offensive",
+	[ITEMSUBCAT_TRINKETS_MELEE] = "Melee",
+	[ITEMSUBCAT_TRINKETS_PERFORMANCE] = "Performance",
+	[ITEMSUBCAT_TRINKETS_SUPPORT] = "Support",
+	[ITEMSUBCAT_TRINKETS_SPECIAL] = "Special"
 }
 
 --[[
@@ -94,13 +94,13 @@ end
 
 -- How much ammo is considered one 'clip' of ammo? For use with setting up weapon defaults. Works directly with zs_survivalclips
 GM.AmmoCache = {}
-GM.AmmoCache["ar2"]							= 32		-- Assault rifles.
-GM.AmmoCache["alyxgun"]						= 24		-- Not used.
-GM.AmmoCache["pistol"]						= 14		-- Pistols.
-GM.AmmoCache["smg1"]						= 36		-- SMG's and some rifles.
-GM.AmmoCache["357"]							= 8			-- Rifles, especially of the sniper variety.
-GM.AmmoCache["xbowbolt"]					= 8			-- Crossbows
-GM.AmmoCache["buckshot"]					= 12		-- Shotguns
+GM.AmmoCache["ar2"]							= 48		-- Assault rifles.
+GM.AmmoCache["alyxgun"]						= 28		-- Not used.
+GM.AmmoCache["pistol"]						= 24		-- Pistols.
+GM.AmmoCache["smg1"]						= 64		-- SMG's and some rifles.
+GM.AmmoCache["357"]							= 12		-- Rifles, especially of the sniper variety.
+GM.AmmoCache["xbowbolt"]					= 12		-- Crossbows
+GM.AmmoCache["buckshot"]					= 16		-- Shotguns
 GM.AmmoCache["ar2altfire"]					= 1			-- Not used.
 GM.AmmoCache["slam"]						= 1			-- Force Field Emitters.
 GM.AmmoCache["rpg_round"]					= 1			-- Not used. Rockets?
@@ -110,8 +110,8 @@ GM.AmmoCache["sniperpenetratedround"]		= 1			-- Remote Det pack.
 GM.AmmoCache["grenade"]						= 1			-- Grenades.
 GM.AmmoCache["thumper"]						= 1			-- Gun turret.
 GM.AmmoCache["gravity"]						= 1			-- Unused.
-GM.AmmoCache["battery"]						= 23		-- Used with the Medical Kit.
-GM.AmmoCache["gaussenergy"]					= 2			-- Nails used with the Carpenter's Hammer.
+GM.AmmoCache["battery"]						= 50		-- Used with the Medical Kit.
+GM.AmmoCache["gaussenergy"]					= 4			-- Nails used with the Carpenter's Hammer.
 GM.AmmoCache["combinecannon"]				= 1			-- Not used.
 GM.AmmoCache["airboatgun"]					= 1			-- Arsenal crates.
 GM.AmmoCache["striderminigun"]				= 1			-- Message beacons.
@@ -120,15 +120,15 @@ GM.AmmoCache["spotlamp"]					= 1
 GM.AmmoCache["manhack"]						= 1
 GM.AmmoCache["repairfield"]					= 1
 GM.AmmoCache["zapper"]						= 1
-GM.AmmoCache["pulse"]						= 30
-GM.AmmoCache["impactmine"]					= 3
-GM.AmmoCache["chemical"]					= 20
+GM.AmmoCache["pulse"]						= 40
+GM.AmmoCache["impactmine"]					= 5
+GM.AmmoCache["chemical"]					= 40
 GM.AmmoCache["flashbomb"]					= 1
 GM.AmmoCache["turret_buckshot"]				= 1
 GM.AmmoCache["turret_assault"]				= 1
-GM.AmmoCache["scrap"]						= 3
+GM.AmmoCache["scrap"]						= 5
 
-GM.AmmoResupply = table.ToAssoc({"ar2", "pistol", "smg1", "357", "xbowbolt", "buckshot", "battery", "pulse", "impactmine", "chemical", "gaussenergy", "scrap"})
+GM.AmmoResupply = table.ToAssoc({"ar2", "pistol", "smg1", "357", "xbowbolt", "buckshot", "battery", "pulse", "impactmine", "chemical", "gaussenergy", "sniperround", "scrap"})
 
 -----------
 -- Worth --
@@ -141,7 +141,7 @@ GM:AddStartingItem("blstr",				ITEMCAT_GUNS,			25,				"weapon_zs_blaster")
 GM:AddStartingItem("tossr",				ITEMCAT_GUNS,			25,				"weapon_zs_tosser")
 GM:AddStartingItem("stbbr",				ITEMCAT_GUNS,			25,				"weapon_zs_stubber")
 GM:AddStartingItem("crklr",				ITEMCAT_GUNS,			25,				"weapon_zs_crackler")
-GM:AddStartingItem("sling",				ITEMCAT_GUNS,			20,				"weapon_zs_slinger")
+GM:AddStartingItem("sling",				ITEMCAT_GUNS,			15,				"weapon_zs_slinger")
 GM:AddStartingItem("z9000",				ITEMCAT_GUNS,			20,				"weapon_zs_z9000")
 GM:AddStartingItem("minelayer",			ITEMCAT_GUNS,			25,				"weapon_zs_minelayer")
 
@@ -205,7 +205,7 @@ item =
 GM:AddStartingItem("strengthshot",		ITEMCAT_TOOLS,			30,				"weapon_zs_strengthshot")
 item.SkillRequirement = SKILL_U_STRENGTHSHOT
 item =
-GM:AddStartingItem("antidoteshot",		ITEMCAT_TOOLS,			40,				"weapon_zs_antidoteshot")
+GM:AddStartingItem("antidoteshot",		ITEMCAT_TOOLS,			20,				"weapon_zs_antidoteshot")
 item.SkillRequirement = SKILL_U_ANTITODESHOT
 GM:AddStartingItem("arscrate",			ITEMCAT_DEPLOYABLES,			25,				"weapon_zs_arsenalcrate")
 .Countables = "prop_arsenalcrate"
@@ -256,7 +256,7 @@ GM:AddStartingItem("busthead",			ITEMCAT_TOOLS,			20,				"comp_busthead")
 GM:AddStartingItem("sawblade",			ITEMCAT_TOOLS,			20,				"comp_sawblade").SkillRequirement = SKILL_U_CRAFTINGPACK
 GM:AddStartingItem("cpuparts",			ITEMCAT_TOOLS,			20,				"comp_cpuparts").SkillRequirement = SKILL_U_CRAFTINGPACK
 GM:AddStartingItem("electrobattery",	ITEMCAT_TOOLS,			20,				"comp_electrobattery").SkillRequirement = SKILL_U_CRAFTINGPACK
-GM:AddStartingItem("msgbeacon",			ITEMCAT_DEPLOYABLES,			10,				"weapon_zs_messagebeacon").Countables = "prop_messagebeacon"
+GM:AddStartingItem("msgbeacon",			ITEMCAT_DEPLOYABLES,			5,				"weapon_zs_messagebeacon").Countables = "prop_messagebeacon"
 item =
 GM:AddStartingItem("ffemitter",			ITEMCAT_DEPLOYABLES,			45,				"weapon_zs_ffemitter",			nil,							nil,									nil,											function(pl) pl:GiveEmptyWeapon("weapon_zs_ffemitter") pl:GiveAmmo(1, "slam") pl:GiveAmmo(50, "pulse") end)
 item.Countables = "prop_ffemitter"
@@ -265,8 +265,8 @@ GM:AddStartingItem("camera",			ITEMCAT_DEPLOYABLES,			15,				"weapon_zs_camera")
 GM:AddStartingItem("tv",				ITEMCAT_DEPLOYABLES,			35,				"weapon_zs_tv").Countables = "prop_tv"
 
 GM:AddStartingItem("oxtank",			ITEMCAT_TRINKETS,		5,				"trinket_oxygentank").SubCategory =				ITEMSUBCAT_TRINKETS_PERFORMANCE
+GM:AddStartingItem("cutlery",			ITEMCAT_TRINKETS,		5,				"trinket_cutlery").SubCategory =				ITEMSUBCAT_TRINKETS_DEFENSIVE
 GM:AddStartingItem("boxingtraining",	ITEMCAT_TRINKETS,		10,				"trinket_boxingtraining").SubCategory =			ITEMSUBCAT_TRINKETS_MELEE
-GM:AddStartingItem("cutlery",			ITEMCAT_TRINKETS,		10,				"trinket_cutlery").SubCategory =				ITEMSUBCAT_TRINKETS_DEFENSIVE
 GM:AddStartingItem("portablehole",		ITEMCAT_TRINKETS,		10,				"trinket_portablehole").SubCategory =			ITEMSUBCAT_TRINKETS_PERFORMANCE
 GM:AddStartingItem("acrobatframe",		ITEMCAT_TRINKETS,		15,				"trinket_acrobatframe").SubCategory=			ITEMSUBCAT_TRINKETS_PERFORMANCE
 GM:AddStartingItem("nightvision",		ITEMCAT_TRINKETS,		15,				"trinket_nightvision").SubCategory =			ITEMSUBCAT_TRINKETS_SPECIAL
@@ -284,8 +284,8 @@ GM:AddStartingItem("bloodpack",			ITEMCAT_TRINKETS,		20,				"trinket_bloodpack")
 GM:AddStartingItem("biocleanser",		ITEMCAT_TRINKETS,		20,				"trinket_biocleanser").SubCategory =			ITEMSUBCAT_TRINKETS_SPECIAL
 GM:AddStartingItem("reactiveflasher",	ITEMCAT_TRINKETS,		25,				"trinket_reactiveflasher").SubCategory =		ITEMSUBCAT_TRINKETS_SPECIAL
 GM:AddStartingItem("magnet",			ITEMCAT_TRINKETS,		25,				"trinket_magnet").SubCategory =					ITEMSUBCAT_TRINKETS_SPECIAL
-GM:AddStartingItem("arsenalpack",		ITEMCAT_TRINKETS,		40,				"trinket_arsenalpack").SubCategory =			ITEMSUBCAT_TRINKETS_SUPPORT
-GM:AddStartingItem("resupplypack",		ITEMCAT_TRINKETS,		40,				"trinket_resupplypack").SubCategory =			ITEMSUBCAT_TRINKETS_SUPPORT
+GM:AddStartingItem("arsenalpack",		ITEMCAT_TRINKETS,		35,				"trinket_arsenalpack").SubCategory =			ITEMSUBCAT_TRINKETS_SUPPORT
+GM:AddStartingItem("resupplypack",		ITEMCAT_TRINKETS,		35,				"trinket_resupplypack").SubCategory =			ITEMSUBCAT_TRINKETS_SUPPORT
 
 GM:AddStartingItem("stone",				ITEMCAT_OTHER,			5,				"weapon_zs_stone")
 GM:AddStartingItem("grenade",			ITEMCAT_OTHER,			25,				"weapon_zs_grenade")
@@ -299,7 +299,7 @@ item =
 GM:AddStartingItem("sigfragment",		ITEMCAT_OTHER,			25,				"weapon_zs_sigilfragment")
 item.NoClassicMode = true
 item =
-GM:AddStartingItem("corfragment",		ITEMCAT_OTHER,			25,				"weapon_zs_corruptedfragment")
+GM:AddStartingItem("corfragment",		ITEMCAT_OTHER,			30,				"weapon_zs_corruptedfragment")
 item.NoClassicMode = true
 item.SkillRequirement = SKILL_U_CORRUPTEDFRAGMENT
 item =
@@ -358,23 +358,23 @@ GM:AddPointShopItem("artemis",			ITEMCAT_GUNS,			125,			"weapon_zs_artemis")
 GM:AddPointShopItem("stalker",			ITEMCAT_GUNS,			125,			"weapon_zs_m4")
 GM:AddPointShopItem("inferno",			ITEMCAT_GUNS,			125,			"weapon_zs_inferno")
 GM:AddPointShopItem("quasar",			ITEMCAT_GUNS,			125,			"weapon_zs_quasar")
-GM:AddPointShopItem("gluon",			ITEMCAT_GUNS,			125,			"weapon_zs_gluon")
 GM:AddPointShopItem("barrage",			ITEMCAT_GUNS,			125,			"weapon_zs_barrage")
 -- Tier 5
-GM:AddPointShopItem("novacolt",			ITEMCAT_GUNS,			200,			"weapon_zs_novacolt")
-GM:AddPointShopItem("bulwark",			ITEMCAT_GUNS,			200,			"weapon_zs_bulwark")
-GM:AddPointShopItem("juggernaut",		ITEMCAT_GUNS,			200,			"weapon_zs_juggernaut")
-GM:AddPointShopItem("scar",				ITEMCAT_GUNS,			200,			"weapon_zs_scar")
-GM:AddPointShopItem("boomstick",		ITEMCAT_GUNS,			200,			"weapon_zs_boomstick")
-GM:AddPointShopItem("deathdlrs",		ITEMCAT_GUNS,			200,			"weapon_zs_deathdealers")
-GM:AddPointShopItem("colossus",			ITEMCAT_GUNS,			200,			"weapon_zs_colossus")
-GM:AddPointShopItem("renegade",			ITEMCAT_GUNS,			200,			"weapon_zs_renegade")
-GM:AddPointShopItem("crossbow",			ITEMCAT_GUNS,			200,			"weapon_zs_crossbow")
-GM:AddPointShopItem("pulserifle",		ITEMCAT_GUNS,			200,			"weapon_zs_pulserifle")
-GM:AddPointShopItem("spinfusor",		ITEMCAT_GUNS,			200,			"weapon_zs_spinfusor")
-GM:AddPointShopItem("broadside",		ITEMCAT_GUNS,			200,			"weapon_zs_broadside")
-GM:AddPointShopItem("zeus",				ITEMCAT_GUNS,			200,			"weapon_zs_zeus")
-GM:AddPointShopItem("smelter",			ITEMCAT_GUNS,			200,			"weapon_zs_smelter")
+GM:AddPointShopItem("novacolt",			ITEMCAT_GUNS,			220,			"weapon_zs_novacolt")
+GM:AddPointShopItem("bulwark",			ITEMCAT_GUNS,			220,			"weapon_zs_bulwark")
+GM:AddPointShopItem("juggernaut",		ITEMCAT_GUNS,			220,			"weapon_zs_juggernaut")
+GM:AddPointShopItem("scar",				ITEMCAT_GUNS,			220,			"weapon_zs_scar")
+GM:AddPointShopItem("boomstick",		ITEMCAT_GUNS,			220,			"weapon_zs_boomstick")
+GM:AddPointShopItem("deathdlrs",		ITEMCAT_GUNS,			220,			"weapon_zs_deathdealers")
+GM:AddPointShopItem("colossus",			ITEMCAT_GUNS,			220,			"weapon_zs_colossus")
+GM:AddPointShopItem("renegade",			ITEMCAT_GUNS,			220,			"weapon_zs_renegade")
+GM:AddPointShopItem("gluon",			ITEMCAT_GUNS,			220,			"weapon_zs_gluon")
+GM:AddPointShopItem("crossbow",			ITEMCAT_GUNS,			220,			"weapon_zs_crossbow")
+GM:AddPointShopItem("pulserifle",		ITEMCAT_GUNS,			220,			"weapon_zs_pulserifle")
+GM:AddPointShopItem("spinfusor",		ITEMCAT_GUNS,			220,			"weapon_zs_spinfusor")
+GM:AddPointShopItem("broadside",		ITEMCAT_GUNS,			220,			"weapon_zs_broadside")
+GM:AddPointShopItem("zeus",				ITEMCAT_GUNS,			220,			"weapon_zs_zeus")
+GM:AddPointShopItem("smelter",			ITEMCAT_GUNS,			220,			"weapon_zs_smelter")
 
 GM:AddPointShopItem("pistolammo",		ITEMCAT_AMMO,			5,				nil,							"20 pistol ammo",				nil,									"ammo_pistol",						function(pl) pl:GiveAmmo(20, "pistol", true) end)
 GM:AddPointShopItem("pistolammo2",		ITEMCAT_AMMO,			20,				nil,							"80 pistol ammo",				nil,									"ammo_pistol",						function(pl) pl:GiveAmmo(80, "pistol", true) end)
@@ -502,11 +502,11 @@ GM:AddPointShopItem("repairfield",		ITEMCAT_DEPLOYABLES,			50,				"weapon_zs_rep
 item.Countables = "prop_repairfield"
 item.NoClassicMode = true
 item =
-GM:AddPointShopItem("zapper",			ITEMCAT_DEPLOYABLES,			50,				"weapon_zs_zapper",				nil,							nil,									nil,											function(pl) pl:GiveEmptyWeapon("weapon_zs_zapper") pl:GiveAmmo(1, "zapper") pl:GiveAmmo(30, "pulse") end)
+GM:AddPointShopItem("zapper",			ITEMCAT_DEPLOYABLES,			40,				"weapon_zs_zapper",				nil,							nil,									nil,											function(pl) pl:GiveEmptyWeapon("weapon_zs_zapper") pl:GiveAmmo(1, "zapper") pl:GiveAmmo(30, "pulse") end)
 item.Countables = "prop_zapper"
 item.NoClassicMode = true
 item =
-GM:AddPointShopItem("zapper_arc",		ITEMCAT_DEPLOYABLES,			100,			"weapon_zs_zapper_arc",			nil,							nil,									nil,											function(pl) pl:GiveEmptyWeapon("weapon_zs_zapper_arc") pl:GiveAmmo(1, "zapper_arc") pl:GiveAmmo(30, "pulse") end)
+GM:AddPointShopItem("zapper_arc",		ITEMCAT_DEPLOYABLES,			80,			"weapon_zs_zapper_arc",			nil,							nil,									nil,											function(pl) pl:GiveEmptyWeapon("weapon_zs_zapper_arc") pl:GiveAmmo(1, "zapper_arc") pl:GiveAmmo(30, "pulse") end)
 item.Countables = "prop_zapper_arc"
 item.NoClassicMode = true
 item.SkillRequirement = SKILL_U_ZAPPER_ARC
@@ -607,20 +607,20 @@ GM:AddPointShopItem("grenade",			ITEMCAT_OTHER,			35,				"weapon_zs_grenade")
 GM:AddPointShopItem("betty",			ITEMCAT_OTHER,			35,				"weapon_zs_proxymine")
 GM:AddPointShopItem("detpck",			ITEMCAT_OTHER,			40,				"weapon_zs_detpack")
 item =
-GM:AddPointShopItem("crygasgrenade",	ITEMCAT_OTHER,			40,				"weapon_zs_crygasgrenade")
+GM:AddPointShopItem("crygasgrenade",	ITEMCAT_OTHER,			45,				"weapon_zs_crygasgrenade")
 item.SkillRequirement = SKILL_U_CRYGASGREN
-GM:AddPointShopItem("corgasgrenade",	ITEMCAT_OTHER,			45,				"weapon_zs_corgasgrenade")
+GM:AddPointShopItem("corgasgrenade",	ITEMCAT_OTHER,			40,				"weapon_zs_corgasgrenade")
 GM:AddPointShopItem("sigfragment",		ITEMCAT_OTHER,			30,				"weapon_zs_sigilfragment")
-GM:AddPointShopItem("bloodshot",		ITEMCAT_OTHER,			45,				"weapon_zs_bloodshotbomb")
+GM:AddPointShopItem("bloodshot",		ITEMCAT_OTHER,			40,				"weapon_zs_bloodshotbomb")
 item =
-GM:AddPointShopItem("corruptedfragment",ITEMCAT_OTHER,			55,				"weapon_zs_corruptedfragment")
+GM:AddPointShopItem("corruptedfragment",ITEMCAT_OTHER,			50,				"weapon_zs_corruptedfragment")
 item.NoClassicMode = true
 item.SkillRequirement = SKILL_U_CORRUPTEDFRAGMENT
 item =
 GM:AddPointShopItem("medcloud",			ITEMCAT_OTHER,			40,				"weapon_zs_mediccloudbomb")
 item.SkillRequirement = SKILL_U_MEDICCLOUD
 item =
-GM:AddPointShopItem("nanitecloud",		ITEMCAT_OTHER,			40,				"weapon_zs_nanitecloudbomb")
+GM:AddPointShopItem("nanitecloud",		ITEMCAT_OTHER,			30,				"weapon_zs_nanitecloudbomb")
 item.SkillRequirement = SKILL_U_NANITECLOUD
 
 -- These are the honorable mentions that come at the end of the round.
@@ -664,7 +664,7 @@ GM.RestrictedModels = {
 	"models/player/soldier_stripped.mdl",
 	"models/player/zelpa/stalker.mdl",
 	"models/player/fatty/fatty.mdl",
-	"models/player/zombie_lacerator2.mdl"
+	"models/player/zombie_lacerator2.mdl",
 }
 
 -- If a person has no player model then use one of these (auto-generated).
@@ -705,14 +705,14 @@ GM:AddDeployableInfo("prop_drone_hauler",		"Hauler Drone",			"weapon_zs_drone_ha
 GM:AddDeployableInfo("prop_rollermine",			"Rollermine",			"weapon_zs_rollermine")
 GM:AddDeployableInfo("prop_tv",                   	 "TV",                    	"weapon_zs_tv")
 
-GM.MaxSigils = 3
+GM.MaxSigils = 2
 
 GM.DefaultRedeem = CreateConVar("zs_redeem", "4", FCVAR_REPLICATED + FCVAR_ARCHIVE + FCVAR_NOTIFY, "The amount of kills a zombie needs to do in order to redeem. Set to 0 to disable."):GetInt()
 cvars.AddChangeCallback("zs_redeem", function(cvar, oldvalue, newvalue)
 	GAMEMODE.DefaultRedeem = math.max(0, tonumber(newvalue) or 0)
 end)
 
-GM.WaveOneZombies = 0.11--math.Round(CreateConVar("zs_waveonezombies", "0.1", FCVAR_REPLICATED + FCVAR_ARCHIVE + FCVAR_NOTIFY, "The percentage of players that will start as zombies when the game begins."):GetFloat(), 2)
+GM.WaveOneZombies = 0.13--math.Round(CreateConVar("zs_waveonezombies", "0.1", FCVAR_REPLICATED + FCVAR_ARCHIVE + FCVAR_NOTIFY, "The percentage of players that will start as zombies when the game begins."):GetFloat(), 2)
 -- cvars.AddChangeCallback("zs_waveonezombies", function(cvar, oldvalue, newvalue)
 -- 	GAMEMODE.WaveOneZombies = math.ceil(100 * (tonumber(newvalue) or 1)) * 0.01
 -- end)
@@ -731,7 +731,7 @@ end)
 
 GM.TimeLimit = CreateConVar("zs_timelimit", "15", FCVAR_ARCHIVE + FCVAR_NOTIFY, "Time in minutes before the game will change maps. It will not change maps if a round is currently in progress but after the current round ends. -1 means never switch maps. 0 means always switch maps."):GetInt() * 60
 cvars.AddChangeCallback("zs_timelimit", function(cvar, oldvalue, newvalue)
-	GAMEMODE.TimeLimit = tonumber(newvalue) or 15
+	GAMEMODE.TimeLimit = 10
 	if GAMEMODE.TimeLimit ~= -1 then
 		GAMEMODE.TimeLimit = GAMEMODE.TimeLimit * 60
 	end
@@ -757,10 +757,10 @@ GM.NoNewHumansWave = 3
 GM.NoSuicideWave = 1
 
 -- How long 'wave 0' should last in seconds. This is the time you should give for new players to join and get ready.
-GM.WaveZeroLength = 210
+GM.WaveZeroLength = 270
 
 -- Time humans have between waves to do stuff without NEW zombies spawning. Any dead zombies will be in spectator (crow) view and any living ones will still be living.
-GM.WaveIntermissionLength = 60
+GM.WaveIntermissionLength = 70
 
 -- Time in seconds between end round and next map.
 GM.EndGameTime = 30

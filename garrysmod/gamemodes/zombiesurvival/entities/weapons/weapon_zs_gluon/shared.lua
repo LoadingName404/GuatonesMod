@@ -11,7 +11,7 @@ SWEP.ShowViewModel = false
 SWEP.ShowWorldModel = false
 SWEP.UseHands = true
 
-SWEP.Primary.Damage = 20
+SWEP.Primary.Damage = 21.75
 SWEP.Primary.NumShots = 1
 SWEP.Primary.Delay = 0.047
 SWEP.Primary.KnockbackScale = 0.1
@@ -25,8 +25,8 @@ GAMEMODE:SetupDefaultClip(SWEP.Primary)
 SWEP.ConeMax = 0
 SWEP.ConeMin = 0
 
-SWEP.Tier = 4
-SWEP.MaxStock = 3
+SWEP.Tier = 5
+SWEP.MaxStock = 2
 
 SWEP.HeatBuildShort = 0.10
 SWEP.HeatBuildLong = 0.045

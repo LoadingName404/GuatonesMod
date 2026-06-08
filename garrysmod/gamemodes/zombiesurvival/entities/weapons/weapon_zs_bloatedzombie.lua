@@ -7,7 +7,7 @@ SWEP.Base = "weapon_zs_zombie"
 SWEP.MeleeDamage = 31
 SWEP.MeleeForceScale = 1.25
 
-SWEP.Primary.Delay = 1.2
+SWEP.Primary.Delay = 1.33
 
 function SWEP:Reload()
 	self.BaseClass.SecondaryAttack(self)

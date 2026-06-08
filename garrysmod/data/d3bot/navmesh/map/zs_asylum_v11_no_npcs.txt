@@ -181,7 +181,6 @@
 170-167:
 171:AreaXMax=-1024,AreaXMin=-1216,AreaYMax=1376,AreaYMin=1168,X=-1118.4,Y=1304.2,Z=16
 171-181:
-171-246:
 172:AreaXMax=-1024,AreaXMin=-1216,AreaYMax=1168,AreaYMin=1040,X=-1112.5,Y=1115,Z=16
 172-171:
 172-180:
@@ -369,7 +368,6 @@
 244-245:
 245:Aim=Straight,AimTo=Straight,AreaXMax=793.6,AreaXMin=759.4,AreaYMax=1351.3,AreaYMin=1312,JumpTo=Always,See=Disabled,X=769.3,Y=1331.8,Z=104
 245-243:
-246:AreaXMax=-512,AreaXMin=-1016,AreaYMax=1416,AreaYMin=1176,X=-1002.3,Y=1297.7,Z=16
 25:AreaXMax=-588,AreaXMin=-624,AreaYMax=96,AreaYMin=-32,X=-619.5,Y=32.3,Z=120
 25-26:
 26:AreaXMax=-624,AreaXMin=-660,AreaYMax=96,AreaYMin=-32,X=-655.2,Y=31.7,Z=96

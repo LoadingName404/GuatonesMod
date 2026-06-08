@@ -1318,7 +1318,7 @@ function GM:Think()
 
 				local healmax = pl:IsSkillActive(SKILL_D_FRAIL) and math.floor(pl:GetMaxHealth() * 0.25) or pl:GetMaxHealth()
 
-				if pl:IsSkillActive(SKILL_REGENERATOR) and time >= pl.NextRegenerate and pl:Health() < math.min(healmax, pl:GetMaxHealth() * 0.6) then
+				if pl:IsSkillActive(SKILL_REGENERATOR) and time >= pl.NextRegenerate and pl:Health() < healmax then
 					pl.NextRegenerate = time + 6
 					pl:SetHealth(math.min(healmax, pl:Health() + 1))
 				end
@@ -1381,8 +1381,9 @@ function GM:Think()
 					pl.OldWeaponToReload = nil
 				end
 
-				if pl:IsSkillActive(SKILL_STOWAGE) and self:GetWave() > 0 and time > (pl.NextResupplyUse or 0) then
-					local stockpiling = pl:IsSkillActive(SKILL_STOCKPILE)
+				--if pl:IsSkillActive(SKILL_STOWAGE) and self:GetWave() > 0 and time > (pl.NextResupplyUse or 0) then
+				local stockpiling = pl:IsSkillActive(SKILL_STOCKPILE)
+				if self:GetWave() > 0 and time > (pl.NextResupplyUse or 0) then
 
 					pl.NextResupplyUse = time + self.ResupplyBoxCooldown * (pl.ResupplyDelayMul or 1) * (stockpiling and 2.12 or 1)
 					pl.StowageCaches = (pl.StowageCaches or 0) + (stockpiling and 2 or 1)
@@ -3910,6 +3911,7 @@ VoiceSetTranslate["models/loyalists/mmd/flandre/flandre_mp_pm.mdl"] = VOICESET_F
 VoiceSetTranslate["models/jazzmcfly/kantai/yuudachi/yuudachi.mdl"] = VOICESET_FEMALE
 VoiceSetTranslate["models/player/dewobedil/vocaloid/haku/bikini_p.mdl"] = VOICESET_FEMALE
 VoiceSetTranslate["models/player/dewobedil/touhou/junko/default_p.mdl"] = VOICESET_FEMALE
+VoiceSetTranslate["models/shinano_pf/shinano_pf_pm.mdl"] = VOICESET_FEMALE
 function GM:PlayerSpawn(pl)
 	pl:StripWeapons()
 	pl:WipePlayerInventory()
@@ -3979,11 +3981,11 @@ function GM:PlayerSpawn(pl)
 		if classtab.Model then
 			pl:SetModel(classtab.Model)
 		elseif classtab.UsePlayerModel then
-			local mdl = player_manager.TranslatePlayerModel(pl:GetInfo("cl_playermodel"))
-			if table.HasValue(self.RestrictedModels, mdl) then
-				pl:SelectRandomPlayerModel()
-			else
-				pl:SetModel(mdl)
+            local mdl = player_manager.TranslatePlayerModel(pl:GetInfo("cl_playermodel"))
+            if table.HasValue(self.RestrictedModels, mdl) then
+                pl:SelectRandomPlayerModel()
+            else
+                pl:SetModel(mdl)
 			end
 		elseif classtab.UsePreviousModel then
 			local curmodel = string.lower(pl:GetModel())
@@ -4069,12 +4071,12 @@ function GM:PlayerSpawn(pl)
 		end
 		pl:SetModel(modelname)
 
-		-- Cache the voice set.
-		if VoiceSetTranslate[lowermodelname] then
-			pl:SetDTInt(DT_PLAYER_INT_VOICESET, VoiceSetTranslate[lowermodelname])
-		elseif string.find(lowermodelname, "female", 1, true) then
-			pl:SetDTInt(DT_PLAYER_INT_VOICESET, VOICESET_FEMALE)
-		else
+        -- Cache the voice set.
+        if VoiceSetTranslate[lowermodelname] then
+            pl:SetDTInt(DT_PLAYER_INT_VOICESET, VoiceSetTranslate[lowermodelname])
+        elseif string.find(lowermodelname, "female", 1, true) then
+            pl:SetDTInt(DT_PLAYER_INT_VOICESET, VOICESET_FEMALE)
+        else
 			pl:SetDTInt(DT_PLAYER_INT_VOICESET, VOICESET_MALE)
 		end
 

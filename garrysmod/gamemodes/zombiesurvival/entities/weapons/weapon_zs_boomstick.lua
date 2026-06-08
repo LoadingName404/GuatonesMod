@@ -19,7 +19,7 @@ SWEP.UseHands = true
 
 SWEP.CSMuzzleFlashes = false
 
-SWEP.ReloadDelay = 0.5
+SWEP.ReloadDelay = 0.487
 
 SWEP.Primary.Sound = Sound("weapons/shotgun/shotgun_dbl_fire.wav")
 SWEP.Primary.Damage = 15.75
@@ -50,10 +50,10 @@ SWEP.ReloadSound = Sound("Weapon_Shotgun.Reload")
 GAMEMODE:SetPrimaryWeaponModifier(SWEP, WEAPON_MODIFIER_RELOAD_SPEED, 0.07)
 GAMEMODE:AttachWeaponModifier(SWEP, WEAPON_MODIFIER_CLIP_SIZE, 1)
 GAMEMODE:AddNewRemantleBranch(SWEP, 1, "Lithe Stick", "Decreased damage but faster reload, more knockback and more move speed", function(wept)
-	wept.Primary.Damage = wept.Primary.Damage * 0.75
+	wept.Primary.Damage = wept.Primary.Damage * 0.7
 	wept.ReloadSpeed = wept.ReloadSpeed * 1.25
 	wept.Primary.Delay = wept.Primary.Delay * 0.5
-	wept.Knockback = 110
+	wept.Knockback = 100
 	wept.WalkSpeed = SPEED_SLOW
 end)
 

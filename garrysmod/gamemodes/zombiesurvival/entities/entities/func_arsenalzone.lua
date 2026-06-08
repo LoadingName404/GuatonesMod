@@ -64,13 +64,12 @@ function ply:NearArsenal()
     -- Si ya está en una zona normal (caja), le permite comprar
     if self.ArsenalZone or (oldNear and oldNear(self)) then return true end
 
-    -- Si no, revisa si hay un Sigilo cerca (distancia de 256 unidades)
+    -- Si no, revisa si hay un sigil cerca (distancia de X unidades)
     for _, ent in pairs(ents.FindByClass("prop_obj_sigil")) do
-        if self:GetPos():DistToSqr(ent:GetPos()) <= 65536 then 
+        if self:GetPos():DistToSqr(ent:GetPos()) <= 262144 then 
             return true
         end
     end
 
     return false
-	end
 end

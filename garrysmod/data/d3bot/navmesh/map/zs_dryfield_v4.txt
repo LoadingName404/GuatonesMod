@@ -117,8 +117,9 @@
 15-13:
 15-14:
 150:AreaXMax=632,AreaXMin=480,AreaYMax=-816,AreaYMin=-944,X=538.4,Y=-887.3,Z=168
-151:AreaXMax=861,AreaXMin=640,AreaYMax=-492,AreaYMin=-820,X=729.7,Y=-796.8,Z=192
+151:AreaXMax=861,AreaXMin=640,AreaYMax=-622.2,AreaYMin=-820,X=729.7,Y=-721.1,Z=192
 151-148:Direction=Forward
+151-519:
 152:X=647,Y=-844.7,Z=153.6
 152-149:
 152-153:
@@ -319,7 +320,6 @@
 250-241:
 250-324:Direction=Forward
 251:Jump=Always,See=Disabled,X=696.2,Y=-492,Z=191.7
-251-151:
 251-191:
 252:Aim=Straight,AreaXMax=1545.5,AreaXMin=1496.2,AreaYMax=123.4,AreaYMin=33.7,X=1520.7,Y=119.7,Z=0.5
 252-35:
@@ -884,7 +884,6 @@
 499-56:
 500:Aim=Straight,X=-625.6,Y=-735.1,Z=55.5
 500-101:Direction=Forward
-501:X=721.9,Y=-768.5,Z=192
 502:AreaXMax=1320,AreaXMin=1211.3,AreaYMax=-504,AreaYMin=-525.1,Jump=Always,X=1248.9,Y=-524.5,Z=82.2
 502-281:Direction=Forward
 503:X=792.4,Y=-1216,Z=28.9
@@ -918,6 +917,9 @@
 518:Wall=Retarget,X=1462.7,Y=-265,Z=14.2
 518-256:
 518-299:
+519:AreaXMax=861,AreaXMin=640,AreaYMax=-492,AreaYMin=-622.2,X=729.7,Y=-557.1,Z=192
+519-192:
+519-251:
 56:AreaXMax=352,AreaXMin=255.6,AreaYMax=-12,AreaYMin=-298,X=307.7,Y=-184.7,Z=8
 56-23:
 57:AreaXMax=352,AreaXMin=279,AreaYMax=-298,AreaYMin=-600,X=302.5,Y=-438.5,Z=8

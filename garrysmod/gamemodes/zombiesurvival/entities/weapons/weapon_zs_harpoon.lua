@@ -27,7 +27,7 @@ SWEP.ViewModel = "models/weapons/c_stunstick.mdl"
 SWEP.WorldModel = "models/weapons/w_crowbar.mdl"
 SWEP.UseHands = true
 
-SWEP.MeleeDamage = 45
+SWEP.MeleeDamage = 50
 SWEP.MeleeRange = 94
 SWEP.MeleeSize = 0.8
 
@@ -60,6 +60,43 @@ end
 function SWEP:PlayHitFleshSound()
 	self:EmitSound("weapons/knife/knife_hit"..math.random(4)..".wav", 80, math.random(80, 85))
 end
+
+GAMEMODE:AddNewRemantleBranch(SWEP, 1, "'Tethered' Harpoon", "Throws a projectile that can return to you.", function(wept)
+function wept:SecondaryAttack()
+	if not self:CanPrimaryAttack() then return end
+	local owner = self:GetOwner()
+	local tr = owner:TraceLine(60)
+	if tr.HitWorld or (tr.Entity:IsValid() and not tr.Entity:IsPlayer()) then return end
+	self:SetNextPrimaryFire(CurTime() + self.Primary.Delay)
+
+	self:SendWeaponAnim(ACT_VM_MISSCENTER)
+	owner:DoAnimationEvent(ACT_HL2MP_GESTURE_RANGE_ATTACK_GRENADE)
+
+	self.NextDeploy = CurTime() + 0.75
+
+	if SERVER then
+		local ent = ents.Create("projectile_harpoon_te")
+		if ent:IsValid() then
+			ent:SetPos(owner:GetShootPos())
+			ent:SetAngles(owner:EyeAngles())
+			ent:SetOwner(owner)
+			ent:SetPuller(owner)
+			ent.ProjDamage = self.MeleeDamage * 0.75
+			ent.BaseWeapon = self:GetClass()
+			ent:Spawn()
+			ent.Team = owner:Team()
+			local phys = ent:GetPhysicsObject()
+			if phys:IsValid() then
+				phys:Wake()
+				phys:SetVelocityInstantaneous(self:GetOwner():GetAimVector() * 700 * (owner.ObjectThrowStrengthMul or 1))
+			end
+		end
+
+		owner:StripWeapon(self:GetClass())
+	end
+end
+end)
+
 
 function SWEP:SecondaryAttack()
 	if not self:CanPrimaryAttack() then return end

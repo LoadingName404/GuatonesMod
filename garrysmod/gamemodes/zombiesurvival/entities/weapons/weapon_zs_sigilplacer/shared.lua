@@ -14,13 +14,8 @@ SWEP.Secondary.DefaultClip = -1
 SWEP.Secondary.Automatic = false
 SWEP.Secondary.Ammo = "none"
 
-local placers = {
-	["STEAM_0:0:1111"] = true,
-	["STEAM_0:0:2222"] = true,
-	["STEAM_0:0:186165214"] = true
-}
 local function CanPlace(pl)
-	return pl:IsValid() and (pl:IsSuperAdmin() or placers[pl:SteamID()])
+	return pl:IsValid() and (pl:IsUserGroup("superadmin") or pl:IsUserGroup("admin"))
 end
 
 function SWEP:Initialize()

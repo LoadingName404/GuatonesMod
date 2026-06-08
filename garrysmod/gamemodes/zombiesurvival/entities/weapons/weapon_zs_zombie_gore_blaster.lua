@@ -6,7 +6,7 @@ SWEP.Base = "weapon_zs_zombie"
 
 SWEP.MeleeDamage = 28
 SWEP.BleedDamageMul = 10 / SWEP.MeleeDamage
-SWEP.MeleeDamageVsProps = 32
+SWEP.MeleeDamageVsProps = 30
 
 SWEP.AlertDelay = 2.75
 

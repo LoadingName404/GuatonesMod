@@ -362,7 +362,7 @@ LANGUAGE.description_extinctioncrab					= "Dentro de este headcrab gigante se ge
 
 -- Class control schemes
 LANGUAGE.controls_zombie = "> PRIMARIO: Garras\n> SECUNDARIO: Gritar\n> RECARGA: Gemido\n> SPRINT: Fingir muerte\n> MUERTE A TIROS EN LAS PIERNAS: Resucitar / Transformar"
-@@ -390,114 +209,4 @@ LANGUAGE.controls_bonemesh = "> PRIMARIO: Garras\n> SECUNDARIO: Tirar bomba de s
+LANGUAGE.controls_bonemesh = "> PRIMARIO: Garras\n> SECUNDARIO: Tirar bomba de carne."
 LANGUAGE.controls_wraith = "> PRIMARIO: Garras\n> SECUNDARIO: Gritar"
 LANGUAGE.controls_flesh_beast = "> PRIMARIO: Garras\n> SECUNDARIO: Batir con la cabeza"
 LANGUAGE.controls_chem_zombie	= "> EN MUERTE: Bomba veneno"

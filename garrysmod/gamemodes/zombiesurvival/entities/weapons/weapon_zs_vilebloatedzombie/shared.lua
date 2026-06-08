@@ -6,7 +6,7 @@ SWEP.MeleeDamage = 32
 SWEP.PoisonDmgMul = 0.5
 SWEP.MeleeForceScale = 1.25
 
-SWEP.Primary.Delay = 1.2
+SWEP.Primary.Delay = 1.33
 
 SWEP.NextPuke = 0
 SWEP.PukeLeft = 0

@@ -1,7 +1,7 @@
 ENT.Type = "anim"
 
-ENT.MaxHealth = 2000
-ENT.HealthRegen = 40
+ENT.MaxHealth = 1000
+ENT.HealthRegen = 25
 ENT.RegenDelay = 2
 
 ENT.ModelScale = 0.55

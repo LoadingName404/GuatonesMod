@@ -30,7 +30,7 @@ SWEP.ReloadSound = Sound("Weapon_SMG1.Reload")
 SWEP.Primary.Sound = Sound("Airboat.FireGunHeavy")
 SWEP.Primary.Damage = 29
 SWEP.Primary.NumShots = 1
-SWEP.Primary.Delay = 0.2
+SWEP.Primary.Delay = 0.172
 
 SWEP.Primary.ClipSize = 20
 SWEP.Primary.Automatic = true
@@ -52,14 +52,14 @@ SWEP.PointsMultiplier = GAMEMODE.PulsePointsMultiplier
 SWEP.TracerName = "AR2Tracer"
 
 SWEP.FireAnimSpeed = 0.4
-SWEP.LegDamage = 5.5
+SWEP.LegDamage = 4.5
 
 GAMEMODE:AttachWeaponModifier(SWEP, WEAPON_MODIFIER_FIRE_DELAY, -0.014, 1)
 GAMEMODE:AddNewRemantleBranch(SWEP, 1, "'Servitor' Pulse Rifle", "Refreshes zapper cooldown on kill, more leg damage, reduced accuracy and reload speed", function(wept)
-	wept.ConeMin = 2.25
+	wept.ConeMin = 1.75
 	wept.ConeMax = 3.75
 	wept.ReloadSpeed = 0.85
-	wept.LegDamage = 8
+	wept.LegDamage = 6
 
 	wept.OnZombieKilled = function(self)
 		local killer = self:GetOwner()

@@ -1,7 +1,7 @@
 AddCSLuaFile()
 
 SWEP.PrintName = "'Zombie Drill' Desert Eagle"
-SWEP.Description = "This handgun uses high-powered rounds that have more knockback than others." --SWEP.Description = "This high-powered handgun has the ability to pierce through multiple zombies. The bullet's power decreases by half which each zombie it hits."
+SWEP.Description = "This handgun uses high-powered rounds that deal massive damage and has severe knockback for zombies." --SWEP.Description = "This high-powered handgun has the ability to pierce through multiple zombies. The bullet's power decreases by half which each zombie it hits."
 SWEP.Slot = 1
 SWEP.SlotPos = 0
 
@@ -29,7 +29,7 @@ SWEP.Primary.Sound = Sound("Weapon_Deagle.Single")
 SWEP.Primary.Damage = 57
 SWEP.Primary.NumShots = 1
 SWEP.Primary.Delay = 0.32
-SWEP.Primary.KnockbackScale = 2
+SWEP.Primary.KnockbackScale = 3.5
 
 SWEP.Primary.ClipSize = 7
 SWEP.Primary.Automatic = false

@@ -143,7 +143,7 @@ function GM:CreateSigils(secondtry, rearrange)
 			ent.IsArsenal = true 
 			function ent:GetTargetHealth() return self:GetMaxHealth() end -- Evita errores de UI
 			function ent:IsArsenal() return true end
-			ent.NearbyStatueRange = 256
+			ent.NearbyStatueRange = 512
 			end
 		end
 	end

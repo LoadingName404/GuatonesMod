@@ -246,10 +246,11 @@ LANGUAGE.message_beacon_21							= "This place is dangerous!"
 LANGUAGE.message_beacon_22							= "Beware of poison!"
 LANGUAGE.message_beacon_23							= "Zombies are breaking through here!"
 LANGUAGE.message_beacon_24							= "Zombies are coming. Build a barricade!"
-LANGUAGE.message_beacon_25							= "Plan B here"
+LANGUAGE.message_beacon_25							= "WE ARE FUCKED."
 
 -- Class names
 LANGUAGE.class_zombie								= "Zombie"
+LANGUAGE.class_zombie_dire							= "Dire Zombie"
 LANGUAGE.class_zombie_gore_blaster					= "Gore Blaster Zombie"
 LANGUAGE.class_poison_zombie						= "Poison Zombie"
 LANGUAGE.class_wild_poison_zombie					= "Wild Poison Zombie"
@@ -315,7 +316,8 @@ LANGUAGE.class_howler								= "Howler"
 LANGUAGE.class_extinctioncrab						= "Extinction Crab"
 
 -- Class descriptions
-LANGUAGE.description_zombie							= "The basic zombie is very durable and has powerful claws.\nIt's hard to keep down, especially if not shot in the head."
+LANGUAGE.description_zombie							= "The basic zombie is durable and has powerful claws.\nIt's hard to keep down, especially if not shot in the head."
+LANGUAGE.description_zombie_dire					= "Flesh, gore and trauma has made it so the zombies evolve.\nIt's even more durable and more powerful than the regular zombie, and still hard to keep down."
 LANGUAGE.description_zombie_gore_blaster			= "Gore Blaster Zombies send viscera in all direction when killed which can cause minor harm.\nTheir claws can also inflict bleeding."
 LANGUAGE.description_poison_zombie					= "This mutated zombie is not only extremely durable but has abnormal strength.\nIts body is extremely toxic and will even tear out and toss its own flesh at things too far away to hit."
 LANGUAGE.description_wild_poison_zombie				= "An erratic mutation of the poison zombie, making it stronger and tankier.\nIts flesh toss is much more sporadic and deadly."
@@ -378,6 +380,7 @@ LANGUAGE.description_extinctioncrab					= "Vile diseases churn within this giant
 
 -- Class control schemes
 LANGUAGE.controls_zombie							= "> PRIMARY: Claws\n> SECONDARY: Scream\n> RELOAD: Moan\n> SPRINT: Feign death\n> ON FATAL HIT IN LEGS: Revive / Transform"
+LANGUAGE.controls_zombie_dire						= "> PRIMARY: Claws\n> SECONDARY: Scream\n> RELOAD: Moan\n> SPRINT: Feign death\n> ON FATAL HIT IN LEGS: Revive / Transform"
 LANGUAGE.controls_zombie_gore_blaster				= "> PRIMARY: Claws\n> ON HIT HUMAN: Bleed\n> SECONDARY: Scream\n> SPRINT: Feign death\n> ON DEATH: Gore Blast"
 LANGUAGE.controls_poison_zombie						= "> PRIMARY: Claws\n> SECONDARY: Flesh toss\n> RELOAD: Scream"
 LANGUAGE.controls_wild_poison_zombie				= "> PRIMARY: Claws\n> SECONDARY: Flesh toss\n> RELOAD: Scream"

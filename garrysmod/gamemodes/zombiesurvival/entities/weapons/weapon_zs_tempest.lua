@@ -2,7 +2,7 @@ AddCSLuaFile()
 DEFINE_BASECLASS("weapon_zs_base")
 
 SWEP.PrintName = "'Tempest' Burst Pistol"
-SWEP.Description = "Fires in bursts and uses ammunition extremely quickly."
+SWEP.Description = "Fires in bursts and uses ammunition extremely quickly. Grants a damage resistance penetration buff on continuous headshots."
 SWEP.Slot = 1
 SWEP.SlotPos = 0
 
@@ -48,8 +48,8 @@ SWEP.Primary.Automatic = true
 SWEP.Primary.Ammo = "pistol"
 GAMEMODE:SetupDefaultClip(SWEP.Primary)
 
-SWEP.ConeMax = 3.6
-SWEP.ConeMin = 1.8
+SWEP.ConeMax = 2.887
+SWEP.ConeMin = 1.0166
 
 SWEP.Tier = 3
 SWEP.FireAnimSpeed = 1.5
@@ -61,13 +61,27 @@ SWEP.IronSightsPos = Vector(-5.95, 0, 2.5)
 GAMEMODE:AttachWeaponModifier(SWEP, WEAPON_MODIFIER_MAX_SPREAD, -0.37, 1)
 GAMEMODE:AttachWeaponModifier(SWEP, WEAPON_MODIFIER_MIN_SPREAD, -0.25, 1)
 GAMEMODE:AttachWeaponModifier(SWEP, WEAPON_MODIFIER_FIRE_DELAY, -0.03, 1)
+
+function SWEP:OnZombieKilled(zombie)
+	local killer = self:GetOwner()
+
+	if killer:IsValid() and zombie:WasHitInHead() then
+		killer.RenegadeHeadshots = (killer.RenegadeHeadshots or 0) + 1
+
+		if killer.RenegadeHeadshots >= 3 then
+			killer:GiveStatus("renegade", 17)
+			killer.RenegadeHeadshots = 0
+		end
+	end
+end
+
 GAMEMODE:AddNewRemantleBranch(SWEP, 1, "'Tempest' Automatic Pistol", "Makes the pistol fully automatic at the cost of damage", function(wept)
 	wept.Primary.Damage = wept.Primary.Damage * 0.9
 	wept.Primary.Delay = wept.Primary.Delay * 0.375
 	wept.PrimaryAttack = function(self, ent) BaseClass.PrimaryAttack(self) end
 end)
 local branch = GAMEMODE:AddNewRemantleBranch(SWEP, 2, "'Cosmos' Pulse Blaster", "Turns the Tempest in a burst pulse ammo blaster", function(wept)
-	wept.Primary.Damage = wept.Primary.Damage * 0.55
+	wept.Primary.Damage = wept.Primary.Damage * 0.75
 	wept.Primary.Delay = wept.Primary.Delay * 1.5
 	wept.ConeMin = wept.ConeMin * 0.75
 

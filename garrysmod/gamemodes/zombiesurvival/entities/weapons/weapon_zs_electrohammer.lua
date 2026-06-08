@@ -26,7 +26,7 @@ SWEP.HealStrength = 1.4
 
 SWEP.DoorDamage = 400
 
-SWEP.Tier = 2
+SWEP.Tier = 1
 
 SWEP.ViewModel = "models/weapons/v_hammer/c_hammer.mdl"
 SWEP.WorldModel = "models/weapons/w_hammer.mdl"
