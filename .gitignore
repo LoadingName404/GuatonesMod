@@ -33,6 +33,7 @@ garrysmod/addons/scripts/lua/autorun/server/discord_bans.lua
 garrysmod/addons/scripts/lua/autorun/server/discord_status.lua
 garrysmod/addons/scripts/lua/autorun/server/discord_connections.lua
 garrysmod/addons/scripts/lua/guatonesmod/gamemode_scripts/terrortown/discord_ttt_logs.lua
+garrysmod/addons/scripts/lua/guatonesmod/gamemode_scripts/terrortown/ttt_karma_progressive_ban.lua
 
 garrysmod/cfg/secret.cfg
 garrysmod/cfg/banned_ip.cfg
@@ -43,3 +44,6 @@ loadingurl/garrysmod/**/*
 # Cache
 garrysmod/cfg/server.vdf
 garrysmod/cfg/srcds_addons.txt
+
+garrysmod/addons/ttt_classic_weapons_remake/**/*
+garrysmod/addons/ttt_weapons/**/*
