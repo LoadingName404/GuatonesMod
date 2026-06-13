@@ -511,6 +511,19 @@ function GM:CanExitVehicle(veh, ply)
     return false
 end
 
+-- Cancel the velocity inherited from the vehicle on exit, so the player
+-- doesn't go sliding across the map at car speed (hyperspeed walking bug
+-- left over from before exiting vehicles was allowed).
+function GM:PlayerLeaveVehicle(ply, veh)
+    local function StopSlide()
+        if IsValid(ply) then
+            ply:SetVelocity(-ply:GetVelocity())
+        end
+    end
+    StopSlide()
+    timer.Simple(0, StopSlide)
+end
+
 function GM:CanPlayerEnterVehicle(ply, veh, role)
     local owned = HLR_GetPlayerVehicle(ply)
     -- veh might be the DriverSeat (prop_vehicle_prisoner_pod), whose .base points to car

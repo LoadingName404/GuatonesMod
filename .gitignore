@@ -46,4 +46,6 @@ garrysmod/cfg/server.vdf
 garrysmod/cfg/srcds_addons.txt
 
 garrysmod/addons/ttt_classic_weapons_remake/**/*
+garrysmod/addons/ttt_scp_weapons/**/*
 garrysmod/addons/ttt_weapons/**/*
+garrysmod/addons/simfphys/**/*

@@ -96,7 +96,8 @@ local WORKSHOP_POR_GAMEMODE = {
 
     ["terrortown"] = {
         "3683632559", --[TTT] Classic Weapons Remake
-        "3645559575" --TTT Weapon Collection en Español
+        "3645559575", --TTT Weapon Collection en Español
+        "3741378144", --TTT SCP Weapons Collection en Español
     },
 
     ["thehidden"] = {

@@ -636,9 +636,6 @@ function GM:PlayerSpawn(ply)
         ply:Nick(), tostring(ply.hlr_spectator), RaceState)
 
     ply:SetNoDraw(true)
-    ply:SetWalkSpeed(0)
-    ply:SetRunSpeed(0)
-    ply:SetJumpPower(0)
     ply:HLR_SetTotalCheckpoints(TotalCheckpoints)
 
     -- Spectator: block the spawn and re-apply spectate mode on next tick.
