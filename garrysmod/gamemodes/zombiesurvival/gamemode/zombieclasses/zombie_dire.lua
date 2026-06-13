@@ -75,19 +75,20 @@ if SERVER then
 	end
 end
 
-if not CLIENT then return end
-
-CLASS.Icon = "zombiesurvival/killicons/zombie"
-CLASS.IconColor = Color(255, 0, 0)
-
 local matSkin = Material("Models/charple/charple4_sheet.vtf")
 
 function CLASS:PrePlayerDraw(pl)
 	render.ModelMaterialOverride(matSkin)
-	render.SetColorModulation(0.2, 0.1, 0.1)
+	render.SetColorModulation(1, 1, 1)
 end
 
 function CLASS:PostPlayerDraw(pl)
 	render.ModelMaterialOverride()
 	render.SetColorModulation(1, 1, 1)
+end
+
+if CLIENT then
+
+	CLASS.Icon = "zombiesurvival/killicons/zombie"
+	CLASS.IconColor = Color(255, 0, 0)
 end
