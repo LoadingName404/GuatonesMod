@@ -1,5 +1,7 @@
 -- Custom weapon base, used to derive from CS one, still very similar
 
+if engine.ActiveGamemode() ~= "terrortown" then return end
+
 AddCSLuaFile()
 
 ---- TTT SPECIAL EQUIPMENT FIELDS
