@@ -38,5 +38,5 @@ SWEP.WorldModel            = "models/weapons/w_mach_m249para.mdl"
 
 SWEP.HeadshotMultiplier    = 2.0
 
-SWEP.IronSightsPos         = Vector(-5.96, -5.119, 2.349)
+SWEP.IronSightsPos         = Vector(-5.94, -6, 2.32)
 SWEP.IronSightsAng         = Vector(0, 0, 0)
