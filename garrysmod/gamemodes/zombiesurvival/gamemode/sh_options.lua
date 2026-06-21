@@ -207,7 +207,7 @@ item.SkillRequirement = SKILL_U_STRENGTHSHOT
 item =
 GM:AddStartingItem("antidoteshot",		ITEMCAT_TOOLS,			20,				"weapon_zs_antidoteshot")
 item.SkillRequirement = SKILL_U_ANTITODESHOT
-GM:AddStartingItem("arscrate",			ITEMCAT_DEPLOYABLES,			25,				"weapon_zs_arsenalcrate")
+GM:AddStartingItem("arscrate",			ITEMCAT_DEPLOYABLES,			20,				"weapon_zs_arsenalcrate")
 .Countables = "prop_arsenalcrate"
 GM:AddStartingItem("resupplybox",		ITEMCAT_DEPLOYABLES,			25,				"weapon_zs_resupplybox")
 .Countables = "prop_resupplybox"
@@ -295,13 +295,13 @@ GM:AddStartingItem("betty",				ITEMCAT_OTHER,			25,				"weapon_zs_proxymine")
 GM:AddStartingItem("corgasgrenade",		ITEMCAT_OTHER,			40,				"weapon_zs_corgasgrenade")
 GM:AddStartingItem("crygasgrenade",		ITEMCAT_OTHER,			40,				"weapon_zs_crygasgrenade").SkillRequirement = SKILL_U_CRYGASGREN
 GM:AddStartingItem("detpck",			ITEMCAT_OTHER,			40,				"weapon_zs_detpack").Countables = "prop_detpack"
-item =
-GM:AddStartingItem("sigfragment",		ITEMCAT_OTHER,			25,				"weapon_zs_sigilfragment")
-item.NoClassicMode = true
-item =
-GM:AddStartingItem("corfragment",		ITEMCAT_OTHER,			30,				"weapon_zs_corruptedfragment")
-item.NoClassicMode = true
-item.SkillRequirement = SKILL_U_CORRUPTEDFRAGMENT
+--item =
+--GM:AddStartingItem("sigfragment",		ITEMCAT_OTHER,			25,				"weapon_zs_sigilfragment")
+--item.NoClassicMode = true
+--item =                                                                                                             //Redundant, since we are not playing with sigils anymore.
+--GM:AddStartingItem("corfragment",		ITEMCAT_OTHER,			30,				"weapon_zs_corruptedfragment")
+--item.NoClassicMode = true
+--item.SkillRequirement = SKILL_U_CORRUPTEDFRAGMENT
 item =
 GM:AddStartingItem("medcloud",			ITEMCAT_OTHER,			25,				"weapon_zs_mediccloudbomb")
 item =
@@ -610,12 +610,12 @@ item =
 GM:AddPointShopItem("crygasgrenade",	ITEMCAT_OTHER,			45,				"weapon_zs_crygasgrenade")
 item.SkillRequirement = SKILL_U_CRYGASGREN
 GM:AddPointShopItem("corgasgrenade",	ITEMCAT_OTHER,			40,				"weapon_zs_corgasgrenade")
-GM:AddPointShopItem("sigfragment",		ITEMCAT_OTHER,			30,				"weapon_zs_sigilfragment")
+--GM:AddPointShopItem("sigfragment",		ITEMCAT_OTHER,			30,				"weapon_zs_sigilfragment")  //Redundant, since we are not playing with sigils anymore.
 GM:AddPointShopItem("bloodshot",		ITEMCAT_OTHER,			40,				"weapon_zs_bloodshotbomb")
-item =
-GM:AddPointShopItem("corruptedfragment",ITEMCAT_OTHER,			50,				"weapon_zs_corruptedfragment")
-item.NoClassicMode = true
-item.SkillRequirement = SKILL_U_CORRUPTEDFRAGMENT
+--item =
+--GM:AddPointShopItem("corruptedfragment",ITEMCAT_OTHER,			50,				"weapon_zs_corruptedfragment")
+--item.NoClassicMode = true                                                                                         //Redundant, since we are not playing with sigils anymore.
+--item.SkillRequirement = SKILL_U_CORRUPTEDFRAGMENT
 item =
 GM:AddPointShopItem("medcloud",			ITEMCAT_OTHER,			40,				"weapon_zs_mediccloudbomb")
 item.SkillRequirement = SKILL_U_MEDICCLOUD
@@ -705,7 +705,7 @@ GM:AddDeployableInfo("prop_drone_hauler",		"Hauler Drone",			"weapon_zs_drone_ha
 GM:AddDeployableInfo("prop_rollermine",			"Rollermine",			"weapon_zs_rollermine")
 GM:AddDeployableInfo("prop_tv",                   	 "TV",                    	"weapon_zs_tv")
 
-GM.MaxSigils = 2
+GM.MaxSigils = 0
 
 GM.DefaultRedeem = CreateConVar("zs_redeem", "4", FCVAR_REPLICATED + FCVAR_ARCHIVE + FCVAR_NOTIFY, "The amount of kills a zombie needs to do in order to redeem. Set to 0 to disable."):GetInt()
 cvars.AddChangeCallback("zs_redeem", function(cvar, oldvalue, newvalue)
@@ -748,10 +748,10 @@ end)
 GM.WaveOneLength = 220
 
 -- Add this many seconds for each additional wave.
-GM.TimeAddedPerWave = 15
+GM.TimeAddedPerWave = 20
 
 -- New players are put on the zombie team if the current wave is this or higher. Do not put it lower than 1 or you'll break the game.
-GM.NoNewHumansWave = 3
+GM.NoNewHumansWave = 2
 
 -- Humans can not commit suicide if the current wave is this or lower.
 GM.NoSuicideWave = 1
