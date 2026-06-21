@@ -760,7 +760,7 @@ GM.NoSuicideWave = 1
 GM.WaveZeroLength = 270
 
 -- Time humans have between waves to do stuff without NEW zombies spawning. Any dead zombies will be in spectator (crow) view and any living ones will still be living.
-GM.WaveIntermissionLength = 70
+GM.WaveIntermissionLength = 80
 
 -- Time in seconds between end round and next map.
 GM.EndGameTime = 30
