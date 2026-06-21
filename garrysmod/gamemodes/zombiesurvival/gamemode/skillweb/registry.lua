@@ -241,7 +241,7 @@ SKILL_BIOLOGYIV = 139
 SKILL_SURGEONIV = 140
 SKILL_DELIBRATION = 141
 SKILL_DRIFT = 142
-SKILL_WARP = 143
+SKILL_SLIP = 143
 SKILL_LEVELHEADED = 144
 SKILL_ROBUST = 145
 SKILL_OPPORTUNISTIC = 146
@@ -403,7 +403,7 @@ GM:AddSkill(SKILL_ANTIGEN, "Antigen", GOOD.."+10% blood armor damage absorption\
 GM:AddSkill(SKILL_SPEED1, "Speed I", GOOD.."+0.75 movement speed\n"..BAD.."-1 maximum health",
 																-4,			6,					{SKILL_NONE, SKILL_SPEED2}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_SPEED2, "Speed II", GOOD.."+1.5 movement speed\n"..BAD.."-2 maximum health",
-																-4,			4,					{SKILL_SPEED3, SKILL_PHASER, SKILL_SPEED2, SKILL_U_CORRUPTEDFRAGMENT}, TREE_SPEEDTREE)
+																-4,			4,					{SKILL_SPEED3, SKILL_PHASER, SKILL_SPEED2}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_SPEED3, "Speed III", GOOD.."+3 movement speed\n"..BAD.."-4 maximum health",
 																-4,			2,					{SKILL_SPEED4}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_SPEED4, "Speed IV", GOOD.."+4.5 movement speed\n"..BAD.."-6 maximum health",
@@ -426,18 +426,18 @@ GM:AddSkill(SKILL_MOTIONIII, "Motion III", GOOD.."+1.5 movement speed",
 																0,			-2,					{SKILL_D_SLOW}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_BACKPEDDLER, "Backpeddler", GOOD.."Move the same speed in all directions\n"..BAD.."Receive leg damage on any melee hit",
 																-6,			0,					{}, TREE_SPEEDTREE)
-GM:AddSkill(SKILL_PHASER, "Phaser", GOOD.."+15% barricade phasing movement speed\n",
+GM:AddSkill(SKILL_PHASER, "Phaser I", GOOD.."+10% barricade phasing movement speed\n",
 																-1,			4,					{SKILL_D_WIDELOAD, SKILL_DRIFT}, TREE_SPEEDTREE)
-GM:AddSkill(SKILL_DRIFT, "Drift", GOOD.."+15% barricade phasing movement speed",
-																1,			3,					{SKILL_WARP}, TREE_SPEEDTREE)
-GM:AddSkill(SKILL_WARP, "Warp", GOOD.."-15% sigil teleportation time",
+GM:AddSkill(SKILL_DRIFT, "Drift", GOOD.."+10% barricade phasing movement speed",
+																1,			3,					{SKILL_SLIP}, TREE_SPEEDTREE)
+GM:AddSkill(SKILL_SLIP, "Slipstream", GOOD.."+80% barricade phasing movement speed\n"..BAD.."-7.25 movement speed",
 																2,			2,					{}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_SAFEFALL, "Safe Fall", GOOD.."-40% fall damage taken\n"..GOOD.."+50% faster fall damage knockdown recovery\n"..BAD.."+40% slow down from landing or fall damage",
 																0,			0,					{}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_D_WIDELOAD, "Debuff: Wide Load", GOOD.."+20 starting Worth\n"..GOOD.."-5% resupply delay\n"..BAD.."Phasing speed limited to 1 for the first 6 seconds of phasing",
 																1,			1,					{}, TREE_SPEEDTREE)
-GM:AddSkill(SKILL_U_CORRUPTEDFRAGMENT, "Unlock: Corrupted Fragment", GOOD.."Unlocks purchasing the Corrupted Fragment\nGoes to corrupted sigils instead",
-																-2,			2,					{}, TREE_SPEEDTREE)
+--GM:AddSkill(SKILL_U_CORRUPTEDFRAGMENT, "Unlock: Corrupted Fragment", GOOD.."Unlocks purchasing the Corrupted Fragment\nGoes to corrupted sigils instead",
+--																-2,			2,					{}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_ULTRANIMBLE, "Ultra Nimble", GOOD.."+13.5 movement speed\n"..BAD.."-10 maximum health",
 																0,			-6,					{}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_WORTHINESS3, "Worthiness III", GOOD.."+5 starting worth\n",
@@ -650,9 +650,9 @@ GM:AddSkill(SKILL_HEAVYSTRIKES, "Heavy Strikes", GOOD.."+100% melee knockback\n"
 																2,			0,					{SKILL_BATTLER5, SKILL_JOUSTER}, TREE_MELEETREE)
 GM:AddSkill(SKILL_JOUSTER, "Jouster", GOOD.."+10% melee damage\n"..BAD.."-100% melee knockback",
 																2,			2,					{}, TREE_MELEETREE)
-GM:AddSkill(SKILL_LANKY, "Lanky I", GOOD.."+10% melee range\n",
+GM:AddSkill(SKILL_LANKY, "Lanky I", GOOD.."+10% melee range\n"..BAD.."-25% melee knockback",
 																-4,			0,					{SKILL_LANKYII}, TREE_MELEETREE)
-GM:AddSkill(SKILL_LANKYII, "Lanky II", GOOD.."+10% melee range\n",
+GM:AddSkill(SKILL_LANKYII, "Lanky II", GOOD.."+10% melee range\n"..BAD.."-25% melee knockback",
 																-4,			2,					{}, TREE_MELEETREE)
 GM:AddSkill(SKILL_MASTERCHEF, "Master Chef", GOOD.."Zombies hit by culinary weapons in the past second have a chance to drop food items on death\n"..BAD.."-5% melee damage",
 																0,			-3,					{SKILL_BATTLER4}, TREE_MELEETREE)
@@ -1084,11 +1084,12 @@ GM:AddSkillModifier(SKILL_TRIGGER_DISCIPLINE2, SKILLMOD_DEPLOYSPEED_MUL, 0.03)
 GM:AddSkillModifier(SKILL_TRIGGER_DISCIPLINE3, SKILLMOD_RELOADSPEED_MUL, 0.04)
 GM:AddSkillModifier(SKILL_TRIGGER_DISCIPLINE3, SKILLMOD_DEPLOYSPEED_MUL, 0.04)
 
-GM:AddSkillModifier(SKILL_PHASER, SKILLMOD_BARRICADE_PHASE_SPEED_MUL, 0.15)
+GM:AddSkillModifier(SKILL_PHASER, SKILLMOD_BARRICADE_PHASE_SPEED_MUL, 0.10)
 
-GM:AddSkillModifier(SKILL_DRIFT, SKILLMOD_BARRICADE_PHASE_SPEED_MUL, 0.15)
+GM:AddSkillModifier(SKILL_DRIFT, SKILLMOD_BARRICADE_PHASE_SPEED_MUL, 0.10)
 
-GM:AddSkillModifier(SKILL_WARP, SKILLMOD_SIGIL_TELEPORT_MUL, -0.15)
+GM:AddSkillModifier(SKILL_SLIP, SKILLMOD_BARRICADE_PHASE_SPEED_MUL, 0.80)
+GM:AddSkillModifier(SKILL_SLIP, SKILLMOD_SPEED, -7.25)
 
 GM:AddSkillModifier(SKILL_HAMMERDISCIPLINE, SKILLMOD_HAMMER_SWING_DELAY_MUL, -0.3)
 GM:AddSkillModifier(SKILL_BARRICADEEXPERT, SKILLMOD_HAMMER_SWING_DELAY_MUL, 0.3)
@@ -1171,8 +1172,10 @@ GM:AddSkillModifier(SKILL_RECLAIMSOL, SKILLMOD_MEDGUN_FIRE_DELAY_MUL, 1.5)
 GM:AddSkillModifier(SKILL_RECLAIMSOL, SKILLMOD_MEDGUN_RELOAD_SPEED_MUL, -0.4)
 
 GM:AddSkillModifier(SKILL_LANKY, SKILLMOD_MELEE_RANGE_MUL, 0.1)
+GM:AddSkillModifier(SKILL_LANKY, SKILLMOD_MELEE_KNOCKBACK_MUL, -0.25)
 
 GM:AddSkillModifier(SKILL_LANKYII, SKILLMOD_MELEE_RANGE_MUL, 0.1)
+GM:AddSkillModifier(SKILL_LANKYII, SKILLMOD_MELEE_KNOCKBACK_MUL, -0.25)
 
 GM:AddSkillModifier(SKILL_D_FRAIL, SKILLMOD_WORTH, 20)
 GM:AddSkillModifier(SKILL_D_FRAIL, SKILLMOD_POINTS, 5)
