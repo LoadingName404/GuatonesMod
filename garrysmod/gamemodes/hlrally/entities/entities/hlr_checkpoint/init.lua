@@ -152,8 +152,7 @@ function ENT:Think()
             continue
         end
 
-        local veh      = HLR_GetPlayerVehicle(ply)
-        local worldPos = IsValid(veh) and veh:GetPos() or ply:GetPos()
+        local worldPos = ply:GetPos()
         local uid      = ply:UserID()
         local debugState = "OUTSIDE"
 

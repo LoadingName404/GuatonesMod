@@ -74,6 +74,7 @@ local cvar_minplayers  = CreateConVar("hlr_minplayers",     "1",   FCVAR_NOTIFY,
 local cvar_lobbytime   = CreateConVar("hlr_lobbytime",      "30",  FCVAR_NOTIFY, "Max lobby wait seconds after min players reached")
 local cvar_wrongway    = CreateConVar("hlr_wrongway",       "1",   FCVAR_NOTIFY, "Enable wrong-way detection")
 local cvar_maxspeed    = CreateConVar("hlr_maxspeed",       "600", FCVAR_NOTIFY, "Max car speed (GMod units/s)")
+local cvar_endgrace    = CreateConVar("hlr_endgrace",       "30",  FCVAR_NOTIFY, "Seconds the rest get to finish once half the racers are done")
 
 ------------------------------------------------------------
 -- RACE STATE
@@ -85,6 +86,7 @@ local TotalCheckpoints = 0
 local FinishOrder     = {}
 local CheckpointEnts  = {}
 local WaypointEnts    = {}
+local RaceEndGraceActive = false   -- true once the half-finished countdown has started
 
 -- Lobby: tracks which players have picked a vehicle.
 -- "loaded" tracking via PlayerFullLoad removed — that hook is unreliable in GMod.
@@ -401,27 +403,58 @@ function HLR_PlayerFinished(ply)
         net.WriteFloat(ply:HLR_GetFinishTime())
     net.Broadcast()
 
-    -- Count who is still active (not finished AND not spectator/DNF)
-    local activePlayers  = 0
-    local spectatorCount = 0
-    local finishedCount  = 0
+    HLR_CheckRaceProgress()
+end
+
+------------------------------------------------------------
+-- RACE PROGRESS / EARLY-END RULE
+-- Race ends immediately once every non-spectator player has finished.
+-- Once at least half of them have finished, the rest get a grace period
+-- (hlr_endgrace seconds) to cross the line before the race ends anyway.
+------------------------------------------------------------
+function HLR_CheckRaceProgress()
+    if RaceState ~= RACE_STATE_ACTIVE then return end
+
+    local racers, finished = 0, 0
     for _, p in ipairs(player.GetAll()) do
-        if p:HLR_IsFinished() then
-            finishedCount = finishedCount + 1
-        elseif p.hlr_spectator then
-            spectatorCount = spectatorCount + 1
-        else
-            activePlayers = activePlayers + 1
+        if IsValid(p) and not p.hlr_spectator then
+            racers = racers + 1
+            if p:HLR_IsFinished() then finished = finished + 1 end
         end
     end
-    HLR_Info("[FINISH DEBUG] finished=%d spectator/DNF=%d stillRacing=%d",
-        finishedCount, spectatorCount, activePlayers)
+    if racers == 0 then return end
 
-    if activePlayers == 0 then
-        HLR_Info("All players finished or DNF! Going to podium.")
+    HLR_Info("[RACE PROGRESS] finished=%d/%d racers (graceActive=%s)",
+        finished, racers, tostring(RaceEndGraceActive))
+
+    if finished == racers then
+        HLR_Info("All racers finished! Going to podium.")
+        RaceEndGraceActive = false
+        timer.Remove("hlr_race_end_grace")
         SetRaceState(RACE_STATE_PODIUM)
-        timer.Simple(cvar_podiumtime:GetInt(), function()
-            HLR_ResetRace()
+        timer.Simple(cvar_podiumtime:GetInt(), HLR_ResetRace)
+        return
+    end
+
+    if not RaceEndGraceActive and finished >= math.ceil(racers / 2) then
+        RaceEndGraceActive = true
+        local grace = cvar_endgrace:GetInt()
+        HLR_Info("[RACE PROGRESS] Half the racers finished (%d/%d) — %ds grace for the rest",
+            finished, racers, grace)
+
+        for _, p in ipairs(player.GetAll()) do
+            net.Start(NET_DEBUG_MSG)
+                net.WriteString(string.format("Half the racers finished — %ds left to cross the line!", grace))
+                net.WriteEntity(p)
+            net.Send(p)
+        end
+
+        timer.Create("hlr_race_end_grace", grace, 1, function()
+            RaceEndGraceActive = false
+            if RaceState ~= RACE_STATE_ACTIVE then return end
+            HLR_Info("[RACE PROGRESS] Grace period over — forcing podium")
+            SetRaceState(RACE_STATE_PODIUM)
+            timer.Simple(cvar_podiumtime:GetInt(), HLR_ResetRace)
         end)
     end
 end
@@ -555,8 +588,7 @@ function HLR_ResetRace()
         ply:HLR_SetFinished(false)
         ply:HLR_SetBestLap(0)
         ply:HLR_SetCurrentLapTime(0)
-        ply.hlr_respawn_grace_until = nil
-        ply.hlr_reseating           = nil
+        ply.hlr_reseating = nil
     end
 
     SetRaceState(RACE_STATE_WAITING)
@@ -652,6 +684,12 @@ function GM:PlayerSpawn(ply)
         return
     end
 
+    -- This gamemode does not DeriveGamemode("base"), so the engine's normal
+    -- PlayerSpawn -> PlayerLoadout chain (defined in gamemodes/base) never runs.
+    -- We have to call it ourselves or GM:PlayerLoadout is dead code.
+    HLR_Info("[SPAWN] Calling PlayerLoadout for %s", ply:Nick())
+    self:PlayerLoadout(ply)
+
     -- Active race + non-spectator: PlayerSpawn firing here is unexpected. It can happen
     -- because GMod's UnSpectate() or EnterVehicle() internally calls Spawn() on a
     -- previously-dead player. If the player has a vehicle, re-seat them so they don't
@@ -685,6 +723,18 @@ function GM:PlayerSpawn(ply)
     end
 end
 
+-- Always carry the simfphys repair tool so a player who gets out of a
+-- damaged car can fix it themselves instead of needing to respawn it.
+function GM:PlayerLoadout(ply)
+    HLR_Info("[LOADOUT] fired for %s | alive=%s", ply:Nick(), tostring(ply:Alive()))
+
+    local repairTool = ply:Give("weapon_simrepair")
+    HLR_Info("[LOADOUT] Give('weapon_simrepair') for %s returned: %s | HasWeapon now: %s",
+        ply:Nick(), tostring(repairTool), tostring(ply:HasWeapon("weapon_simrepair")))
+
+    return true
+end
+
 -- Returns a spawn position for ply.
 -- Searches hlr_playerspawn entities (spawned from TXT) first,
 -- then falls back to hlr_startline, then world origin.
@@ -706,8 +756,8 @@ function HLR_GetSpawnPosFor(ply)
             if IsValid(slot) then
                 local pos = slot:GetPos() + Vector(0, 0, 10)
                 local ang = slot:GetAngles()
-                HLR_Info("[SPAWNPOS] %s → slot=%d/%d | ang=P%.1f Y%.1f R%.1f | pos=%s",
-                    ply:Nick(), idx, #spawns, ang.p, ang.y, ang.r, tostring(pos))
+                HLR_Info("[SPAWNPOS] %s (key='%s') → slot=%d/%d | ang=P%.1f Y%.1f R%.1f | pos=%s",
+                    ply:Nick(), ply:GetNWString("hlr_vehicle_key", ""), idx, #spawns, ang.p, ang.y, ang.r, tostring(pos))
                 return pos, ang
             end
         else
@@ -859,9 +909,10 @@ end
 ------------------------------------------------------------
 function HLR_RespawnAtCheckpoint(ply)
     local cpIndex = ply:HLR_GetCheckpoint()
+    local vKey    = ply:GetNWString("hlr_vehicle_key", "")
 
-    HLR_Info("[RESPAWN] %s | cpIndex=%d | RaceState=%d | hlr_spectator=%s",
-        ply:Nick(), cpIndex, RaceState, tostring(ply.hlr_spectator))
+    HLR_Info("[RESPAWN] %s | key='%s' | cpIndex=%d | RaceState=%d | hlr_spectator=%s",
+        ply:Nick(), vKey, cpIndex, RaceState, tostring(ply.hlr_spectator))
 
     -- Find the checkpoint entity to get a reference position
     local cpEnt
@@ -881,11 +932,12 @@ function HLR_RespawnAtCheckpoint(ply)
             mask   = MASK_SOLID_BRUSHONLY,
         })
         pos = (tr.Hit and tr.HitPos or cpPos) + Vector(0, 0, 20)
+        local cpAng = cpEnt:GetAngles()
         ang = cpEnt:GetAngles()
         ang.p = 0
         ang.r = 0
-        HLR_Info("[RESPAWN] Using CP%d gate position at %s (trace hit=%s)",
-            cpIndex, tostring(pos), tostring(tr.Hit))
+        HLR_Info("[RESPAWN] Using CP%d gate position at %s (trace hit=%s) | cpEnt raw ang=%s | respawn ang=P%.1f Y%.1f R%.1f",
+            cpIndex, tostring(pos), tostring(tr.Hit), tostring(cpAng), ang.p, ang.y, ang.r)
     end
 
     if not pos then
@@ -920,24 +972,27 @@ function HLR_RespawnAtCheckpoint(ply)
             tostring(IsValid(cpEnt)), #CheckpointEnts, fallbackReason)
     end
 
+    -- Remember the old vehicle's health so respawning can't be used as a free
+    -- repair for a damaged/destroyed car.
+    local oldVeh = HLR_GetPlayerVehicle(ply)
+    local savedHealth = (IsValid(oldVeh) and oldVeh.GetCurHealth) and oldVeh:GetCurHealth() or nil
+
     -- Remove the existing vehicle and spawn a fresh one at the target position.
     -- This avoids physics explosions from detached wheels snapping back or
     -- carrying over the vehicle's previous velocity.
     HLR_Info("[RESPAWN] Despawning old vehicle and spawning fresh one for %s", ply:Nick())
-    HLR_SpawnVehicleForPlayer(ply, pos, ang)
+    local newVeh = HLR_SpawnVehicleForPlayer(ply, pos, ang)
 
-    -- Grant 8s of DNF immunity. Newly spawned simfphys vehicles report CanStart()=false
-    -- for ~1-2s during initialization, which would otherwise immediately fire a false
-    -- "critical damage" DNF grace. Also covers the brief on-foot period before SeatInSimfphys.
-    ply.hlr_respawn_grace_until = CurTime() + 8
-    ply.hlr_dnf_pending = false  -- cancel any ongoing DNF countdown from before the respawn
-    HLR_Info("[RESPAWN] Granted 8s DNF immunity for %s", ply:Nick())
-    -- Clear any visible DNF countdown on the client
-    net.Start(NET_DNF)
-        net.WriteBool(false)
-        net.WriteFloat(0)
-        net.WriteString("")
-    net.Send(ply)
+    -- simfphys resets health to full ~0.25-0.4s after spawn (InitializeVehicle's
+    -- delayed setup), so re-apply the saved health after that has happened.
+    if savedHealth and IsValid(newVeh) then
+        timer.Simple(0.5, function()
+            if IsValid(newVeh) and newVeh.SetCurHealth then
+                newVeh:SetCurHealth(math.min(savedHealth, newVeh:GetMaxHealth()))
+                HLR_Info("[RESPAWN] Carried over health %.0f for %s's respawned vehicle", savedHealth, ply:Nick())
+            end
+        end)
+    end
 
     -- Re-freeze is not needed during active race (vehicle spawns unfrozen)
 end
@@ -952,12 +1007,6 @@ function HLR_MakeSpectator(ply, reason)
         return
     end
     ply.hlr_spectator = true
-    ply.hlr_dnf_pending = false
-
-    -- Cancel DNF timers FIRST so they can't send active=true after we send false
-    local uid = ply:UserID()
-    timer.Remove("hlr_dnf_grace_" .. uid)
-    timer.Remove("hlr_dnf_warn_"  .. uid)
 
     HLR_Info("[SPECTATOR] %s → spectator (%s) | IsFinished=%s | RaceState=%d",
         ply:Nick(), reason or "?",
@@ -978,43 +1027,20 @@ function HLR_MakeSpectator(ply, reason)
         HLR_Info("[SPECTATOR] Spectate(OBS_MODE_ROAMING) applied for %s", ply:Nick())
     end)
 
-    -- Clear DNF HUD on client (timers already killed above so nothing will re-set it)
-    net.Start(NET_DNF)
-        net.WriteBool(false)
-        net.WriteFloat(0)
-        net.WriteString("")
-    net.Send(ply)
-
     net.Start(NET_SPECTATE)
         net.WriteBool(true)
         net.WriteString(reason or "")
     net.Send(ply)
 
-    -- Check if all non-spectators have now finished → podium
-    timer.Simple(0.5, function()
-        local activePlayers = 0
-        for _, p in ipairs(player.GetAll()) do
-            if not p:HLR_IsFinished() and not p.hlr_spectator then
-                activePlayers = activePlayers + 1
-            end
-        end
-        HLR_Info("[SPECTATOR] After DNF of %s: stillRacing=%d", ply:Nick(), activePlayers)
-        if activePlayers == 0 and RaceState == RACE_STATE_ACTIVE then
-            HLR_Info("[SPECTATOR] All players DNF or finished → going to podium")
-            SetRaceState(RACE_STATE_PODIUM)
-            timer.Simple(cvar_podiumtime:GetInt(), function()
-                HLR_ResetRace()
-            end)
-        end
-    end)
+    -- Removing this player from the racer pool can itself push the race past
+    -- the "all finished" or "half finished" thresholds.
+    timer.Simple(0.5, HLR_CheckRaceProgress)
 end
 
 function HLR_RemoveSpectator(ply)
     if not IsValid(ply) then return end
     ply.hlr_spectator = false
     ply:UnSpectate()
-    timer.Remove("hlr_dnf_grace_" .. ply:UserID())
-    timer.Remove("hlr_dnf_warn_"  .. ply:UserID())
     net.Start(NET_SPECTATE)
         net.WriteBool(false)
         net.WriteString("")
@@ -1022,117 +1048,21 @@ function HLR_RemoveSpectator(ply)
 end
 
 ------------------------------------------------------------
--- DNF: 30 second grace when simfphys vehicle can't start
-------------------------------------------------------------
-local DNF_GRACE = 30  -- seconds
-
-function HLR_TriggerDNFGrace(ply, reason)
-    if not IsValid(ply) then return end
-    if ply.hlr_spectator then return end
-    if ply.hlr_dnf_pending then return end  -- already counting down
-    if ply:HLR_IsFinished() then return end
-    if RaceState ~= RACE_STATE_ACTIVE then return end
-
-    ply.hlr_dnf_pending = true
-    HLR_Info("DNF grace started for %s — %s (%ds)", ply:Nick(), reason, DNF_GRACE)
-
-    -- Notify client: start countdown display
-    net.Start(NET_DNF)
-        net.WriteBool(true)    -- grace active
-        net.WriteFloat(DNF_GRACE)
-        net.WriteString(reason)
-    net.Send(ply)
-
-    local uid     = ply:UserID()
-    local endTime = CurTime() + DNF_GRACE
-
-    -- Countdown warning at each second
-    timer.Create("hlr_dnf_warn_" .. uid, 1, DNF_GRACE, function()
-        if not IsValid(ply) then return end
-        local remaining = math.ceil(endTime - CurTime())
-        net.Start(NET_DNF)
-            net.WriteBool(true)
-            net.WriteFloat(remaining)
-            net.WriteString(reason)
-        net.Send(ply)
-    end)
-
-    -- Grace expires → spectator
-    timer.Create("hlr_dnf_grace_" .. uid, DNF_GRACE, 1, function()
-        if not IsValid(ply) then return end
-        if ply:HLR_IsFinished() then
-            -- Managed to finish during grace — cancel
-            ply.hlr_dnf_pending = false
-            net.Start(NET_DNF) net.WriteBool(false) net.WriteFloat(0) net.WriteString("") net.Send(ply)
-            return
-        end
-        ply.hlr_dnf_pending = false
-        HLR_MakeSpectator(ply, "DNF — " .. reason)
-    end)
-end
-
-------------------------------------------------------------
--- SIMFPHYS VEHICLE HEALTH/FUEL MONITOR (runs every 2s during race)
-------------------------------------------------------------
-hook.Add("Think", "hlr_DNFMonitor", function()
-    if RaceState ~= RACE_STATE_ACTIVE then return end
-
-    -- Sample every 2 seconds (not every tick)
-    if (HLR_DNF_NEXT_CHECK or 0) > CurTime() then return end
-    HLR_DNF_NEXT_CHECK = CurTime() + 2
-
-    for _, ply in ipairs(player.GetAll()) do
-        if not IsValid(ply) or ply.hlr_spectator or ply:HLR_IsFinished() then continue end
-        if ply.hlr_dnf_pending then continue end
-
-        -- Skip DNF check during the grace window after an R-respawn.
-        -- Newly spawned simfphys vehicles have CanStart()=false for ~1-2s during init,
-        -- which would otherwise immediately trigger "critical damage" DNF.
-        if (ply.hlr_respawn_grace_until or 0) > CurTime() then continue end
-
-        local veh = HLR_GetPlayerVehicle(ply)
-        if not IsValid(veh) then continue end
-
-        -- Only check simfphys vehicles (they have CanStart / GetFuel)
-        if not veh.CanStart then continue end
-
-        -- Destroyed (health = 0 and the vehicle's internal destroyed flag)
-        if veh.destroyed then
-            HLR_TriggerDNFGrace(ply, "vehicle destroyed")
-            continue
-        end
-
-        -- Engine can't start: health too low OR out of fuel
-        if not veh:CanStart() then
-            local reason
-            if veh:GetCurHealth() <= (veh:GetMaxHealth() * 0.1) then
-                reason = "critical damage"
-            elseif simfphys and simfphys.Fuel and veh:GetFuel() <= 0 then
-                reason = "out of fuel"
-            else
-                reason = "engine failure"
-            end
-            HLR_TriggerDNFGrace(ply, reason)
-        end
-    end
-end)
-
-------------------------------------------------------------
--- Cancel DNF grace / spectator state on race reset
+-- Cancel spectator state on race reset
 ------------------------------------------------------------
 local _origResetRace = HLR_ResetRace
 function HLR_ResetRace()
     -- Resolve category vote before resetting so HLR_ActiveCategory is ready for the lobby
     if HLR_ResolveVote then HLR_ResolveVote() end
 
+    RaceEndGraceActive = false
+    timer.Remove("hlr_race_end_grace")
+
     for _, ply in ipairs(player.GetAll()) do
         if IsValid(ply) then
             if ply.hlr_spectator then HLR_RemoveSpectator(ply) end
-            ply.hlr_dnf_pending = false
-            ply.hlr_ghost       = false
-            timer.Remove("hlr_dnf_grace_" .. ply:UserID())
-            timer.Remove("hlr_dnf_warn_"  .. ply:UserID())
-            timer.Remove("hlr_ghost_"     .. ply:UserID())
+            ply.hlr_ghost = false
+            timer.Remove("hlr_ghost_" .. ply:UserID())
         end
     end
     _origResetRace()

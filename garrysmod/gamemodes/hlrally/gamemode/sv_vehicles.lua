@@ -105,8 +105,8 @@ local function SpawnSimfphys(ply, pos, ang, vKey, vData)
     -- that check because hlrally manages spawn permissions itself.
     -- So we call the internal API directly (same as simfphys.SpawnVehicleSimple but with owner).
 
-    HLR_Info("[SPAWN-ANG] %s | key='%s' | ang=P%.1f Y%.1f R%.1f | pos=%s",
-        ply:Nick(), vKey, ang.p, ang.y, ang.r, tostring(pos))
+    HLR_Info("[SPAWN-ANG] %s | key='%s' model='%s' | requested ang=P%.1f Y%.1f R%.1f | pos=%s",
+        ply:Nick(), vKey, tostring(vData.Model), ang.p, ang.y, ang.r, tostring(pos))
 
     local ent = ents.Create("gmod_sent_vehicle_fphysics_base")
     if not IsValid(ent) then return nil end
@@ -114,8 +114,24 @@ local function SpawnSimfphys(ply, pos, ang, vKey, vData)
     ent:SetModel(vData.Model)
     ent:SetPos(pos)
     ent:SetAngles(ang)
+    HLR_Info("[SPAWN-ANG] %s | key='%s' | ang right after SetAngles (pre-Spawn) = %s",
+        ply:Nick(), vKey, tostring(ent:GetAngles()))
+
     ent:Spawn()
     ent:Activate()
+    HLR_Info("[SPAWN-ANG] %s | key='%s' | ang right after Spawn()+Activate() = %s",
+        ply:Nick(), vKey, tostring(ent:GetAngles()))
+
+    -- Snapshot again once simfphys's delayed InitializeVehicle()/SetupVehicle()
+    -- have finished (~0.4s, see header comment) to see whether anything in that
+    -- chain silently re-orients the chassis after spawn.
+    timer.Simple(0.6, function()
+        if not IsValid(ent) then return end
+        local fwd = ent:GetForward()
+        HLR_Info("[SPAWN-ANG] %s | key='%s' model='%s' | ang @0.6s = %s | requested was P%.1f Y%.1f R%.1f | forward=%s",
+            ply:Nick(), vKey, tostring(vData.Model), tostring(ent:GetAngles()),
+            ang.p, ang.y, ang.r, tostring(fwd))
+    end)
 
     -- CRITICAL: must be set BEFORE SetSpawn_List / table.Merge so simfphys
     -- reads Members correctly during InitializeVehicle()
@@ -159,36 +175,45 @@ local function SpawnSimfphys(ply, pos, ang, vKey, vData)
 end
 
 -- Poll until DriverSeat exists, then seat the player.
--- Also auto-corrects a 90° left rotation caused by vehicles whose
--- vehicle_driver_eyes attachment faces model +X instead of +Y.
--- simfphys's SetupView applies -90° assuming +Y forward; +X models end
--- up 90° to the left.  We detect this by comparing seat yaw vs vehicle yaw.
+-- Some vehicle models have a bad bind pose / vehicle_driver_eyes setup and end
+-- up with the player looking 90° off from the car's actual heading once seated
+-- (the body mesh is visually rotated the same way, since both are rendered off
+-- the same skeleton). We detect this directly from where the player ends up
+-- looking right after sitting down, and rotate the whole vehicle to compensate
+-- so the model and the driver's view both end up aligned with the track.
 local function SeatInSimfphys(ply, veh)
     local tries = 0
     local function Try()
         if not IsValid(ply) or not IsValid(veh) then return end
         tries = tries + 1
         if IsValid(veh.DriverSeat) then
-            local seatYaw = veh.DriverSeat:GetAngles().y
-            local vehYaw  = veh:GetAngles().y
-            local diff    = math.AngleDifference(seatYaw, vehYaw)
-            HLR_Info("[ROT-DBG] key='%s' | veh_yaw=%.1f seat_yaw=%.1f diff=%.1f",
-                veh.VehicleName or "?", vehYaw, seatYaw, diff)
-            -- diff ≈ -90  → seat looks 90° left  → rotate +90° to correct
-            -- diff ≈ +90  → seat looks 90° right → rotate -90° to correct
-            if math.abs(diff + 90) < 8 then
-                local fix = veh.DriverSeat:GetAngles()
-                fix.y = fix.y + 90
-                veh.DriverSeat:SetAngles(fix)
-                HLR_Info("[ROT-FIX] +90° yaw correction applied to '%s'", veh.VehicleName or "?")
-            elseif math.abs(diff - 90) < 8 then
-                local fix = veh.DriverSeat:GetAngles()
-                fix.y = fix.y - 90
-                veh.DriverSeat:SetAngles(fix)
-                HLR_Info("[ROT-FIX] -90° yaw correction applied to '%s'", veh.VehicleName or "?")
-            end
             ply:EnterVehicle(veh.DriverSeat)
             HLR_Verbose("Seated %s in simfphys vehicle (try %d)", ply:Nick(), tries)
+
+            -- Give the engine a moment to settle the player's view into the
+            -- vehicle before reading EyeAngles.
+            timer.Simple(0.3, function()
+                if not IsValid(ply) or not IsValid(veh) or not ply:InVehicle() then return end
+                local vehYaw = veh:GetAngles().y
+                local eyeYaw = ply:EyeAngles().y
+                local diff   = math.AngleDifference(eyeYaw, vehYaw)
+                HLR_Info("[ROT-DBG] key='%s' model='%s' | veh_yaw=%.1f eye_yaw=%.1f diff=%.1f",
+                    veh.VehicleName or "?", tostring(veh.VehicleTable and veh.VehicleTable.Model),
+                    vehYaw, eyeYaw, diff)
+                -- diff ≈ -90 → player looking 90° left of the car's heading → rotate vehicle +90°
+                -- diff ≈ +90 → player looking 90° right of the car's heading → rotate vehicle -90°
+                if math.abs(diff + 90) < 15 then
+                    local fix = veh:GetAngles()
+                    fix.y = fix.y + 90
+                    veh:SetAngles(fix)
+                    HLR_Info("[ROT-FIX] +90° yaw correction applied to vehicle '%s'", veh.VehicleName or "?")
+                elseif math.abs(diff - 90) < 15 then
+                    local fix = veh:GetAngles()
+                    fix.y = fix.y - 90
+                    veh:SetAngles(fix)
+                    HLR_Info("[ROT-FIX] -90° yaw correction applied to vehicle '%s'", veh.VehicleName or "?")
+                end
+            end)
         elseif tries < 30 then
             timer.Simple(0.1, Try)
         else
@@ -506,6 +531,11 @@ end
 ------------------------------------------------------------
 function GM:CanExitVehicle(veh, ply)
     if RaceState == RACE_STATE_WAITING or RaceState == RACE_STATE_PODIUM then
+        return true
+    end
+    -- Mid-race: players can choose to get out (e.g. walk the rest of the way,
+    -- or leave a damaged car for someone else to take).
+    if RaceState == RACE_STATE_ACTIVE then
         return true
     end
     return false

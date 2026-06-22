@@ -40,7 +40,7 @@ NET_DEBUG_CONES       = "hlr_debug_cones"
 --   2 = verbose  (entity events, positions, wrong-way checks)
 --   3 = physics  (vehicle speed, gear changes, movement vectors)
 ------------------------------------------------------------
-HLR_DEBUG_LEVEL = 0
+HLR_DEBUG_LEVEL = 1
 
 function HLR_Log(level, msg, ...)
     if HLR_DEBUG_LEVEL < level then return end
