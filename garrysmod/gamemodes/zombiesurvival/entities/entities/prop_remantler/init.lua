@@ -16,6 +16,7 @@ function ENT:Initialize()
 
 	self:SetModel("models/props_lab/powerbox01a.mdl")
 	self:PhysicsInit(SOLID_VPHYSICS)
+	self:SetCollisionGroup(COLLISION_GROUP_WORLD)
 	self:SetUseType(SIMPLE_USE)
 
 	self:CollisionRulesChanged()

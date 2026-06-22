@@ -199,7 +199,7 @@ GM:AddStartingItem("pipe",				ITEMCAT_MELEE,			25,				"weapon_zs_pipe")
 GM:AddStartingItem("hook",				ITEMCAT_MELEE,			20,				"weapon_zs_hook")
 
 local item
-GM:AddStartingItem("medkit",			ITEMCAT_TOOLS,			30,				"weapon_zs_medicalkit")
+GM:AddStartingItem("medkit",			ITEMCAT_TOOLS,			25,				"weapon_zs_medicalkit")
 GM:AddStartingItem("medgun",			ITEMCAT_TOOLS,			30,				"weapon_zs_medicgun")
 item =
 GM:AddStartingItem("strengthshot",		ITEMCAT_TOOLS,			30,				"weapon_zs_strengthshot")
@@ -258,7 +258,7 @@ GM:AddStartingItem("cpuparts",			ITEMCAT_TOOLS,			20,				"comp_cpuparts").SkillR
 GM:AddStartingItem("electrobattery",	ITEMCAT_TOOLS,			20,				"comp_electrobattery").SkillRequirement = SKILL_U_CRAFTINGPACK
 GM:AddStartingItem("msgbeacon",			ITEMCAT_DEPLOYABLES,			5,				"weapon_zs_messagebeacon").Countables = "prop_messagebeacon"
 item =
-GM:AddStartingItem("ffemitter",			ITEMCAT_DEPLOYABLES,			45,				"weapon_zs_ffemitter",			nil,							nil,									nil,											function(pl) pl:GiveEmptyWeapon("weapon_zs_ffemitter") pl:GiveAmmo(1, "slam") pl:GiveAmmo(50, "pulse") end)
+GM:AddStartingItem("ffemitter",			ITEMCAT_DEPLOYABLES,			40,				"weapon_zs_ffemitter",			nil,							nil,									nil,											function(pl) pl:GiveEmptyWeapon("weapon_zs_ffemitter") pl:GiveAmmo(1, "slam") pl:GiveAmmo(50, "pulse") end)
 item.Countables = "prop_ffemitter"
 GM:AddStartingItem("barricadekit",		ITEMCAT_DEPLOYABLES,			80,				"weapon_zs_barricadekit")
 GM:AddStartingItem("camera",			ITEMCAT_DEPLOYABLES,			15,				"weapon_zs_camera").Countables = "prop_camera"
@@ -347,34 +347,34 @@ GM:AddPointShopItem("oberon",			ITEMCAT_GUNS,			80,				"weapon_zs_oberon")
 GM:AddPointShopItem("hyena",			ITEMCAT_GUNS,			80,				"weapon_zs_hyena")
 GM:AddPointShopItem("pollutor",			ITEMCAT_GUNS,			80,				"weapon_zs_pollutor")
 -- Tier 4
-GM:AddPointShopItem("longarm",			ITEMCAT_GUNS,			125,			"weapon_zs_longarm")
-GM:AddPointShopItem("sweeper",			ITEMCAT_GUNS,			125,			"weapon_zs_sweepershotgun")
-GM:AddPointShopItem("jackhammer",		ITEMCAT_GUNS,			125,			"weapon_zs_jackhammer")
-GM:AddPointShopItem("bulletstorm",		ITEMCAT_GUNS,			125,			"weapon_zs_bulletstorm")
-GM:AddPointShopItem("reaper",			ITEMCAT_GUNS,			125,			"weapon_zs_reaper")
-GM:AddPointShopItem("quicksilver",		ITEMCAT_GUNS,			125,			"weapon_zs_quicksilver")
-GM:AddPointShopItem("slugrifle",		ITEMCAT_GUNS,			125,			"weapon_zs_slugrifle")
-GM:AddPointShopItem("artemis",			ITEMCAT_GUNS,			125,			"weapon_zs_artemis")
-GM:AddPointShopItem("stalker",			ITEMCAT_GUNS,			125,			"weapon_zs_m4")
-GM:AddPointShopItem("inferno",			ITEMCAT_GUNS,			125,			"weapon_zs_inferno")
-GM:AddPointShopItem("quasar",			ITEMCAT_GUNS,			125,			"weapon_zs_quasar")
-GM:AddPointShopItem("barrage",			ITEMCAT_GUNS,			125,			"weapon_zs_barrage")
+GM:AddPointShopItem("longarm",			ITEMCAT_GUNS,			155,			"weapon_zs_longarm")
+GM:AddPointShopItem("sweeper",			ITEMCAT_GUNS,			155,			"weapon_zs_sweepershotgun")
+GM:AddPointShopItem("jackhammer",		ITEMCAT_GUNS,			155,			"weapon_zs_jackhammer")
+GM:AddPointShopItem("bulletstorm",		ITEMCAT_GUNS,			155,			"weapon_zs_bulletstorm")
+GM:AddPointShopItem("reaper",			ITEMCAT_GUNS,			155,			"weapon_zs_reaper")
+GM:AddPointShopItem("quicksilver",		ITEMCAT_GUNS,			155,			"weapon_zs_quicksilver")
+GM:AddPointShopItem("slugrifle",		ITEMCAT_GUNS,			155,			"weapon_zs_slugrifle")
+GM:AddPointShopItem("artemis",			ITEMCAT_GUNS,			155,			"weapon_zs_artemis")
+GM:AddPointShopItem("stalker",			ITEMCAT_GUNS,			155,			"weapon_zs_m4")
+GM:AddPointShopItem("inferno",			ITEMCAT_GUNS,			155,			"weapon_zs_inferno")
+GM:AddPointShopItem("quasar",			ITEMCAT_GUNS,			155,			"weapon_zs_quasar")
+GM:AddPointShopItem("barrage",			ITEMCAT_GUNS,			155,			"weapon_zs_barrage")
 -- Tier 5
-GM:AddPointShopItem("novacolt",			ITEMCAT_GUNS,			220,			"weapon_zs_novacolt")
-GM:AddPointShopItem("bulwark",			ITEMCAT_GUNS,			220,			"weapon_zs_bulwark")
-GM:AddPointShopItem("juggernaut",		ITEMCAT_GUNS,			220,			"weapon_zs_juggernaut")
-GM:AddPointShopItem("scar",				ITEMCAT_GUNS,			220,			"weapon_zs_scar")
-GM:AddPointShopItem("boomstick",		ITEMCAT_GUNS,			220,			"weapon_zs_boomstick")
-GM:AddPointShopItem("deathdlrs",		ITEMCAT_GUNS,			220,			"weapon_zs_deathdealers")
-GM:AddPointShopItem("colossus",			ITEMCAT_GUNS,			220,			"weapon_zs_colossus")
-GM:AddPointShopItem("renegade",			ITEMCAT_GUNS,			220,			"weapon_zs_renegade")
-GM:AddPointShopItem("gluon",			ITEMCAT_GUNS,			220,			"weapon_zs_gluon")
-GM:AddPointShopItem("crossbow",			ITEMCAT_GUNS,			220,			"weapon_zs_crossbow")
-GM:AddPointShopItem("pulserifle",		ITEMCAT_GUNS,			220,			"weapon_zs_pulserifle")
-GM:AddPointShopItem("spinfusor",		ITEMCAT_GUNS,			220,			"weapon_zs_spinfusor")
-GM:AddPointShopItem("broadside",		ITEMCAT_GUNS,			220,			"weapon_zs_broadside")
-GM:AddPointShopItem("zeus",				ITEMCAT_GUNS,			220,			"weapon_zs_zeus")
-GM:AddPointShopItem("smelter",			ITEMCAT_GUNS,			220,			"weapon_zs_smelter")
+GM:AddPointShopItem("novacolt",			ITEMCAT_GUNS,			280,			"weapon_zs_novacolt")
+GM:AddPointShopItem("bulwark",			ITEMCAT_GUNS,			280,			"weapon_zs_bulwark")
+GM:AddPointShopItem("juggernaut",		ITEMCAT_GUNS,			280,			"weapon_zs_juggernaut")
+GM:AddPointShopItem("scar",				ITEMCAT_GUNS,			280,			"weapon_zs_scar")
+GM:AddPointShopItem("boomstick",		ITEMCAT_GUNS,			280,			"weapon_zs_boomstick")
+GM:AddPointShopItem("deathdlrs",		ITEMCAT_GUNS,			280,			"weapon_zs_deathdealers")
+GM:AddPointShopItem("colossus",			ITEMCAT_GUNS,			280,			"weapon_zs_colossus")
+GM:AddPointShopItem("renegade",			ITEMCAT_GUNS,			280,			"weapon_zs_renegade")
+GM:AddPointShopItem("gluon",			ITEMCAT_GUNS,			280,			"weapon_zs_gluon")
+GM:AddPointShopItem("crossbow",			ITEMCAT_GUNS,			280,			"weapon_zs_crossbow")
+GM:AddPointShopItem("pulserifle",		ITEMCAT_GUNS,			280,			"weapon_zs_pulserifle")
+GM:AddPointShopItem("spinfusor",		ITEMCAT_GUNS,			280,			"weapon_zs_spinfusor")
+GM:AddPointShopItem("broadside",		ITEMCAT_GUNS,			280,			"weapon_zs_broadside")
+GM:AddPointShopItem("zeus",				ITEMCAT_GUNS,			280,			"weapon_zs_zeus")
+GM:AddPointShopItem("smelter",			ITEMCAT_GUNS,			280,			"weapon_zs_smelter")
 
 GM:AddPointShopItem("pistolammo",		ITEMCAT_AMMO,			5,				nil,							"20 pistol ammo",				nil,									"ammo_pistol",						function(pl) pl:GiveAmmo(20, "pistol", true) end)
 GM:AddPointShopItem("pistolammo2",		ITEMCAT_AMMO,			20,				nil,							"80 pistol ammo",				nil,									"ammo_pistol",						function(pl) pl:GiveAmmo(80, "pistol", true) end)
@@ -447,12 +447,12 @@ GM:AddPointShopItem("executioner",		ITEMCAT_MELEE,			80,				"weapon_zs_execution
 GM:AddPointShopItem("rebarmace",		ITEMCAT_MELEE,			80,				"weapon_zs_rebarmace")
 GM:AddPointShopItem("meattenderizer",	ITEMCAT_MELEE,			80,				"weapon_zs_meattenderizer")
 -- Tier 4
-GM:AddPointShopItem("graveshvl",		ITEMCAT_MELEE,			120,			"weapon_zs_graveshovel")
-GM:AddPointShopItem("kongol",			ITEMCAT_MELEE,			120,			"weapon_zs_kongolaxe")
-GM:AddPointShopItem("scythe",			ITEMCAT_MELEE,			120,			"weapon_zs_scythe")
-GM:AddPointShopItem("powerfists",		ITEMCAT_MELEE,			120,			"weapon_zs_powerfists")
+GM:AddPointShopItem("graveshvl",		ITEMCAT_MELEE,			160,			"weapon_zs_graveshovel")
+GM:AddPointShopItem("kongol",			ITEMCAT_MELEE,			160,			"weapon_zs_kongolaxe")
+GM:AddPointShopItem("scythe",			ITEMCAT_MELEE,			160,			"weapon_zs_scythe")
+GM:AddPointShopItem("powerfists",		ITEMCAT_MELEE,			160,			"weapon_zs_powerfists")
 -- Tier 5
-GM:AddPointShopItem("frotchet",			ITEMCAT_MELEE,			180,			"weapon_zs_frotchet")
+GM:AddPointShopItem("frotchet",			ITEMCAT_MELEE,			240,			"weapon_zs_frotchet")
 
 GM:AddPointShopItem("crphmr",			ITEMCAT_TOOLS,			25,				"weapon_zs_hammer",			nil,							nil,									nil,											function(pl) pl:GiveEmptyWeapon("weapon_zs_hammer") pl:GiveAmmo(5, "GaussEnergy") end)
 GM:AddPointShopItem("wrench",			ITEMCAT_TOOLS,			20,				"weapon_zs_wrench").NoClassicMode = true
@@ -520,7 +520,7 @@ GM:AddPointShopItem("cpuparts",			ITEMCAT_TOOLS,			30,				"comp_cpuparts").Skill
 GM:AddPointShopItem("electrobattery",	ITEMCAT_TOOLS,			30,				"comp_electrobattery").SkillRequirement = SKILL_U_CRAFTINGPACK
 GM:AddPointShopItem("barricadekit",		ITEMCAT_DEPLOYABLES,	80,				"weapon_zs_barricadekit")
 GM:AddPointShopItem("medkit",			ITEMCAT_TOOLS,			25,				"weapon_zs_medicalkit")
-GM:AddPointShopItem("medgun",			ITEMCAT_TOOLS,			25,				"weapon_zs_medicgun")
+GM:AddPointShopItem("medgun",			ITEMCAT_TOOLS,			30,				"weapon_zs_medicgun")
 item =
 GM:AddPointShopItem("strengthshot",		ITEMCAT_TOOLS,			30,				"weapon_zs_strengthshot")
 item.SkillRequirement = SKILL_U_STRENGTHSHOT
@@ -745,31 +745,31 @@ end)
 -- Static values that don't need convars...
 
 -- Initial length for wave 1.
-GM.WaveOneLength = 220
+GM.WaveOneLength = 220 --3 minutes and 40 seconds
 
 -- Add this many seconds for each additional wave.
-GM.TimeAddedPerWave = 20
+GM.TimeAddedPerWave = 30 -- 30 seconds per wave.
 
 -- New players are put on the zombie team if the current wave is this or higher. Do not put it lower than 1 or you'll break the game.
-GM.NoNewHumansWave = 2
+GM.NoNewHumansWave = 2 --Anyone who joins Round 1 will be a human. Wave 2 they become a zombie.
 
 -- Humans can not commit suicide if the current wave is this or lower.
-GM.NoSuicideWave = 1
+GM.NoSuicideWave = 1 --Don't let players suicide pre-round.
 
 -- How long 'wave 0' should last in seconds. This is the time you should give for new players to join and get ready.
-GM.WaveZeroLength = 270
+GM.WaveZeroLength = 290 -- 4 minutes and 50 seconds.
 
 -- Time humans have between waves to do stuff without NEW zombies spawning. Any dead zombies will be in spectator (crow) view and any living ones will still be living.
-GM.WaveIntermissionLength = 80
+GM.WaveIntermissionLength = 70 --1 minute and 10 seconds.
 
 -- Time in seconds between end round and next map.
-GM.EndGameTime = 30
+GM.EndGameTime = 30 --Seconds must match the .ogg files.
 
 -- How many clips of ammo guns from the Worth menu start with. Some guns such as shotguns and sniper rifles have multipliers on this.
 GM.SurvivalClips = 4 --2
 
 -- How long do humans have to wait before being able to get more ammo from a resupply box?
-GM.ResupplyBoxCooldown = 60
+GM.ResupplyBoxCooldown = 60 --The standard 60 seconds for a resupply.
 
 -- Put your unoriginal, 5MB Rob Zombie and Metallica music here.
 GM.LastHumanSound = Sound("zombiesurvival/lasthuman2.ogg")

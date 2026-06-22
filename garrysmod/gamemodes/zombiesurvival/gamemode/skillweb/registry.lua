@@ -381,11 +381,11 @@ GM:AddSkill(SKILL_IRONBLOOD, "Iron Blood", GOOD.."+25% damage reduction from blo
 																2,			4,					{SKILL_HAEMOSTASIS, SKILL_CIRCULATION}, TREE_HEALTHTREE)
 GM:AddSkill(SKILL_D_WEAKNESS, "Debuff: Weakness", GOOD.."+15 starting Worth\n"..GOOD.."+1 end of wave points\n"..BAD.."-45 maximum health",
 																1,			-1,					{}, TREE_HEALTHTREE)
-GM:AddSkill(SKILL_VITALITY1, "Vitality I", GOOD.."+1 maximum health",
+GM:AddSkill(SKILL_VITALITY1, "Vitality I", GOOD.."+2 maximum health",
 																0,			-4,					{SKILL_VITALITY2}, TREE_HEALTHTREE)
-GM:AddSkill(SKILL_VITALITY2, "Vitality II", GOOD.."+2 maximum health",
+GM:AddSkill(SKILL_VITALITY2, "Vitality II", GOOD.."+3 maximum health",
 																0,			-2,					{SKILL_VITALITY3}, TREE_HEALTHTREE)
-GM:AddSkill(SKILL_VITALITY3, "Vitality III", GOOD.."+2 maximum health",
+GM:AddSkill(SKILL_VITALITY3, "Vitality III", GOOD.."+5 maximum health",
 																0,			-0,					{SKILL_D_WEAKNESS}, TREE_HEALTHTREE)
 GM:AddSkill(SKILL_TANKER, "Tanker", GOOD.."+20 maximum health\n"..BAD.."-10 movement speed",
 																-5,			4,					{}, TREE_HEALTHTREE)
@@ -426,7 +426,7 @@ GM:AddSkill(SKILL_MOTIONIII, "Motion III", GOOD.."+1.5 movement speed",
 																0,			-2,					{SKILL_D_SLOW}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_BACKPEDDLER, "Backpeddler", GOOD.."Move the same speed in all directions\n"..BAD.."Receive leg damage on any melee hit",
 																-6,			0,					{}, TREE_SPEEDTREE)
-GM:AddSkill(SKILL_PHASER, "Phaser I", GOOD.."+10% barricade phasing movement speed\n",
+GM:AddSkill(SKILL_PHASER, "Phaser", GOOD.."+10% barricade phasing movement speed\n",
 																-1,			4,					{SKILL_D_WIDELOAD, SKILL_DRIFT}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_DRIFT, "Drift", GOOD.."+10% barricade phasing movement speed",
 																1,			3,					{SKILL_SLIP}, TREE_SPEEDTREE)
@@ -438,9 +438,9 @@ GM:AddSkill(SKILL_D_WIDELOAD, "Debuff: Wide Load", GOOD.."+20 starting Worth\n".
 																1,			1,					{}, TREE_SPEEDTREE)
 --GM:AddSkill(SKILL_U_CORRUPTEDFRAGMENT, "Unlock: Corrupted Fragment", GOOD.."Unlocks purchasing the Corrupted Fragment\nGoes to corrupted sigils instead",
 --																-2,			2,					{}, TREE_SPEEDTREE)
-GM:AddSkill(SKILL_ULTRANIMBLE, "Ultra Nimble", GOOD.."+13.5 movement speed\n"..BAD.."-10 maximum health",
+GM:AddSkill(SKILL_ULTRANIMBLE, "Ultra Nimble", GOOD.."+21.5 movement speed\n"..BAD.."-20 maximum health",
 																0,			-6,					{}, TREE_SPEEDTREE)
-GM:AddSkill(SKILL_WORTHINESS3, "Worthiness III", GOOD.."+5 starting worth\n",
+GM:AddSkill(SKILL_WORTHINESS3, "Worthiness III", GOOD.."+10 starting worth\n",
 																6,			2,					{}, TREE_SPEEDTREE)
 GM:AddSkill(SKILL_SURESTEP, "Sure Step", GOOD.."-30% effectiveness of slows\n"..BAD.."-4 movement speed",
 																6,			0,					{}, TREE_SPEEDTREE)
@@ -480,7 +480,7 @@ GM:AddSkill(SKILL_RECLAIMSOL, "Recoverable Solution", GOOD.."60% of wasted medic
 																0,			4,					{SKILL_SMARTTARGETING}, TREE_SUPPORTTREE)
 GM:AddSkill(SKILL_U_STRENGTHSHOT, "Unlock: Strength Shot Gun", GOOD.."Unlocks purchasing the Strength Shot Gun\nTarget damage +25% for 10 seconds\nExtra damage is given to you as points\nTarget is not healed",
 																0,			0,					{SKILL_SMARTTARGETING}, TREE_SUPPORTTREE)
-GM:AddSkill(SKILL_WORTHINESS4, "Worthiness IV", GOOD.."+5 starting worth\n",
+GM:AddSkill(SKILL_WORTHINESS4, "Worthiness IV", GOOD.."+10 starting worth\n",
 																-5,			2,					{}, TREE_SUPPORTTREE)
 GM:AddSkill(SKILL_U_ANTITODESHOT, "Unlock: Antidote Handgun", GOOD.."Unlocks purchasing the Antidote Handgun\nFires piercing blasts that heal poison greatly\nCleanses statuses from targets with a small point gain\nDoes not heal health",
 																4,			-2,					{}, TREE_SUPPORTTREE)
@@ -556,7 +556,7 @@ GM:AddSkill(SKILL_D_LATEBUYER, "Debuff: Late Buyer", GOOD.."+20 starting Worth\n
 GM:AddSkill(SKILL_U_CRAFTINGPACK, "Unlock: Crafting Pack", GOOD.."Unlocks purchasing the Sawblade component\n"..GOOD.."Unlocks purchasing the Electrobattery component\n"..GOOD.."Unlocks purchasing the CPU Parts component",
 																4,			-1,					{}, TREE_BUILDINGTREE)
 .AlwaysActive = true
-GM:AddSkill(SKILL_TAUT, "Taut", GOOD.."Damage does not make you drop props\n"..BAD.."+10% prop carrying slow down",
+GM:AddSkill(SKILL_TAUT, "Taut", GOOD.."Damage does not make you drop props\n"..BAD.."+20% prop carrying slow down",
 																-5,			3,					{}, TREE_BUILDINGTREE)
 GM:AddSkill(SKILL_D_NOODLEARMS, "Debuff: Noodle Arms", GOOD.."+5 starting Worth\n"..GOOD.."+1 starting scrap\n"..BAD.."Unable to pick up objects",
 																-7,			2,					{}, TREE_BUILDINGTREE)
@@ -608,7 +608,7 @@ GM:AddSkill(SKILL_PITCHER, "Pitcher", GOOD.."+10% object throw and thrown weapon
 																6,			2,					{}, TREE_GUNTREE)
 GM:AddSkill(SKILL_EQUIPPED, "Alacrity", GOOD.."Your starting item can be a random special trinket",
 																-6,			2,					{}, TREE_GUNTREE)
-GM:AddSkill(SKILL_WORTHINESS1, "Worthiness I", GOOD.."+5 starting worth\n",
+GM:AddSkill(SKILL_WORTHINESS1, "Worthiness I", GOOD.."+10 starting worth\n",
 																-4,			-3,					{}, TREE_GUNTREE)
 GM:AddSkill(SKILL_CANNONBALL, "Cannonball", "-25% projectile speed\n"..GOOD.."+3% projectile damage",
 																-2,			-3,					{}, TREE_GUNTREE)
@@ -620,7 +620,7 @@ GM:AddSkill(SKILL_TRUEWOOISM, "Wooism", GOOD.."No accuracy penalty from moving o
 																7,			0,					{}, TREE_GUNTREE)
 
 -- Melee Tree
-GM:AddSkill(SKILL_WORTHINESS2, "Worthiness II", GOOD.."+5 starting worth\n",
+GM:AddSkill(SKILL_WORTHINESS2, "Worthiness II", GOOD.."+10 starting worth\n",
 																4,			0,					{}, TREE_MELEETREE)
 GM:AddSkill(SKILL_BATTLER1, "Battler I", GOOD.."+4% melee damage",
 																-6,			-6,					{SKILL_BATTLER2, SKILL_NONE}, TREE_MELEETREE)
@@ -990,9 +990,9 @@ GM:AddSkillModifier(SKILL_STOIC4, SKILLMOD_SPEED, -4.5)
 GM:AddSkillModifier(SKILL_STOIC5, SKILLMOD_HEALTH, 7)
 GM:AddSkillModifier(SKILL_STOIC5, SKILLMOD_SPEED, -5.25)
 
-GM:AddSkillModifier(SKILL_VITALITY1, SKILLMOD_HEALTH, 1)
-GM:AddSkillModifier(SKILL_VITALITY2, SKILLMOD_HEALTH, 2)
-GM:AddSkillModifier(SKILL_VITALITY3, SKILLMOD_HEALTH, 2)
+GM:AddSkillModifier(SKILL_VITALITY1, SKILLMOD_HEALTH, 2)
+GM:AddSkillModifier(SKILL_VITALITY2, SKILLMOD_HEALTH, 3)
+GM:AddSkillModifier(SKILL_VITALITY3, SKILLMOD_HEALTH, 5)
 
 GM:AddSkillModifier(SKILL_MOTIONI, SKILLMOD_SPEED, 0.75)
 GM:AddSkillModifier(SKILL_MOTIONII, SKILLMOD_SPEED, 1.25)
@@ -1019,8 +1019,8 @@ GM:AddSkillModifier(SKILL_GLUTTON, SKILLMOD_HEALTH, -5)
 GM:AddSkillModifier(SKILL_TANKER, SKILLMOD_HEALTH, 20)
 GM:AddSkillModifier(SKILL_TANKER, SKILLMOD_SPEED, -10)
 
-GM:AddSkillModifier(SKILL_ULTRANIMBLE, SKILLMOD_HEALTH, -10)
-GM:AddSkillModifier(SKILL_ULTRANIMBLE, SKILLMOD_SPEED, 13.5)
+GM:AddSkillModifier(SKILL_ULTRANIMBLE, SKILLMOD_HEALTH, -20)
+GM:AddSkillModifier(SKILL_ULTRANIMBLE, SKILLMOD_SPEED, 21.5)
 
 GM:AddSkillModifier(SKILL_EGOCENTRIC, SKILLMOD_SELF_DAMAGE_MUL, -0.35)
 
@@ -1155,10 +1155,10 @@ GM:AddSkillFunction(SKILL_ORPHICFOCUS, function(pl, active)
 	pl.Orphic = active
 end)
 
-GM:AddSkillModifier(SKILL_WORTHINESS1, SKILLMOD_WORTH, 5)
-GM:AddSkillModifier(SKILL_WORTHINESS2, SKILLMOD_WORTH, 5)
-GM:AddSkillModifier(SKILL_WORTHINESS3, SKILLMOD_WORTH, 5)
-GM:AddSkillModifier(SKILL_WORTHINESS4, SKILLMOD_WORTH, 5)
+GM:AddSkillModifier(SKILL_WORTHINESS1, SKILLMOD_WORTH, 10)
+GM:AddSkillModifier(SKILL_WORTHINESS2, SKILLMOD_WORTH, 10)
+GM:AddSkillModifier(SKILL_WORTHINESS3, SKILLMOD_WORTH, 10)
+GM:AddSkillModifier(SKILL_WORTHINESS4, SKILLMOD_WORTH, 10)
 
 GM:AddSkillModifier(SKILL_KNUCKLEMASTER, SKILLMOD_UNARMED_SWING_DELAY_MUL, 0.35)
 GM:AddSkillModifier(SKILL_KNUCKLEMASTER, SKILLMOD_UNARMED_DAMAGE_MUL, 0.75)
@@ -1248,7 +1248,7 @@ GM:AddSkillModifier(SKILL_LEVELHEADED, SKILLMOD_AIM_SHAKE_MUL, -0.25)
 
 GM:AddSkillModifier(SKILL_ROBUST, SKILLMOD_WEAPON_WEIGHT_SLOW_MUL, -0.15)
 
-GM:AddSkillModifier(SKILL_TAUT, SKILLMOD_PROP_CARRY_SLOW_MUL, 0.1)
+GM:AddSkillModifier(SKILL_TAUT, SKILLMOD_PROP_CARRY_SLOW_MUL, 0.2)
 
 GM:AddSkillModifier(SKILL_TURRETOVERLOAD, SKILLMOD_TURRET_RANGE_MUL, -0.3)
 
