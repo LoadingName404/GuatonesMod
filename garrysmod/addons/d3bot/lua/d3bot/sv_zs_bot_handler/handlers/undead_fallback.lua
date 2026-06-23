@@ -191,7 +191,7 @@ end
 -- Custom functions and settings --
 -----------------------------------
 
-local potTargetEntClasses = {"prop_*turret", "prop_arsenalcrate", "prop_manhack*", "prop_obj_sigil"}
+local potTargetEntClasses = {"prop_*turret", "prop_manhack*"}
 local potEntTargets = nil
 
 ---Returns whether a target is valid.
