@@ -15,12 +15,14 @@ local xconfig = {
 	RTVPlayerPercent = 60,
 	RTVCooldownAfterMapChange = 60,
 	CooldownBetweenRTVs = 10,
-	RTVMinimumPlayersRequired = 3
+	RTVMinimumPlayersRequired = 3,
+	allowRTV = true
 }
 
 if file.Exists( "mapvote/config.txt", "DATA" ) then 
 	xconfig = util.JSONToTable(file.Read( "mapvote/config.txt", "DATA" ))
 end
+
 RTV2.PlayerPercent = tonumber(xconfig.RTVPlayerPercent) / 100
 RTV2.CooldownBetweenRTVs = tonumber(xconfig.CooldownBetweenRTVs)
 RTV2.Wait = tonumber(xconfig.RTVCooldownAfterMapChange)
@@ -68,6 +70,10 @@ end
 function RTV2.CanVote( ply )
 	local plyCount = table.Count(player.GetHumans())
 	
+	if not xconfig.allowRTV then
+		return false, "RTV has been disabled by the server"
+	end
+	
 	if RTV2._ActualWaitPlayers and RTV2._ActualWaitPlayers[ply] then
 		if RTV2._ActualWaitPlayers[ply] >= CurTime() then
 			return false, "You must wait a bit before voting again!"
@@ -111,7 +117,7 @@ function RTV2.AddVote( ply )
 			RTV2.Start()
 		end
 	elseif (#player.GetHumans() < xconfig.RTVMinimumPlayersRequired) then
-		ply:ChatPrint("Not enough players to use RTV2. Required: "..tostring(xconfig.RTVMinimumPlayersRequired))	
+		ply:ChatPrint("Not enough players to use RTV. Required: "..tostring(xconfig.RTVMinimumPlayersRequired))	
 	end
 	
 end

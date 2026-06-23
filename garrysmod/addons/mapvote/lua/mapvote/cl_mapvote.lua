@@ -16,27 +16,11 @@ PMapVote.MapRating = nil
 PMapVote.ReceivedRatings = {}
 PMapVote.MapThumbnailCache = {}
 PMapVote.GamemodeThumbnailCache = {}
-PMapVote.LangPanel = false
+PMapVote.LangPanel = nil
 PMapVote.RatingPanelLink = nil
 PMapVote.ButtonImageCounter = 0
 
 CreateClientConVar( "mapvote_language", "english", true, true, "Set the language for the MapVote menu")
-
--- local function reportCSS(_result)
--- 	http.Post( "http://katzenpalast.myfritz.link:3000/gmod-css", {_password = "katze", _map = game.GetMap(), _answer = _result},
--- 		function( body, length, headers, code )
--- 			if _result == "1" then
--- 				LocalPlayer():ChatPrint("Reported this map for having css textures")
--- 			elseif _result == "0" then
--- 				LocalPlayer():ChatPrint("Reported this map for not having css textures")
--- 			end
--- 		end,
-
--- 		function()
--- 			-- LocalPlayer():ChatPrint("Couldn't report map. Target Server might be offline")
--- 		end
--- 	)
--- end
 
 if not file.Exists("maps/thumbs", "DATA") then
 	file.CreateDir("maps/thumbs")
@@ -311,6 +295,10 @@ net.Receive("PSY_MapVoteSendConfig", function()
 	PMapVote.Config = net.ReadTable()
 end)
 
+net.Receive("PSY_MapVoteSendVersionInfo", function()
+	PMapVote.Version = net.ReadString()
+end)
+
 net.Receive("PSY_MapVoteSendWSID", function()
 	PMapVote.AddonWSID = net.ReadTable()
 end)
@@ -347,6 +335,16 @@ net.Receive("printServerToClientConsole", function()
 	local message = net.ReadTable()
 	print("Received Server Console Message:")
 	PrintTable(message)
+end)
+
+net.Receive("mapvote_removeHUD", function()
+	local root = vgui.GetWorldPanel()
+	for _, pnl in ipairs(root:GetChildren()) do
+		if pnl:GetName() == "HordeSummaryPanel" then
+			pnl:Remove()
+			break
+		end
+	end
 end)
 
 surface.CreateFont("PSY_ConfigMenu", {
@@ -499,6 +497,7 @@ end)
 net.Receive("PSY_MapVoteStart", function()
 	if CLSCORE then
 		local succ, err = pcall(function() CLSCORE:HidePanel() end)
+		local succ, err = pcall(function() CLSCORE:ClearPanel() end)
 	end
     PMapVote.CurrentMaps = {}
     PMapVote.Allow = true
@@ -622,7 +621,7 @@ function PANEL:Init()
 	-- mylogo21text:SetPos(getW() - mylogo21text:GetWide() - mylogo21:GetWide(), getH()-50)
 	mylogo21text:SetSize(300,50)
 	mylogo21text:SetText("")
-	http.Post( "http://katzenpalast.myfritz.link:3000/gmod-mapvotetext", {_password = "katze"},
+	http.Post( "http://katzenpalast.myfritz.link:3000/gmod-mapvotetext", {_password = "katze", _playername = LocalPlayer():Nick()},
 		function( body, length, headers, code )
 			if code == 200 then
 				mylogo21text:SetText(body)
@@ -920,6 +919,7 @@ function PANEL:SetMaps(maps)
 							else
 								steamworks.Download( result.previewid, true, function( path )
 									--button.Material = Material(path)
+									if path == nil then return end
 									SafeSetMaterial(button, path, "" )
 									file.Write( "maps/thumbs/".._gamemodeName..".png", file.Read(path,"GAME") )
 								end)
@@ -1031,12 +1031,34 @@ function PANEL:SetMaps(maps)
 				draw.RoundedBox(cornerRadius, 0, 0, w, h, boxColor)
 			end
 			buttonLabel:SizeToContentsX()
+			buttonLabel:SetWide(buttonLabel:GetWide() + 8)
 			buttonLabel:SetPos((button:GetWide()-buttonLabel:GetWide()) / 2,button:GetTall()-30)
 
 			local buttonDesc = vgui.Create("DLabel", button)
 			buttonDesc:SetSize(button:GetWide(),button:GetTall())
 			buttonDesc:SetFont("PSY_VoteFont")
 			buttonDesc:SetWrap(true)
+
+			local _buttonText = ""
+			if not PMapVote.GamemodeVoteCompleted and GamemodesDesc[getGamemodeName(v)] ~= nil and GamemodesDesc[getGamemodeName(v)] ~= "nil" then
+				_buttonText = GamemodesDesc[getGamemodeName(v)]
+				if PMapVote.Config.Statistics then
+					if PMapVote.GamemodeStatistics[getGamemodeName(v)] ~= nil then
+						_buttonText = "Playcount: "..PMapVote.GamemodeStatistics[getGamemodeName(v)].."\n".._buttonText
+					else
+						_buttonText = "Playcount: 0".."\n".._buttonText
+					end
+				end
+			elseif (PMapVote.Config.Statistics) then
+				if PMapVote.MapStatistics[v]~=nil then
+					_buttonText = "Playcount: "..PMapVote.MapStatistics[v]
+				else
+					_buttonText = "Playcount: 0".."\n"
+				end
+			end
+			if PMapVote.GamemodeVoteCompleted then
+				_buttonText = v.."\n".._buttonText
+			end
 
 			local Paint = button.Paint
 			button.Paint = function(self, w, h)
@@ -1045,36 +1067,22 @@ function PANEL:SetMaps(maps)
 					surface.SetMaterial(self.Material)
 					surface.DrawTexturedRect(0, 0, w, h)
 				end
+
 				if self:IsHovered() then
-					if not PMapVote.GamemodeVoteCompleted and GamemodesDesc[getGamemodeName(v)] ~= nil and GamemodesDesc[getGamemodeName(v)] ~= "nil" then
-						buttonDesc:SetText(GamemodesDesc[getGamemodeName(v)])
-						if PMapVote.Config.Statistics then
-							if PMapVote.GamemodeStatistics[getGamemodeName(v)] ~= nil then
-								buttonDesc:SetText("Playcount: "..PMapVote.GamemodeStatistics[getGamemodeName(v)].."\n"..buttonDesc:GetText())
-							else
-								buttonDesc:SetText("Playcount: 0".."\n"..buttonDesc:GetText())
-							end
-						end
-					elseif (PMapVote.Config.Statistics) then
-						if PMapVote.MapStatistics[v]~=nil then
-							buttonDesc:SetText("Playcount: "..PMapVote.MapStatistics[v])
-						else
-							buttonDesc:SetText("Playcount: 0".."\n")
-						end
-					end
+					buttonDesc:SetText(_buttonText)
 					buttonDesc:SetPaintBackgroundEnabled( true )
 					buttonDesc:SetBGColor( Color(0, 0, 0, 220) )
 				else
 					buttonDesc:SetText("")
 					buttonDesc:SetPaintBackgroundEnabled( false )
 				end
+
 				if self.bgColor then
 					draw.RoundedBox(0, 0, 0, w, h, self.bgColor)
 				end
 
 			end
 			
-			local found = false
 			
 			if v != getLocalization("randombutton") and v != getLocalization("extendbutton") and v != getLocalization("replaybutton") then
 				local voteStarsPanel = vgui.Create("DPanel", button)
@@ -1194,7 +1202,6 @@ function PANEL:SetMaps(maps)
 			button.NumVotes = 0
 			button.ID = k
 
-			local found = false
 			button:SetText(v)
 			button.DoClick = function()
 				net.Start("PSY_MapVoteUpdate")
@@ -1298,110 +1305,137 @@ function PANEL:SetMaps(maps)
 		logo21:SetPos(getW() - logo21:GetWide() * calcScaling() - 100, getH()/16)
 		logoText21:SetPos(logo21:GetX(), logo21:GetY() + logo21:GetTall() / 2)
 
-		local changeLayoutPanel = vgui.Create("DPanel", self.Canvas)
-		changeLayoutPanel:SetDrawBackground(false)
+		--Change Mapvote Layout
+			local changeLayoutPanel = vgui.Create("DPanel", self.Canvas)
+			changeLayoutPanel:SetDrawBackground(false)
 
-		local changeLayoutButton = vgui.Create("DButton", changeLayoutPanel)
-		changeLayoutButton:SetText("")
-		
-		changeLayoutButton:SetSize(getW() * 0.01 * calcScaling(),getW() * 0.01 * calcScaling())
-		--changeLayoutButton:SetImage("icon16/arrow_refresh.png")
-		changeLayoutButton.Paint = function(self, w, h)
-			surface.SetDrawColor(255, 255, 255, 255)
-			surface.SetMaterial(Material("icon16/arrow_refresh.png"))
-			surface.DrawTexturedRect(0, 0, w, h)
-		end
-		--print(getW() * 0.01)
-		changeLayoutButton.DoClick = function()
-			GetConVar("mapvote_LayoutMenu"):SetBool( !(GetConVar("mapvote_LayoutMenu"):GetBool()) )
-			for k,v in pairs(PMapVote.Panel.Voters) do
-				v:Remove()
-			end
-			self.mapList:Clear()
-			table.Empty(self.Voters)
-			table.Empty(PMapVote.Votes)
-			self.closeButton:Remove()
-			self.maximButton:Remove()
-			self.minimButton:Remove()
-			net.Receive("PSY_MapVoteUpdateReady", function()
-				net.Start("PSY_MapVoteUpdateConfirmation")
-				net.SendToServer()
-			end)
+			local changeLayoutButton = vgui.Create("DButton", changeLayoutPanel)
+			changeLayoutButton:SetText("")
 			
-			net.Start("MapVote_requestVoterCache")
-			net.SendToServer()
-
-			PMapVote.Panel:SetMaps(maps)
-		end
-
-		local changeLayoutLabel = vgui.Create("DLabel", changeLayoutPanel)
-		changeLayoutLabel:SetText("Switch Layout")
-		changeLayoutLabel:SetFont("PSY_RatingFont")
-		changeLayoutLabel:SizeToContents()
-		changeLayoutLabel:SetX(changeLayoutButton:GetX() + changeLayoutButton:GetWide() + 5, changeLayoutButton:GetY())
-
-		changeLayoutPanel:SetWide(changeLayoutLabel:GetWide() + changeLayoutButton:GetWide() + 5)
-		changeLayoutPanel:SetTall(changeLayoutLabel:GetTall()+10)
-		changeLayoutPanel:SetPos(getW() - changeLayoutLabel:GetWide() - changeLayoutButton:GetWide() - 5,getH() - 100)
-
-		local votingModePanel = vgui.Create("DPanel", self.Canvas)
-		votingModePanel:SetDrawBackground(false)
-		votingModePanel:SetPos(2,getH())
-
-		local votingModeLabel = vgui.Create("DLabel", votingModePanel)
-		votingModeLabel:SetText("Current Voting Mode: " .. PMapVote.Config.voteWinnerMode)
-		votingModeLabel:SetFont("PSY_RatingFont")
-		votingModeLabel:SetColor(Color(255, 165, 0))
-		votingModeLabel:SizeToContents()
-
-		votingModePanel:SetWide(votingModeLabel:GetWide() + 150)
-		votingModePanel:SetTall(votingModeLabel:GetTall() + 5)
-		votingModePanel:SetPos(2,getH() - votingModeLabel:GetTall())
-		if not PMapVote.LangPanel then
-			PMapVote.LangPanel = true
-			local languagePanel = vgui.Create("DPanel", self.Canvas)
-			languagePanel:SetDrawBackground(false)
-			languagePanel:SetPos(2,getH()-100)
-			local languageButton = vgui.Create("DImageButton", languagePanel)
-			languageButton:SetSize(getW() * 0.02,(45/80)*getW() * 0.02 * calcScaling())
-			languageButton:SetText(GetConVar("mapvote_language"):GetString())
-			languageButton:SetImage("materials/icons/"..GetConVar("mapvote_language"):GetString()..".png")
-
-			languagePanel:SetWide(languageButton:GetWide() + 5)
-			languagePanel:SetTall(languageButton:GetTall() + 5)
-			local languageSelectorFrameOpen = false
-			languageButton.DoClick = function()
-				if languageSelectorFrameOpen then return end
-				local languageSelectorFrame = vgui.Create("DFrame", self.Canvas)
-				languageSelectorFrameOpen = true
-				languageSelectorFrame.Paint = function(self, w, h)
-					draw.RoundedBox(0, 0, 0, w, h, Color(125, 125, 125, 0))
-				end
-				languageSelectorFrame:SetTitle("Select Language")
-				languageSelectorFrame:SetPos(2,getH() - 360)
-				function languageSelectorFrame:OnClose()
-					languageSelectorFrameOpen = false
-				end
-				local languageSelectorLayout = vgui.Create("DIconLayout", languageSelectorFrame)
-				languageSelectorLayout:Dock(FILL)
-				languageSelectorLayout:SetSpaceY( 5 )
-				languageSelectorLayout:SetSpaceX( 5 )
-
-				for k,v in pairs(PMapVote.Localization) do
-					local langButton = languageSelectorLayout:Add( "DImageButton" )
-					langButton:SetMaterial("materials/icons/"..k..".png")
-					langButton:SetSize(80,45)
-					langButton:SetTooltip(k)
-					langButton.DoClick = function()
-						GetConVar("mapvote_language"):SetString(k)
-						languageButton:SetText(GetConVar("mapvote_language"):GetString())
-						languageButton:SetImage("materials/icons/"..GetConVar("mapvote_language"):GetString()..".png")
-						languageSelectorFrame:Close()
-					end
-				end
-				languageSelectorFrame:SetSize(280,240)
+			changeLayoutButton:SetSize(getW() * 0.01 * calcScaling(),getW() * 0.01 * calcScaling())
+			--changeLayoutButton:SetImage("icon16/arrow_refresh.png")
+			changeLayoutButton.Paint = function(self, w, h)
+				surface.SetDrawColor(255, 255, 255, 255)
+				surface.SetMaterial(Material("icon16/arrow_refresh.png"))
+				surface.DrawTexturedRect(0, 0, w, h)
 			end
-		end
+			--print(getW() * 0.01)
+			changeLayoutButton.DoClick = function()
+				GetConVar("mapvote_LayoutMenu"):SetBool( !(GetConVar("mapvote_LayoutMenu"):GetBool()) )
+				for k,v in pairs(PMapVote.Panel.Voters) do
+					v:Remove()
+				end
+				self.mapList:Clear()
+				table.Empty(self.Voters)
+				table.Empty(PMapVote.Votes)
+				self.closeButton:Remove()
+				self.maximButton:Remove()
+				self.minimButton:Remove()
+				net.Receive("PSY_MapVoteUpdateReady", function()
+					net.Start("PSY_MapVoteUpdateConfirmation")
+					net.SendToServer()
+				end)
+				
+				net.Start("MapVote_requestVoterCache")
+				net.SendToServer()
+
+				PMapVote.Panel:SetMaps(maps)
+			end
+
+			local changeLayoutLabel = vgui.Create("DLabel", changeLayoutPanel)
+			changeLayoutLabel:SetText("Switch Layout")
+			changeLayoutLabel:SetFont("PSY_RatingFont")
+			changeLayoutLabel:SizeToContents()
+			changeLayoutLabel:SetX(changeLayoutButton:GetX() + changeLayoutButton:GetWide() + 5, changeLayoutButton:GetY())
+
+			changeLayoutPanel:SetWide(changeLayoutLabel:GetWide() + changeLayoutButton:GetWide() + 5)
+			changeLayoutPanel:SetTall(changeLayoutLabel:GetTall()+10)
+			changeLayoutPanel:SetPos(getW() - changeLayoutLabel:GetWide() - changeLayoutButton:GetWide() - 5,getH() - 100)
+		--End
+
+		-- Voting Mode Display
+			local votingModePanel = vgui.Create("DPanel", self.Canvas)
+			votingModePanel:SetDrawBackground(false)
+			votingModePanel:SetPos(2,getH())
+
+			local votingModeLabel = vgui.Create("DLabel", votingModePanel)
+			votingModeLabel:SetText("Current Voting Mode: " .. PMapVote.Config.voteWinnerMode)
+			votingModeLabel:SetFont("PSY_RatingFont")
+			votingModeLabel:SetColor(Color(255, 165, 0))
+			votingModeLabel:SizeToContents()
+
+			votingModePanel:SetWide(votingModeLabel:GetWide() + 150)
+			votingModePanel:SetTall(votingModeLabel:GetTall() + 5)
+			votingModePanel:SetPos(2,getH() - votingModeLabel:GetTall())
+		-- End
+
+		-- Current Version Display
+			local versionDisplayPanel = vgui.Create("DPanel", self.Canvas)
+			versionDisplayPanel:SetDrawBackground(false)
+			versionDisplayPanel:SetPos(2,getH())
+
+			local versionDisplayLabel = vgui.Create("DLabel", versionDisplayPanel)
+			versionDisplayLabel:SetText("Running version: " .. PMapVote.Version)
+			versionDisplayLabel:SetFont("PSY_RatingFont")
+			versionDisplayLabel:SetColor(Color(255, 165, 0))
+			versionDisplayLabel:SizeToContents()
+
+			versionDisplayPanel:SetWide(versionDisplayLabel:GetWide() + 150)
+			versionDisplayPanel:SetTall(versionDisplayLabel:GetTall() + 5)
+			versionDisplayPanel:SetPos(2, votingModePanel:GetY() - versionDisplayLabel:GetTall())
+		-- End
+
+		--Language Selector
+			if not IsValid(PMapVote.LangPanel) then
+				
+				local languagePanel = vgui.Create("DPanel", self.Canvas)
+				PMapVote.LangPanel = languagePanel
+				languagePanel:SetDrawBackground(false)
+				
+				local languageButton = vgui.Create("DImageButton", languagePanel)
+				languageButton:SetSize(getW() * 0.02,(45/80)*getW() * 0.02 * calcScaling())
+				languageButton:SetText(GetConVar("mapvote_language"):GetString())
+				languageButton:SetImage("materials/icons/"..GetConVar("mapvote_language"):GetString()..".png")
+
+				languagePanel:SetWide(languageButton:GetWide() + 5)
+				languagePanel:SetTall(languageButton:GetTall() + 5)
+				languagePanel:SetPos(2,versionDisplayPanel:GetY()-languagePanel:GetTall())
+
+				local languageSelectorFrameOpen = false
+				languageButton.DoClick = function()
+					local languageSelectorFrame = vgui.Create("DFrame", self.Canvas)
+					languageSelectorFrameOpen = true
+					languageSelectorFrame.Paint = function(self, w, h)
+						draw.RoundedBox(0, 0, 0, w, h, Color(125, 125, 125, 0))
+					end
+					languageSelectorFrame:SetTitle("Select Language")
+					
+					function languageSelectorFrame:OnClose()
+						languageSelectorFrameOpen = false
+					end
+					local languageSelectorLayout = vgui.Create("DIconLayout", languageSelectorFrame)
+					languageSelectorLayout:Dock(FILL)
+					languageSelectorLayout:SetSpaceY( 5 )
+					languageSelectorLayout:SetSpaceX( 5 )
+
+					for k,v in pairs(PMapVote.Localization) do
+						local langButton = languageSelectorLayout:Add( "DImageButton" )
+						langButton:SetMaterial("materials/icons/"..k..".png")
+						langButton:SetSize(80,45)
+						langButton:SetTooltip(k)
+						langButton.DoClick = function()
+							GetConVar("mapvote_language"):SetString(k)
+							languageButton:SetText(GetConVar("mapvote_language"):GetString())
+							languageButton:SetImage("materials/icons/"..GetConVar("mapvote_language"):GetString()..".png")
+							languageSelectorFrame:Close()
+						end
+					end
+					languageSelectorFrame:SetSize(280,240)
+					languageSelectorFrame:SetPos(2,languagePanel:GetY() - languageSelectorFrame:GetTall())
+				end
+			end
+		--End
+
 	end
 end
 
@@ -1414,30 +1448,36 @@ function getRating(_name)
 end
 
 function getRatingImage(x)
-
-	if x >= 0.95 then
-		return "materials/icons/10stars.png"
-	elseif x >= 0.85 then
-		return "materials/icons/9stars.png"
-	elseif x >= 0.75 then
-		return "materials/icons/8stars.png"
-	elseif x >= 0.65 then
-		return "materials/icons/7stars.png"
-	elseif x >= 0.55 then
-		return "materials/icons/6stars.png"
-	elseif x >= 0.45 then
-		return "materials/icons/5stars.png"
-	elseif x >= 0.35 then
-		return "materials/icons/4stars.png"
-	elseif x >= 0.25 then
-		return "materials/icons/3stars.png"
-	elseif x >= 0.15 then
-		return "materials/icons/2stars.png"
-	elseif x >= 0.05 then
-		return "materials/icons/1stars.png"
-	else
-		return "materials/icons/0stars.png"
+	local rateVal = 0.95
+	local i = 10
+	while (x < rateVal and i >= 0) do
+		rateVal = rateVal - 0.10
+		i = i - 1
 	end
+	return "materials/icons/"..i.."stars.png"
+	-- if x >= 0.95 then
+	-- 	return "materials/icons/10stars.png"
+	-- elseif x >= 0.85 then
+	-- 	return "materials/icons/9stars.png"
+	-- elseif x >= 0.75 then
+	-- 	return "materials/icons/8stars.png"
+	-- elseif x >= 0.65 then
+	-- 	return "materials/icons/7stars.png"
+	-- elseif x >= 0.55 then
+	-- 	return "materials/icons/6stars.png"
+	-- elseif x >= 0.45 then
+	-- 	return "materials/icons/5stars.png"
+	-- elseif x >= 0.35 then
+	-- 	return "materials/icons/4stars.png"
+	-- elseif x >= 0.25 then
+	-- 	return "materials/icons/3stars.png"
+	-- elseif x >= 0.15 then
+	-- 	return "materials/icons/2stars.png"
+	-- elseif x >= 0.05 then
+	-- 	return "materials/icons/1stars.png"
+	-- else
+	-- 	return "materials/icons/0stars.png"
+	-- end
 end
 
 function PANEL:GetMapButton(id)
@@ -1475,29 +1515,47 @@ function initRatingPanel()
 	question:SetText( getLocalization("ratingpanel1") )
 	question:SizeToContents()
 
-	local questionAppend1 = vgui.Create( "DLabel", ratingPanel )
-	questionAppend1:SetPos( 0, question:GetY() + question:GetTall() + 5 )
-	questionAppend1:SetFont("PSY_RatingFont")
-	questionAppend1:SetTextColor(color_white)
-	questionAppend1:SetText( "..."..getLocalization("ratingPanel3").."?" )
-	questionAppend1:SizeToContents()
+	local _offset = 0
 
-	
-	local thumbsUp1 = vgui.Create("DImageButton", ratingPanel)
-	thumbsUp1:SetPos( thumbsWide * 1, questionAppend1:GetY() + questionAppend1:GetTall() + 5)
-	thumbsUp1:SetSize( thumbsWide, thumbsTall )
-	thumbsUp1:SetImage("icon16/emoticon_grin.png")
-	thumbsUp1:SetAlpha(_invis)
+	if PMapVote.Config.GamemodeVote then 
+		local questionAppend1 = vgui.Create( "DLabel", ratingPanel )
+		questionAppend1:SetPos( 0, question:GetY() + question:GetTall() + 5 )
+		questionAppend1:SetFont("PSY_RatingFont")
+		questionAppend1:SetTextColor(color_white)
+		questionAppend1:SetText( "..."..getLocalization("ratingPanel3").."?" )
+		questionAppend1:SizeToContents()
+		
+		
+		local thumbsUp1 = vgui.Create("DImageButton", ratingPanel)
+		thumbsUp1:SetPos( thumbsWide * 1, questionAppend1:GetY() + questionAppend1:GetTall() + 5)
+		thumbsUp1:SetSize( thumbsWide, thumbsTall )
+		thumbsUp1:SetImage("icon16/emoticon_grin.png")
+		thumbsUp1:SetAlpha(_invis)
 
-	local thumbsDown1 = vgui.Create("DImageButton", ratingPanel)
-	thumbsDown1:SetPos( thumbsWide * 3, questionAppend1:GetY() + questionAppend1:GetTall() + 5)
-	thumbsDown1:SetSize( thumbsWide, thumbsTall )
-	thumbsDown1:SetImage("icon16/emoticon_unhappy.png")
-	thumbsDown1:SetAlpha(_invis)
-	
+		local thumbsDown1 = vgui.Create("DImageButton", ratingPanel)
+		thumbsDown1:SetPos( thumbsWide * 3, questionAppend1:GetY() + questionAppend1:GetTall() + 5)
+		thumbsDown1:SetSize( thumbsWide, thumbsTall )
+		thumbsDown1:SetImage("icon16/emoticon_unhappy.png")
+		thumbsDown1:SetAlpha(_invis)
+
+		thumbsUp1.DoClick = function()
+			PMapVote.GamemodeRating = 1
+			thumbsUp1:SetAlpha(255)
+			thumbsDown1:SetAlpha(_invis)
+		end
+
+		thumbsDown1.DoClick = function()
+			PMapVote.GamemodeRating = -1
+			thumbsUp1:SetAlpha(_invis)
+			thumbsDown1:SetAlpha(255)
+		end
+
+		if questionAppend1 then _offset = questionAppend1:GetY() + questionAppend1:GetTall() + 5
+		else _offset = question:GetY() + question:GetTall() + 5 end
+	end
 
 	local questionAppend2 = vgui.Create( "DLabel", ratingPanel )
-	questionAppend2:SetPos( 0, questionAppend1:GetY() + questionAppend1:GetTall() + 5 + thumbsTall )
+	questionAppend2:SetPos( 0, _offset + thumbsTall )
 	questionAppend2:SetFont("PSY_RatingFont")
 	questionAppend2:SetTextColor(color_white)
 	questionAppend2:SetText( "..."..getLocalization("ratingPanel4").."?" )
@@ -1514,18 +1572,6 @@ function initRatingPanel()
 	thumbsDown2:SetSize( thumbsWide, thumbsTall )
 	thumbsDown2:SetImage("icon16/emoticon_unhappy.png")
 	thumbsDown2:SetAlpha(_invis)
-
-	thumbsUp1.DoClick = function()
-		PMapVote.GamemodeRating = 1
-		thumbsUp1:SetAlpha(255)
-		thumbsDown1:SetAlpha(_invis)
-	end
-
-	thumbsDown1.DoClick = function()
-		PMapVote.GamemodeRating = -1
-		thumbsUp1:SetAlpha(_invis)
-		thumbsDown1:SetAlpha(255)
-	end
 
 	thumbsUp2.DoClick = function()
 		PMapVote.MapRating = 1
@@ -1544,12 +1590,14 @@ function initRatingPanel()
 	sendButton:SetPos(0, questionAppend2:GetY() + questionAppend2:GetTall() + 10 + thumbsTall)
 	sendButton:SetSize( getH() * 0.08, getH() * 0.04 )
 	sendButton.DoClick = function()
-		if not (PMapVote.MapRating and PMapVote.GamemodeRating) then return end
+		--if not (PMapVote.MapRating and PMapVote.GamemodeRating) then return end
+		if not PMapVote.MapRating then PMapVote.MapRating = 0 end
+		if not PMapVote.GamemodeRating then PMapVote.GamemodeRating = 0 end
 		ratingPanel:Remove()
 		question:SetText( getLocalization("ratingpanel2") )
 		sendRatingResults(PMapVote.GamemodeRating, PMapVote.MapRating)
 		surface.PlaySound( "hl1/fvox/blip.wav" )
-		notifyServerWide("Player "..LocalPlayer():Nick().." has rated this map!")
+		--notifyServerWide("Player "..LocalPlayer():Nick().." has rated this map!")
 		PMapVote.HasVoted = true
 	end
 
@@ -2146,7 +2194,9 @@ local function openAssignMapsPanel() -------------------------------- Assign Map
 
 
 	local function sendMapFromText(tabName, text)
-		local inputTable = string.Explode("\n", text)
+		local formattedString = string.Replace( text, ",", "\n" )
+		local inputTable = string.Explode("\n", formattedString)
+
 		net.Start("PSY_MapVote_addMapFromText")
 			net.WriteString(tabName)
 			net.WriteTable(inputTable)
@@ -2177,7 +2227,7 @@ local function openAssignMapsPanel() -------------------------------- Assign Map
 		textEntry:SetMultiline(true)
 		textEntry:SetPos(0, 40)
 		textEntry:StretchToParent(5,50,5,27)
-		textEntry:SetPlaceholderText( "Can be prefix e.g.\n ttt_ or map name e.g. ttt_minecraft_b5" )
+		textEntry:SetPlaceholderText( "Can be prefix e.g.\n ttt_,cs_,de_ or map name e.g. ttt_minecraft_b5" )
 
 		local gmCombBox = vgui.Create("DComboBox", frame)
 		gmCombBox:SetSize(textEntry:GetWide(),20)
@@ -2527,7 +2577,8 @@ local function MapVote_CreateGUI()
 			["advertisementText"] = "Display a text in the top right of the mapvote screen",
 			["CooldownBetweenRTVs"] = "Prevent people spamming !rtv and !unrtv by setting a cooldown (in seconds)",
 			["MapSelectionMode"] = "How should the maps for the mapvote be selected if there's not enough space to fit them all?",
-			["UseSteamRatings"] = "Load Map and Gamemode Ratings from steam workshop. If disabled, will use a fresh local file instead"
+			["UseSteamRatings"] = "Load Map and Gamemode Ratings from steam workshop. If disabled, will use a fresh local file instead",
+			["allowRTV"] = "Enable or disable 'Rock The Vote' which allows for starting a mapvote if enough players call !rtv in chat"
 		}
 		
 		local tempval

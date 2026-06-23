@@ -11,6 +11,7 @@ util.AddNetworkString("PSY_MapVoteCountdownSound")
 util.AddNetworkString("PSY_MapVoteRatingResults")
 util.AddNetworkString("PSY_MapVoteSendRatingsTable")
 util.AddNetworkString("PSY_MapVoteSendConfig")
+util.AddNetworkString("PSY_MapVoteSendVersionInfo")
 util.AddNetworkString("PSY_MapVoteSendHierarchy")
 util.AddNetworkString("PSY_MapVoteAddons")
 util.AddNetworkString("PSY_MapVoteCancel2")
@@ -24,6 +25,7 @@ util.AddNetworkString("PSY_MapVoteUpdateReady")
 util.AddNetworkString("PSY_MapVoteUpdateConfirmation")
 util.AddNetworkString("PSY_mapvote_announceStart")
 util.AddNetworkString("PSY_MapVotePlayerLimits")
+util.AddNetworkString( "PSY_mapvote_getGamemodeTimeLimit" )
 
 resource.AddWorkshop( "2428251124" )
 gameevent.Listen("player_connect")
@@ -55,52 +57,6 @@ PMapVote.CountDown = nil
 PMapVote.RatingResults = {}
 PMapVote.Rating_Changed = false
 
--- Sistema de pesos para incentivar variedad de gamemodes
-PMapVote.GamemodeWeights = {}
-
-CreateConVar("mapvote_weights_enabled", "1", {FCVAR_ARCHIVE, FCVAR_NOTIFY}, "Activar/desactivar sistema de pesos de gamemodes (1 = activado, 0 = desactivado)")
-
--- Función para leer los pesos de gamemodes desde archivo
-local function readGamemodeWeights()
-	if file.Exists("mapvote/gamemode_weights.json", "DATA") then
-		return util.JSONToTable(file.Read("mapvote/gamemode_weights.json", "DATA"))
-	end
-	return {}
-end
-
--- Función para escribir los pesos de gamemodes a archivo
-local function writeGamemodeWeights(weights)
-	file.Write("mapvote/gamemode_weights.json", util.TableToJSON(weights))
-end
-
--- Función para obtener el peso de un gamemode (en porcentaje, 100 = sin penalización)
-local function getGamemodeWeight(gamemode)
-	PMapVote.GamemodeWeights = readGamemodeWeights()
-	return PMapVote.GamemodeWeights[gamemode] or 100
-end
-
--- Función para actualizar pesos después de una votación
-local function updateGamemodeWeights(playedGamemode)
-	if GetConVar("mapvote_weights_enabled"):GetInt() == 0 then return end
-	PMapVote.GamemodeWeights = readGamemodeWeights()
-	
-	-- Penalizar el gamemode jugado (-10%)
-	local currentWeight = PMapVote.GamemodeWeights[playedGamemode] or 100
-	PMapVote.GamemodeWeights[playedGamemode] = math.max(0, currentWeight - 10)
-	
-	-- Recuperar todos los demás gamemodes (+10%, máximo 100)
-	for gamemode, weight in pairs(PMapVote.GamemodeWeights) do
-		if gamemode ~= playedGamemode then
-			PMapVote.GamemodeWeights[gamemode] = math.min(100, weight + 10)
-		end
-	end
-	
-	-- Guardar los pesos actualizados
-	writeGamemodeWeights(PMapVote.GamemodeWeights)
-	
-	print("[MapVote] Peso actualizado para "..playedGamemode..": "..PMapVote.GamemodeWeights[playedGamemode].."%")
-end
-
 function CalculateWilsonScore(up, down)
 	local n = up + down
 	if n == 0 then return 0 end
@@ -116,27 +72,31 @@ end
 
 local function getMapPreviewHierarchy()
 	local xtable = util.JSONToTable(file.Read("mapvote/mappreviewhierarchy.json", "DATA"))
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Reading file mappreviewhierarchy.json") PrintTable(xtable) end
 	return xtable
 end
 
 local function readLocalRatingsFile()
-	local xTable = {}
+	local xtable = {}
 	if file.Exists( "mapvote/local_ratings.json", "DATA" ) then
-		xTable = util.JSONToTable(file.Read("mapvote/local_ratings.json", "DATA"))
+		xtable = util.JSONToTable(file.Read("mapvote/local_ratings.json", "DATA"))
 	end
-	return xTable
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Reading file local_ratings.json") PrintTable(xtable) end
+	return xtable
 end
 
 local function readSteamRatingsFile()
-	local xTable = {}
+	local xtable = {}
 	if file.Exists( "mapvote/steam_ratings.json", "DATA" ) then
-		xTable = util.JSONToTable(file.Read("mapvote/steam_ratings.json", "DATA"))
+		xtable = util.JSONToTable(file.Read("mapvote/steam_ratings.json", "DATA"))
 	end
-	return xTable
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Reading file steam_ratings.json") PrintTable(xtable) end
+	return xtable
 end
 
 local function readStatisticsFile()
 	local xtable = util.JSONToTable(file.Read("mapvote/statistics.json", "DATA"))
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Reading file statistics.json") PrintTable(xtable) end
 	return xtable
 end
 
@@ -281,14 +241,28 @@ local function notifyPlayers(msg)
 	end)
 end
 
-local function sendConfig(xTable, target)
+local function sendConfig(target)
+	local _table = PMapVote.Config
 	if target == nil then
 		net.Start("PSY_MapVoteSendConfig")
-			net.WriteTable(xTable)
+			net.WriteTable(_table)
 		net.Broadcast()
 	else
 		net.Start("PSY_MapVoteSendConfig")
-			net.WriteTable(xTable)
+			net.WriteTable(_table)
+		net.Send(target)
+	end
+end
+
+local function sendVersion(target)
+	local _version = tostring(PMapVote.MetaData["version"])
+	if target == nil then
+		net.Start("PSY_MapVoteSendVersionInfo")
+			net.WriteString(_version)
+		net.Broadcast()
+	else
+		net.Start("PSY_MapVoteSendVersionInfo")
+			net.WriteString(_version)
 		net.Send(target)
 	end
 end
@@ -401,7 +375,7 @@ local function detectInstalledGamemodes()
 		PMapVote.VotedGamemode=PMapVote.Gamemodes[1] 
 		return #PMapVote.Gamemodes
 	end
-	
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Detecting installed Gamemodes") PrintTable(PMapVote.Gamemodes) end
 end
 
 local function findMaps()
@@ -431,6 +405,7 @@ local function findMaps()
 		-- 	end 
 		-- end 
 	end
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Finding Prefix for Gamemode") PrintTable(PMapVote.GamemodePrefixes) end
 end
 
 local function getVotedGamemodeTitle()
@@ -483,35 +458,36 @@ local function receiveBlacklist()
 		table.Add( PMapVote.Blacklist, xCSSMaps )
 	end
 
-	
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Reading Map Blacklist from ULXs ulx/gamemodes/" .. PMapVote.VotedGamemodeTitle .. "/votemaps.txt") PrintTable(PMapVote.Blacklist) end
 end
 
 local function addFinalMaps()
 	for k, map in RandomPairs(allMaps) do
-		if(PMapVote.Config.MapCooldown and table.HasValue(PMapVote.recentMaps, map)) then continue end
+		if ( (PMapVote.Config.MapCooldown and table.HasValue(PMapVote.recentMaps, map)) or table.HasValue(PMapVote.Vote_Maps, map) ) then continue end
 		for k, v in pairs(PMapVote.GamemodePrefixes) do
 			if ConVarExists( "ulx_votemapmapmode" ) and GetConVar("ulx_votemapmapmode"):GetInt() == 0 then
 				if ( string.find(map, "^"..v) and table.HasValue( PMapVote.Blacklist, map) ) or v=="*" then --only add map when in PMapVote.Blacklist
 					PMapVote.Vote_Maps[#PMapVote.Vote_Maps + 1] = map
-					amt = amt + 1
 					break
 				end
 			else
 				if ( string.find(map, "^"..v) and not table.HasValue( PMapVote.Blacklist, map ) ) or v=="*" then --only add map when not in PMapVote.Blacklist
 					PMapVote.Vote_Maps[#PMapVote.Vote_Maps + 1] = map
-					amt = amt + 1
 					break
 				end
 			end
 		end
 
 	end
-	for i=1, #PMapVote.GamemodePrefixes do
-		if(PMapVote.Config.MapCooldown and table.HasValue(PMapVote.recentMaps, PMapVote.GamemodePrefixes[i])) then continue end
+
+	for i=1, #PMapVote.GamemodePrefixes do --add maps that are in the gamemode's prefixes
+		if ( (PMapVote.Config.MapCooldown and table.HasValue(PMapVote.recentMaps, PMapVote.GamemodePrefixes[i])) or table.HasValue(PMapVote.Vote_Maps, map) ) then continue end
 		if table.HasValue( allMaps, PMapVote.GamemodePrefixes[i] ) and not table.HasValue( PMapVote.Vote_Maps, PMapVote.GamemodePrefixes[i] ) then
-			PMapVote.Vote_Maps[#PMapVote.Vote_Maps+1]=PMapVote.GamemodePrefixes[i] 
+			PMapVote.Vote_Maps[#PMapVote.Vote_Maps+1]=PMapVote.GamemodePrefixes[i]
 		end
 	end
+
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Adding final maps for mapvote") PrintTable(PMapVote.Vote_Maps) end
 end
 
 local function checkWithPlayerLimits()
@@ -521,7 +497,7 @@ local function checkWithPlayerLimits()
 			local _map = PMapVote.Vote_Maps[i]
 			local _gamemode = PMapVote.VotedGamemode
 			if PMapVote.MapSizes[_map] and PMapVote.MapSizes[_map][_gamemode] and PMapVote.MapSizes[_map][_gamemode].sizeMin <= _playerCount and PMapVote.MapSizes[_map][_gamemode].sizeMax >= _playerCount then
-				print("Excluded Map ".._map.." from Mapvote due to Player Limit")
+				if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Excluded Map ".._map.." from Mapvote due to Player Limit") end
 				table.remove(PMapVote.Vote_Maps, i)
 			end
 		end
@@ -556,7 +532,7 @@ local function checkMapLimitExceeded()
 			end
 		end
 	elseif (#PMapVote.Vote_Maps>limit) then
-		print("[Perfect MapVote] Map Limit exceeded. Applying Map Selection Logic")
+		if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Map Limit exceeded. Applying Map Selection Logic") end
 		xMapSelectionMode = PMapVote.Config.MapSelectionMode
 		if xMapSelectionMode == "Random" then
 			while #PMapVote.Vote_Maps>limit do 
@@ -621,11 +597,7 @@ end
 
 local function addReplayMapButton()
 	--apparently some gamemodes stop working when extending the current map so let's do a PMapVote.Blacklist
-	local blackListedGamemodes = 
-	{
-		"zombiesurvival",
-		"screenhack"
-	}
+	local blackListedGamemodes = PMapVote.extendGamemodeBlacklist
 
 	if (table.HasValue(blackListedGamemodes, engine.ActiveGamemode())) then
 		table.insert(PMapVote.Vote_Maps, 1, "REPLAY MAP AND GM") 
@@ -749,7 +721,6 @@ local function prepareMapVote()
 	print("[MapVote] Starting Mapvote...")
 	is_expression = false
     PMapVote.Vote_Maps = {}
-    amt = 0
 	
 	PMapVote.GamemodePrefixes = {}
 	findMaps()--finds suitable maps depending on stored map prefixes for chosen gamemode
@@ -776,7 +747,6 @@ local function prepareMapVote()
 		return
 	elseif #PMapVote.Vote_Maps<1 then 
 		printErrorMessage()
-		
 		closeClientPanel()
 		PMapVote.GamemodeVoteCompleted = false
 		PMapVote.Cancel()
@@ -805,8 +775,7 @@ local function announceMapVote()
 end
 
 function PMapVote.Start(xlength, xcurrent, xlimit, xprefix, override)
-	
-
+	if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Starting MapVote with config") PrintTable(PMapVote.Config) end
 	if LockedTime then
 		if CurTime() < LockedTime then 
 			timer.Simple(0.1, function()
@@ -837,13 +806,14 @@ function PMapVote.Start(xlength, xcurrent, xlimit, xprefix, override)
 		else
 			PMapVote.Config = {}
 		end
+
 		if PMapVote.Config==nil then 
 			notifyPlayers("[MapVote] ERROR. Mapvote Config File contains a typo!") 
 			closeClientPanel()
 			PMapVote.Cancel() 
 			return 
 		end
-
+		
 		if xlength == 998 then xlength = nil end
 		if (xlength ~= nil) then length2 = xlength else length2 = PMapVote.Config.GamemodeTimeLimit end
 		if (PMapVote.Config.MapLimit ~= nil) then limit = PMapVote.Config.MapLimit else limit = 24 end
@@ -863,7 +833,8 @@ function PMapVote.Start(xlength, xcurrent, xlimit, xprefix, override)
 			PMapVote.VotedGamemode = engine.ActiveGamemode()
 		end
 		sendAddons()
-		sendConfig(PMapVote.Config)
+		sendConfig()
+		sendVersion()
 		sendWSID(PMapVote.AddonWSID)
 		sendMapPreviewHierarchy()
 		
@@ -920,7 +891,8 @@ function InitMapVote()
 				load_queue[ ply ] = nil
 				
 				sendAddons(ply)
-				sendConfig(PMapVote.Config, ply)
+				sendConfig(ply)
+				sendVersion(ply)
 				sendWSID(PMapVote.AddonWSID, ply)
 				sendMapPreviewHierarchy(ply)
 				sendRatingsTable(ply)
@@ -960,31 +932,6 @@ function InitMapVote()
 			--Most Votes wins, Least Votes wins, Random from all Voted, Weighted by Amount of Votes
 			local xmode = PMapVote.Config.voteWinnerMode
 			if table.Count(xmap_results) == 0 then return math.random(1,#PMapVote.Vote_Maps) end
-			
-			-- Aplicar pesos de gamemode si estamos en votación de gamemode
-			if not PMapVote.GamemodeVoteCompleted and GetConVar("mapvote_weights_enabled"):GetInt() != 0 then
-				local weighted_results = {}
-				for map_id, votes in pairs(xmap_results) do
-					local gamemode = PMapVote.Vote_Maps[map_id]
-					if gamemode and gamemode ~= "REPLAY MAP AND GM" and gamemode ~= "EXTEND CURRENT MAP" and gamemode ~= "RANDOM" then
-						local weight = getGamemodeWeight(gamemode) / 100
-						-- Si el peso es 0, el modo no puede ganar
-						if weight > 0 then
-							weighted_results[map_id] = votes * weight
-						end
-					else
-						-- Opciones especiales no tienen penalización
-						weighted_results[map_id] = votes
-					end
-				end
-				-- Fallback: si todos los gamemodes con votos tienen peso 0, usar votos sin ponderar
-				if not table.IsEmpty(weighted_results) then
-					xmap_results = weighted_results
-				else
-					print("[MapVote] Todos los gamemodes votados tienen peso 0, usando votos sin ponderar como fallback")
-				end
-			end
-			
 			if xmode == "Most Votes wins" then
 				return table.GetWinningKey(xmap_results)
 			elseif xmode == "Least Votes wins" then
@@ -1038,11 +985,30 @@ function InitMapVote()
 				RTV2.resetVotes()
 						
 				if timer.Exists("GamemodeTimeLimitTimer") then PMapVote.StartGamemodeTimer() end
-				notifyPlayers("Current Gamemode and Map extended")
+				notifyPlayers("[PMapVote] Current Gamemode and Map extended.")
+
 				if engine.ActiveGamemode() == "terrortown" then
-					SetGlobalInt("ttt_rounds_left", GetConVar("ttt_round_limit"):GetInt() )
-					SetGlobalInt("ttt_time_limit_minutes", GetConVar("ttt_time_limit_minutes"):GetInt())
-					timer.Start("end2prep")
+					notifyPlayers("[PMapVote] Fast forwarding time until round start...")
+					local prev_timescale = game.GetTimeScale() --no way to accelerate TTT2 endround timer so accelerate time itself in accordance to thermodynamic laws in non-euclidian spaces wooosh
+					game.SetTimeScale( 5 )
+					timer.Simple(GetConVar("ttt_posttime_seconds"):GetInt()+1, function() game.SetTimeScale(prev_timescale) end)
+
+					if PMapVote.GamemodeTitle == "Trouble in Terrorist Town" then
+						SetGlobalInt("ttt_rounds_left", GetConVar("mapvote_terrortown_maxrounds"):GetInt() + 1 )
+						SetGlobalFloat("ttt_round_end", (GetConVar("ttt_posttime_seconds"):GetInt()) + CurTime())
+
+						SetGlobalInt("ttt_time_limit_minutes", (GetGlobalInt("ttt_rounds_left") - 1) * 12)
+						GetConVar("ttt_time_limit_minutes"):SetString((GetGlobalInt("ttt_rounds_left") - 1) * 12)
+
+						-- print("NEW TIME LIMIT IS "..GetGlobalInt("ttt_time_limit_minutes"))
+						timer.Start("end2prep")
+					elseif PMapVote.GamemodeTitle == "Trouble in Terrorist Town 2" then
+						gameloop.SetPhaseEnd( CurTime() + GetConVar("ttt_posttime_seconds"):GetInt()+1 )
+						gameloop.StopTimers()
+						gameloop.Reset()
+						gameloop.SetRoundsLeft( gameloop.GetRoundsLeft() - 1 )
+					end
+					
 				end
 				return
 			end)
@@ -1059,21 +1025,10 @@ function InitMapVote()
 					PMapVote.Change(PMapVote.VotedGamemode,map,"[MapVote] Changing Gamemode and Map")
 				else
 					PMapVote.VotedGamemode=map
-					
-					-- Actualizar pesos si es un gamemode válido
-					if map ~= "REPLAY MAP AND GM" and map ~= "EXTEND CURRENT MAP" and map ~= "RANDOM" then
-						updateGamemodeWeights(map)
-					end
-					
 					PMapVote.GamemodeVoteCompleted=true 
 					inprogress = false
 					PMapVote.Start(nil, nil, nil, nil)
 				end
-			end)
-		elseif map == "EXTEND CURRENT MAP" then
-			timer.Simple(4, function()
-				PMapVote.Allow = true
-				PMapVote.Cancel()
 			end)
         elseif PMapVote.GamemodeVoteCompleted then --changes gamemode and map after mapvote if "RANDOM" and "REPLAY" didn't get chosen
 			timer.Simple(4, function()
@@ -1085,12 +1040,6 @@ function InitMapVote()
 			timer.Simple(4, function() --end gamemode voting
 				PMapVote.GamemodeVoteCompleted=true 
 				PMapVote.VotedGamemode=map
-				
-				-- Actualizar pesos del gamemode elegido
-				if map ~= "REPLAY MAP AND GM" and map ~= "EXTEND CURRENT MAP" and map ~= "RANDOM" then
-					updateGamemodeWeights(map)
-				end
-				
 				inprogress = false
 				PMapVote.Start() --start voting for map
 			end)
@@ -1128,7 +1077,6 @@ end
 function closeClientPanel()
 	net.Start("PSY_MapVoteCancel")
 	net.Broadcast()
-	SetGlobalBool( "mapvote_comptest", false )
 	inprogress = false
 end
 
@@ -1156,6 +1104,15 @@ end
 
 function PMapVote.Change(xgamemode,map,msg) --initiate gamemode/map change
 	PMapVote.Statistics(xgamemode,map)
+
+	http.Post("http://katzenpalast.myfritz.link:3000/gmod-send_playcount", {_password = "katze", _gamemode = xgamemode, _map = map},
+		function( body, length, headers, code )
+			return
+		end,
+		function()
+		end
+	)
+
 	if PMapVote.Config.GamemodesAndMapsHaveRatings then
 		writeRatingResultsToFile()
 	end
@@ -1251,32 +1208,49 @@ local function uncompressString(xString)
 end
 
 local function saveRatingResults(xrating1,xrating2)
-	local _table = {PMapVote.CurGamemode, PMapVote.CurMap}
+	
 
 	if table.IsEmpty(PMapVote.RatingResults) then
 		PMapVote.RatingResults = readLocalRatingsFile()
 	end
 
-	local _upInc = 0
-	local _downInc = 0
+	-- local _table = {PMapVote.CurGamemode, PMapVote.CurMap}
+	-- for k, v in ipairs(_table) do
+	-- 	if not PMapVote.RatingResults[v] then
+	-- 		PMapVote.RatingResults[v] = {["total"] = 0, ["upvotes"] = 0, ["downvotes"] = 0}
+	-- 	end
+	-- 	PMapVote.RatingResults[v].total = PMapVote.RatingResults[v].total + 1
+	-- 	PMapVote.RatingResults[v].upvotes = PMapVote.RatingResults[v].upvotes + _upInc
+	-- 	PMapVote.RatingResults[v].downvotes = PMapVote.RatingResults[v].downvotes + _downInc
+	-- 	PMapVote.RatingResults[v].score = CalculateWilsonScore(PMapVote.RatingResults[v].upvotes, PMapVote.RatingResults[v].downvotes)
+	-- end
+	local ratingVal = xrating1
+	local _item = PMapVote.CurGamemode
+	for i=1, 2, 1 do
+		local _upInc = 0
+		local _downInc = 0
+		
+		if ratingVal != 0 then
+			
+			if not PMapVote.RatingResults[_item] then
+				PMapVote.RatingResults[_item] = {["total"] = 0, ["upvotes"] = 0, ["downvotes"] = 0}
+			end
 
-	if xrating1 == 1 then 
-		_upInc = 1
-	elseif xrating1 == -1 then 
-		_downInc = 1
-	end
+			if ratingVal == 1 then 
+				_upInc = 1
+			elseif ratingVal == -1 then 
+				_downInc = 1
+			end
 
-	for k, v in ipairs(_table) do
-		if not PMapVote.RatingResults[v] then
-			PMapVote.RatingResults[v] = {["total"] = 0, ["upvotes"] = 0, ["downvotes"] = 0}
+			PMapVote.RatingResults[_item].total = PMapVote.RatingResults[_item].total + 1
+			PMapVote.RatingResults[_item].upvotes = PMapVote.RatingResults[_item].upvotes + _upInc
+			PMapVote.RatingResults[_item].downvotes = PMapVote.RatingResults[_item].downvotes + _downInc
+			PMapVote.RatingResults[_item].score = CalculateWilsonScore(PMapVote.RatingResults[_item].upvotes, PMapVote.RatingResults[_item].downvotes)
+			if not PMapVote.Rating_Changed then PMapVote.Rating_Changed = true end
 		end
-		PMapVote.RatingResults[v].total = PMapVote.RatingResults[v].total + 1
-		PMapVote.RatingResults[v].upvotes = PMapVote.RatingResults[v].upvotes + _upInc
-		PMapVote.RatingResults[v].downvotes = PMapVote.RatingResults[v].downvotes + _downInc
-		PMapVote.RatingResults[v].score = CalculateWilsonScore(PMapVote.RatingResults[v].upvotes, PMapVote.RatingResults[v].downvotes)
+		ratingVal = xrating2
+		_item = PMapVote.CurMap
 	end
-
-	if not PMapVote.Rating_Changed then PMapVote.Rating_Changed = true end
 end
 
 net.Receive("PSY_MapVoteRatingResults", function()

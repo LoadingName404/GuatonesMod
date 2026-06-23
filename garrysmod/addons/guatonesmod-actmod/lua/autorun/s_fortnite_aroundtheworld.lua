@@ -79,7 +79,7 @@ local function RebuildPointCache(data,pPos,gcvN)
 	end
 	local queue,batch,cursor = data.rebuildQueue,data.rebuildBatch,data.rebuildCursor
 	local limit = math.min(cursor + MAX_TRACES_PER_TICK - 1, #queue)
-	local afilter = function(ent) return not ent:IsPlayer() and not (ent == data.ent and ent:GetOwner() ~= data.ent) end
+	local afilter = function(ent) if not IsValid(ent) then return false end return not ent:IsPlayer() and not (ent == data.ent and ent:GetOwner() ~= data.ent) end
 	for i = cursor, limit do
 		local e = queue[i]
 		local fx,fy = e.fx,e.fy

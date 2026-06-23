@@ -1,6 +1,8 @@
 PMapVote = {}
 PMapVote.Config = {}
 local allmaps = file.Find("maps/*.bsp", "GAME")
+if not ConVarExists("mapvote_debug") then CreateConVar( "mapvote_debug", "0", {FCVAR_ARCHIVE,FCVAR_USERINFO}, "Activate Debug Mode to receive Table Contents" ) end
+
 
 function PMapVote.HasExtraVotePower(ply)
     if ply:IsAdmin() and PMapVote.Config["AdminsHaveMoreVotePower"] == true then
@@ -34,7 +36,7 @@ if SERVER then
 		lastMapPlayerLimitSynchronization = 2000000,
 		lastRatingSynchronization = 2000000,
 		lastWSIDSynchronization = 2000000,
-		version = 2.4
+		version = 2.5
 	}
 
 	PMapVote.DefaultConfig = {
@@ -66,7 +68,8 @@ if SERVER then
 		RTVMinimumPlayersRequired = 3,
 		voteWinnerMode = "Most Votes wins",
 		MapSelectionMode = "Random",
-		UseSteamRatings = true
+		UseSteamRatings = true,
+		allowRTV = true
 	}
 
 	if not file.Exists( "mapvote/metadata.json", "DATA" ) then
@@ -79,6 +82,7 @@ if SERVER then
 		PMapVote.Config = PMapVote.DefaultConfig
 	else
 		PMapVote.Config = util.JSONToTable( file.Read( "mapvote/config.txt", "DATA" ) )
+		if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Reading MapVote Config File") PrintTable(PMapVote.Config) end
 	end
 	
 
@@ -198,7 +202,7 @@ if SERVER then
 
 	local gamemodesdefault = {
 		["sandbox"] = {"gm_"},
-		["terrortown"] = {"ttt_"}
+		["terrortown"] = {"ttt_,de_,cs_"}
 	}
 
 	local MapVoteGamemodesDesc = {
@@ -266,29 +270,6 @@ if SERVER then
 		["melonracer"] = "Players: 2 - 12\nRecommended Players: 5\nA racing gamemode with Melons"
 	}
 
-	-- local CSSMapsDefault = {
-	-- 	"cs_assault",
-	-- 	"cs_compound",
-	-- 	"cs_havana",
-	-- 	"cs_italy",
-	-- 	"cs_meridian",
-	-- 	"cs_militia",
-	-- 	"cs_office",
-	-- 	"cs_office_unlimited_oc",
-	-- 	"de_aztec",
-	-- 	"de_cbble",
-	-- 	"de_chateau",
-	-- 	"de_dust",
-	-- 	"de_dust2",
-	-- 	"de_inferno",
-	-- 	"de_nuke",
-	-- 	"de_piranesi",
-	-- 	"de_port",
-	-- 	"de_prodigy",
-	-- 	"de_tides",
-	-- 	"de_train"
-	-- }
-
 	local mapPreviewHierarchy = {
 		{["directory"] = "maps/thumb/",["path"] = "GAME"},
 		{["directory"] = "maps/",["path"] = "GAME"},
@@ -334,6 +315,7 @@ if SERVER then
 			file.Write("mapvote/local_ratings.json", _table)
 			file.Delete("mapvote/ratingresults.json")
 		end
+		
 		if file.Exists("mapvote/local_ratings.json", "DATA") then
 			local function CalculateWilsonScore(up, down)
 				local n = up + down
@@ -444,6 +426,30 @@ if SERVER then
 			local _fileContent = file.Read("mapvote/playercountdependinggamemodes.json", "DATA")
 			file.Write( "mapvote/gamemodeplayerlimits.json", _fileContent )
 			file.Delete( "mapvote/playercountdependinggamemodes.json" )
+		end
+		if file.Exists("mapvote/gamemodes.json", "DATA") then
+			local xfile = util.JSONToTable(file.Read("mapvote/gamemodes.json", "DATA"))
+			if xfile and not table.IsEmpty(xfile) then 
+				local changed = false
+				for k, v in pairs(xfile) do
+					for x, y in ipairs(v) do
+						local lostPrefixes = {}
+						if string.find(y, ",") then
+							lostPrefixes = string.Explode(",", y)
+							xfile[k][x] = table.remove(lostPrefixes, 1)
+							for a, b in pairs(lostPrefixes) do
+								if not table.HasValue(xfile[k], b) then 
+									table.insert(xfile[k], b)
+								end
+							end
+							changed = true
+						end
+					end
+				end
+				if changed then
+					file.Write("mapvote/gamemodes.json", util.TableToJSON(xfile))
+				end
+			end
 		end
 	end
 
@@ -610,12 +616,13 @@ if SERVER then
 		else
 			PMapVote.recentMaps = {}
 		end
-
+		if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Reading recent maps file") PrintTable(PMapVote.recentMaps) end
 		if file.Exists( "mapvote/recentgamemodes.json", "DATA" ) then
 			PMapVote.recentGamemodes = util.JSONToTable(file.Read("mapvote/recentgamemodes.json", "DATA"))
 		else
 			PMapVote.recentGamemodes = {}
 		end
+		if GetConVar("mapvote_debug"):GetBool() then print("[MapVote_debug] Reading recent gamemodes file") PrintTable(PMapVote.recentGamemodes) end
 	end
 
 	local function provideMissingWSIDForServer()
@@ -762,29 +769,6 @@ if SERVER then
 		if changed then
 			file.Write( "mapvote/metadata.json", util.TableToJSON(PMapVote.MetaData) )
 		end
-
-		hook.Add("PlayerConnect", "MapVote_updateAddonVersion", function()
-			hook.Remove("PlayerConnect", "MapVote_updateAddonVersion")
-			http.Post( "http://katzenpalast.myfritz.link:3000/gmod-getversion", {_password = "katze"},
-				function( body, length, headers, code )
-					if not code == "200" then return end
-					if PMapVote.MetaData.version < tonumber(body) then
-						hook.Add("PlayerConnect", "MapVote_announceOutdated", function()
-							for k,v in ipairs(player.GetHumans()) do
-								if v:IsAdmin() then
-									v:ChatPrint("[Perfect MapVote] Addon version outdated. ["..PMapVote.MetaData.version.." > "..tonumber(body).."] Restart your server to receive the latest version")
-									hook.Remove("PlayerConnect", "MapVote_announceOutdated")
-									break
-								end
-							end
-						end)
-					end
-					print("[Perfect MapVote] MapVote version checker successful.")
-					PMapVote.MetaData.lastWSIDSynchronization = timeStamp
-					file.Write("mapvote/metadata.json", util.TableToJSON(PMapVote.MetaData))
-				end
-			)
-		end)
 	end
 
 	local function createGamemodeDesc()
@@ -1195,67 +1179,6 @@ if SERVER then
 			mapvote_genGamemodeNameList(ply)
 		end)
 		table.insert(PMapVote.ConCommands, {["command"] = "mapvote_genGamemodeNameList", ["desc"] = "Save a List of matching Gamemode Names and Gamemode Titles to data/mapvote"})
-		
-		-- Comandos para sistema de pesos de gamemodes
-		concommand.Add("mapvote_showWeights", function( ply, cmd, args )
-			if ply and not ply:IsAdmin() then return end
-			
-			local weights = {}
-			if file.Exists("mapvote/gamemode_weights.json", "DATA") then
-				weights = util.JSONToTable(file.Read("mapvote/gamemode_weights.json", "DATA"))
-			end
-			
-			if table.IsEmpty(weights) then
-				if ply then
-					ply:ChatPrint("[MapVote] No hay pesos registrados aún. Se crearán automáticamente después de la primera votación.")
-				else
-					print("[MapVote] No hay pesos registrados aún.")
-				end
-				return
-			end
-			
-			if ply then
-				ply:ChatPrint("========== Pesos de Gamemodes ==========")
-			else
-				print("========== Pesos de Gamemodes ==========")
-			end
-			
-			for gamemode, weight in SortedPairsByValue(weights, true) do
-				local msg = string.format("%s: %d%% (%s)", gamemode, weight, 
-					weight == 100 and "Sin penalización" or 
-					weight == 0 and "BLOQUEADO" or 
-					string.format("Penalizado %d%%", 100 - weight))
-				
-				if ply then
-					ply:ChatPrint(msg)
-				else
-					print(msg)
-				end
-			end
-		end)
-		table.insert(PMapVote.ConCommands, {["command"] = "mapvote_showWeights", ["desc"] = "Muestra los pesos actuales de los gamemodes"})
-		
-		concommand.Add("mapvote_resetWeights", function( ply, cmd, args )
-			if ply and not ply:IsSuperAdmin() then return end
-			
-			if file.Exists("mapvote/gamemode_weights.json", "DATA") then
-				file.Delete("mapvote/gamemode_weights.json")
-				local msg = "[MapVote] Todos los pesos de gamemodes han sido reseteados a 100%"
-				if ply then
-					ply:ChatPrint(msg)
-				else
-					print(msg)
-				end
-			else
-				local msg = "[MapVote] No había archivo de pesos para resetear."
-				if ply then
-					ply:ChatPrint(msg)
-				else
-					print(msg)
-				end
-			end
-		end)
-		table.insert(PMapVote.ConCommands, {["command"] = "mapvote_resetWeights", ["desc"] = "Resetea todos los pesos de gamemodes a 100% (Solo SuperAdmin)"})
 		
 		
 		
