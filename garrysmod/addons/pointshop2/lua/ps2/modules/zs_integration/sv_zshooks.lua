@@ -49,7 +49,7 @@ hook.Add( "HumanKilledZombie", "PS2_HumanKillZombie", function( victim, attacker
 				attacker:PS2_AddStandardPoints( S("Kills.HumanKillsHeadcrab"), "Killed a Headcrab" )
 			elseif victim:GetZombieClassTable().Boss and S("Kills.HumanKillsBoss") then					//Only checks for Bosses
 				attacker:PS2_AddStandardPoints( S("Kills.HumanKillsBoss"), "Killed a Boss" )
-			elseif victim:GetZombieClassTable().Name == "Crow" and S("HumanKillsCrow") then				//Use this structure to add more custom zombie class checks
+			elseif victim:GetZombieClassTable().Name == "Crow" and S("Kills.HumanKillsCrow") then				//Use this structure to add more custom zombie class checks
 				attacker:PS2_AddStandardPoints( S("Kills.HumanKillsCrow"), "Killed a Crow" )
 			elseif S("Kills.HumanKillsZombie") then														//Everything else
 				attacker:PS2_AddStandardPoints( S("Kills.HumanKillsZombie"), "Killed a Zombie" )	

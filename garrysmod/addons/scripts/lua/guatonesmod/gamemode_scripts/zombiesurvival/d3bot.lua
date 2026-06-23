@@ -1,5 +1,3 @@
-if engine.ActiveGamemode() != "zombiesurvival" then return end
-
 AddCSLuaFile()
 
 include("d3bot/azlib.lua")("D3bot", {

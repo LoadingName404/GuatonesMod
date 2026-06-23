@@ -115,7 +115,7 @@ function ENT:Use(activator, caller)
 		self.Viewers[activator] = true
 
 		hook.Add("SetupPlayerVisibility", self, function(tv)
-			if not tv.Viewers[activator] or not activator.Camera:IsValid() then return end
+			if not IsValid(activator) or not tv.Viewers[activator] or not IsValid(activator.Camera) then return end
 
 			AddOriginToPVS(activator.Camera:WorldSpaceCenter())
 		end)

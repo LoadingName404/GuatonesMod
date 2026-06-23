@@ -1,16 +1,5 @@
 if SERVER then return end
 
-local EXCLUDED_GAMEMODES = {
-    terrortown  = true,
-    thehidden   = true,
-    murder      = true,
-    prop_hunt   = true,
-    driveandseek = true,
-	hlrally 	= true,
-}
-
-if EXCLUDED_GAMEMODES[engine.ActiveGamemode()] then return end
-
 local canSpec = CreateConVar("proximity_deadtalk", 0, { FCVAR_ARCHIVE,FCVAR_REPLICATED }, "Can dead people talk? Huh?", 0, 1)
 local proximityEnabled = CreateConVar("proximity_enabled", 1, { FCVAR_ARCHIVE,FCVAR_REPLICATED }, "Switches between global and proximity voice chat.", 0, 1)
 local maxDistance = CreateConVar("proximity_radius", 3000, { FCVAR_ARCHIVE,FCVAR_REPLICATED }, "Radius, in which players can hear each other.")

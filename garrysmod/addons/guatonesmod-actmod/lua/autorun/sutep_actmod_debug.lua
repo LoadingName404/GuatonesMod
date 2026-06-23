@@ -1,141 +1,15 @@
 -- sutep_actmod_debug.lua
 -- Modo debug para diagnosticar problemas con emotes externos del ActMod.
--- Poner DEBUG_ACTMOD = false para desactivar todos los prints de debug.
-local DEBUG_ACTMOD = true
+-- Poner DEBUG_ACTMOD = false para desactivar todos los prints de debug
+-- (incluyendo los reportes de progreso del fix en sutep_actmod_fix.lua).
+local DEBUG_ACTMOD = false
 
--- FIX: Registrar network strings faltantes tempranamente.
--- am_sys_1_sv.lua las registra ~4s despues del arranque (tras SetChfg),
--- pero el cliente puede llamar net.Start antes de eso. Este archivo carga
--- en el arranque del servidor, antes de que conecte cualquier jugador.
-if SERVER then
-    util.AddNetworkString("A_AM.ActMod.SvToCl_Tab")
-    util.AddNetworkString("A_AM.ActMod.ClToSv_Tab")
-    util.AddNetworkString("GuatonesActMod.AmAnimcFiles")
-    if DEBUG_ACTMOD then
-        print("[DebugActMod] Network strings registradas al arrancar")
+if DEBUG_ACTMOD then
+    -- Hook que sutep_actmod_fix.lua usa para reportar su progreso sin
+    -- depender de este archivo ni imprimir nada cuando el debug esta off.
+    function GuatonesActModDebugLog(msg)
+        print("[DebugActMod] " .. msg)
     end
-end
-
--- FIX: GFilszFld bloquea la carga de custom acts en la segunda llamada a aLoadAllTablAS.
--- El DRM de ActMod setea GFilszFld=29350 antes de llamar aLoadAllTablAS(true), y dentro
--- de AA_JetAllAddTabCAct el guard "if ata and not GFilszFld" falla → custom acts no cargan.
--- Aplica en servidor Y cliente (ambos corren el loader de ActMod con el mismo guard).
-local function installALoadAllTablASFix(side)
-    if not A_AM or not A_AM.ActMod or not A_AM.ActMod.aLoadAllTablAS then
-        return false
-    end
-    if A_AM.ActMod._GFix_Installed then return true end
-    A_AM.ActMod._GFix_Installed = true
-    local origLAT = A_AM.ActMod.aLoadAllTablAS
-    function A_AM.ActMod:aLoadAllTablAS(itsChk)
-        local savedFld = A_AM.ActMod.GFilszFld
-        A_AM.ActMod.GFilszFld = nil
-        origLAT(self, itsChk)
-        A_AM.ActMod.GFilszFld = savedFld
-    end
-    if DEBUG_ACTMOD then
-        print("[DebugActMod] Fix activo: aLoadAllTablAS override instalado (" .. side .. ")")
-    end
-    return true
-end
-
-if SERVER then
-    -- En servidor: 5s despues del arranque.
-    timer.Create("DebugActMod_FixCustomActs", 5, 1, function()
-        installALoadAllTablASFix("sv")
-    end)
-
-    -- FIX CLIENTE: recopilar todos los archivos de am_animc a los 13s (despues
-    -- de que commission hub haya cargado) y enviarlos a los clientes.
-    -- En el cliente, file.Find("actmod/am_animc/*.lua","LUA") devuelve vacio
-    -- porque los archivos llegan via AddCSLuaFile (no estan en el addon dir).
-    -- El cliente parchea file.Find para inyectar esta lista y que ActMod los encuentre.
-    local amAnimcFileList = nil
-
-    local function sendAmAnimcFiles(pl)
-        if not amAnimcFileList then return end
-        net.Start("GuatonesActMod.AmAnimcFiles")
-        net.WriteUInt(#amAnimcFileList, 8)
-        for _, fname in ipairs(amAnimcFileList) do
-            net.WriteString(fname)
-        end
-        net.Send(pl)
-    end
-
-    timer.Create("GuatonesActMod_CollectAmAnimcFiles", 13, 1, function()
-        amAnimcFileList = file.Find("actmod/am_animc/*.lua", "LUA") or {}
-        if DEBUG_ACTMOD then
-            print("[DebugActMod-SV] am_animc files a enviar a clientes: " .. #amAnimcFileList)
-        end
-        for _, pl in ipairs(player.GetAll()) do
-            sendAmAnimcFiles(pl)
-        end
-    end)
-
-    hook.Add("PlayerInitialSpawn", "GuatonesActMod_SendAmAnimcFiles", function(pl)
-        sendAmAnimcFiles(pl)
-    end)
-end
-
--- Variables de scope de archivo para que el debug del cliente pueda leerlas.
-local _findPatched = false
-local _amAnimcFiles = {}
-
--- FIX CLIENTE: parcha file.Find para que ActMod encuentre los archivos de am_animc
--- que llegan via AddCSLuaFile (accesibles con file.Exists pero invisibles a file.Find).
-if CLIENT then
-
-    local function applyAmAnimcPatch(fnames)
-        _amAnimcFiles = fnames
-        if _findPatched then return end
-        _findPatched = true
-        local origFind = file.Find
-        file.Find = function(pattern, searchPath, sort)
-            local results, dirs = origFind(pattern, searchPath, sort)
-            if isstring(pattern) and pattern:find("am_animc") and searchPath == "LUA" then
-                local inResults = {}
-                for _, v in ipairs(results) do inResults[v] = true end
-                for _, fname in ipairs(_amAnimcFiles) do
-                    if not inResults[fname] and file.Exists("actmod/am_animc/" .. fname, "LUA") then
-                        table.insert(results, fname)
-                    end
-                end
-            end
-            return results, dirs
-        end
-        if DEBUG_ACTMOD then
-            print("[DebugActMod-CL] file.Find parchado: " .. #fnames .. " archivos am_animc inyectados")
-        end
-    end
-
-    -- Recibir lista de archivos del servidor y activar el parche
-    net.Receive("GuatonesActMod.AmAnimcFiles", function()
-        local count = net.ReadUInt(8)
-        local fnames = {}
-        for i = 1, count do fnames[i] = net.ReadString() end
-
-        applyAmAnimcPatch(fnames)
-        installALoadAllTablASFix("cl")
-
-        -- Si ActMod ya inicializo y ya cargo emotes, recargar para incluir commission hub
-        if A_AM and A_AM.ActMod and A_AM.ActMod.aLoadAllTablAS
-        and table.Count(A_AM.ActMod.GTabActO or {}) > 0 then
-            if DEBUG_ACTMOD then
-                print("[DebugActMod-CL] Recargando aLoadAllTablAS con archivos de commission hub")
-            end
-            A_AM.ActMod:aLoadAllTablAS(true)
-        end
-    end)
-
-    -- Asegurar que el fix de GFilszFld se instale cuando aLoadAllTablAS este disponible
-    hook.Add("InitPostEntity", "DebugActMod_FixCustomActsCL", function()
-        local function pollFix()
-            if not installALoadAllTablASFix("cl") then
-                timer.Simple(2, pollFix)
-            end
-        end
-        timer.Simple(2, pollFix)
-    end)
 end
 
 if not DEBUG_ACTMOD then return end
@@ -395,8 +269,8 @@ if CLIENT then
             -- 0. Estado del fix, parche file.Find y authorization en cliente
             print("[DebugActMod-CL] _GFix_Installed: " .. tostring(A_AM.ActMod._GFix_Installed))
             print("[DebugActMod-CL] GFilszFld: " .. tostring(A_AM.ActMod.GFilszFld))
-            print("[DebugActMod-CL] file.Find parchado: " .. tostring(_findPatched))
-            print("[DebugActMod-CL] archivos am_animc inyectados: " .. #_amAnimcFiles)
+            print("[DebugActMod-CL] file.Find parchado: " .. tostring(GuatonesActModFixState.findPatched))
+            print("[DebugActMod-CL] archivos am_animc inyectados: " .. #GuatonesActModFixState.amAnimcFiles)
             local aedons = A_AM.ActMod.Aedons
             print("[DebugActMod-CL] Aedons en cliente: " .. (istable(aedons) and #aedons .. " entradas" or "nil"))
             local aadons = A_AM.ActMod.Aadons
