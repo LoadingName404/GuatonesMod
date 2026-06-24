@@ -91,8 +91,6 @@ local GM_SCRIPTS = {
             "terrortown/discord_ttt_logs.lua",
             "terrortown/modo_sapo.lua",
             "terrortown/ttt_karma_progressive_ban.lua",
-            "terrortown/ulxtttdevcolour.lua",
-
         },
     },
 
