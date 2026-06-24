@@ -165,6 +165,8 @@ function GM:OnWin( winner )
 			if self.HiddenRounds >= self.Hidden.MaxRounds then
 				self.ShouldChangeHidden = true
 				self.HiddenRounds = 0
+			elseif self.Hidden.SelectMode == 3 then
+				self:RerollSurvivingHidden()
 			end
 		end
 	else

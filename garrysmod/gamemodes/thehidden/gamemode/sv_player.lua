@@ -334,54 +334,30 @@ function GM:PlayerCanHearPlayersVoice(listener, talker)
 
     local round = GAMEMODE:GetRoundState()
 
-    local listenerTeam = listener:Team()
-    local talkerTeam = talker:Team()
-
-    local listenerSpec = (listenerTeam == TEAM_SPECTATOR)
-    local talkerSpec = (talkerTeam == TEAM_SPECTATOR)
-
     -- ========================================
-    -- ROUND_WAITING / PREPARING / ENDED
+    -- ROUND_WAITING / ROUND_ENDED: lobby, todos en global
     -- ========================================
 
-    if round == ROUND_WAITING
-    or round == ROUND_PREPARING
-    or round == ROUND_ENDED then
-
-        if listenerSpec then
-            return true, false -- spectator global
-        else
-            return true, true -- TODOS los demás espacial (vivos y muertos)
-        end
-
+    if round == ROUND_WAITING or round == ROUND_ENDED then
+        return true, false
     end
 
     -- ========================================
-    -- ROUND_ACTIVE
+    -- ROUND_PREPARING / ROUND_ACTIVE
     -- ========================================
 
-    if round == ROUND_ACTIVE then
+    local talkerSpec = (talker:Team() == TEAM_SPECTATOR)
 
-        -- muerto: se escucha a sí mismo global, a los demás espacial
-        if listenerSpec then
-            if listener == talker then
-                return true, false
-            else
-                return true, true
-            end
-        end
-
-        -- espectadores se escuchan global para todos
-        if talkerSpec then
+    if talkerSpec then
+        -- muertos/espectadores solo se escuchan entre ellos, en global
+        if listener:Team() == TEAM_SPECTATOR then
             return true, false
         end
-
-        -- vivos y muertos escuchan espacial
-        return true, true
-
+        return false, false
     end
 
-    return false, false
+    -- el que habla es Stalker o Human: todos (vivos y muertos/espectadores) lo escuchan espacial
+    return true, true
 
 end
 
