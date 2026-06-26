@@ -167,8 +167,10 @@ end
 
 -- Called when the Hidden survives a round (timer ran out or marines died) and hasn't hit
 -- the MaxRounds cap yet. Gives every human who hurt the Hidden a chance to become the next
--- Hidden, weighted against the surviving Hidden's remaining health, so a Hidden who barely
--- survives is likely to be swapped out even though they technically "won" the round.
+-- Hidden, weighted against a flat "win bonus" for the surviving Hidden. Using a flat bonus
+-- (instead of remaining health) matters because the Hidden can heal off corpses mid-round —
+-- remaining health wouldn't reflect how much punishment they actually soaked, and total
+-- damage dealt by humans can exceed the Hidden's max health once healing is in play.
 function GM:RerollSurvivingHidden()
 	local hdn = GetHidden()
 	if not IsValid( hdn ) then return end
@@ -184,12 +186,12 @@ function GM:RerollSurvivingHidden()
 		end
 	end
 
-	local hidden_health = math.max( hdn:Health(), 0 )
-	local total_weight = damage_total + hidden_health
+	local hidden_points = self.Hidden.Health
+	local total_weight = damage_total + hidden_points
 	if total_weight <= 0 or #ply_table <= 0 then return end
 
-	local hidden_chance = math.Round( hidden_health / total_weight, 2 ) * 100
-	hdn:PrintMessage( HUD_PRINTTALK, "You survived with "..hidden_health.." health and have a "..hidden_chance.."% chance of remaining the Hidden next round." )
+	local hidden_chance = math.Round( hidden_points / total_weight, 2 ) * 100
+	hdn:PrintMessage( HUD_PRINTTALK, "You survived the round and have a "..hidden_chance.."% chance of remaining the Hidden next round." )
 	for k,v in pairs( ply_table ) do
 		local ply = v[ 1 ]
 		local damage = ply:GetHiddenDamage()
@@ -198,7 +200,7 @@ function GM:RerollSurvivingHidden()
 	end
 
 	local rand = math.random( 1, total_weight )
-	if rand > damage_total then return end -- landed on the Hidden's own health range, they keep the role
+	if rand > damage_total then return end -- landed on the Hidden's own win-bonus range, they keep the role
 
 	for i = 1, #ply_table do
 		if rand >= ply_table[ i ][ 2 ] and rand <= ply_table[ i ][ 3 ] then

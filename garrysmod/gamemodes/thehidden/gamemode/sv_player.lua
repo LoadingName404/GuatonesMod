@@ -346,17 +346,22 @@ function GM:PlayerCanHearPlayersVoice(listener, talker)
     -- ROUND_PREPARING / ROUND_ACTIVE
     -- ========================================
 
-    local talkerSpec = (talker:Team() == TEAM_SPECTATOR)
+    -- Un jugador que muere a mitad de ronda NO cambia de equipo (sigue en TEAM_HUMAN/
+    -- TEAM_HIDDEN, solo con Alive() == false) — TEAM_SPECTATOR es únicamente para quien
+    -- se conecta y espera la próxima ronda. Por eso hay que chequear ambas cosas para
+    -- saber si alguien cuenta como "muerto/espectador".
+    local talkerDead = (talker:Team() == TEAM_SPECTATOR) or not talker:Alive()
 
-    if talkerSpec then
+    if talkerDead then
         -- muertos/espectadores solo se escuchan entre ellos, en global
-        if listener:Team() == TEAM_SPECTATOR then
+        local listenerDead = (listener:Team() == TEAM_SPECTATOR) or not listener:Alive()
+        if listenerDead then
             return true, false
         end
         return false, false
     end
 
-    -- el que habla es Stalker o Human: todos (vivos y muertos/espectadores) lo escuchan espacial
+    -- el que habla es Stalker o Human vivo: todos (vivos y muertos/espectadores) lo escuchan espacial
     return true, true
 
 end
