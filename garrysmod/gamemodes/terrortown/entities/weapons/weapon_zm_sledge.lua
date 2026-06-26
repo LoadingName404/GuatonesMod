@@ -17,13 +17,14 @@ SWEP.Base                  = "weapon_tttbase"
 
 SWEP.Spawnable             = true
 SWEP.AutoSpawnable         = true
+SWEP.AmmoEnt = "item_ammo_pistol_ttt"
 
 SWEP.Kind                  = WEAPON_HEAVY
 SWEP.WeaponID              = AMMO_M249
 
-SWEP.Primary.Damage        = 16
+SWEP.Primary.Damage        = 18
 SWEP.Primary.Delay         = 0.08
-SWEP.Primary.Cone          = 0.0075
+SWEP.Primary.Cone          = 0.075
 SWEP.Primary.ClipSize      = 100
 SWEP.Primary.ClipMax       = 200
 SWEP.Primary.DefaultClip   = 100
@@ -36,7 +37,7 @@ SWEP.UseHands              = true
 SWEP.ViewModel             = "models/weapons/cstrike/c_mach_m249para.mdl"
 SWEP.WorldModel            = "models/weapons/w_mach_m249para.mdl"
 
-SWEP.HeadshotMultiplier    = 2.0
+SWEP.HeadshotMultiplier    = 3
 
 SWEP.IronSightsPos         = Vector(-5.94, -6, 2.32)
 SWEP.IronSightsAng         = Vector(0, 0, 0)
