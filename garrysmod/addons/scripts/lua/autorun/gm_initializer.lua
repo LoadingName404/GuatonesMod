@@ -111,8 +111,6 @@ local GM_SCRIPTS = {
 
     -- ── Zombie Survival ──────────────────────────────────────
     zombiesurvival = {
-        server = { "default/proximity-voice-chat/sv_proximity.lua" },
-        client = { "default/proximity-voice-chat/cl_proximity.lua" },
         shared = {
             "zombiesurvival/d3bot.lua",
         },

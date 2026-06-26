@@ -592,9 +592,9 @@ function GM:PlayerCanPurchase(pl)
 end
 
 -- This is actually only called by the engine on the server but it's here in case the client wants to know.
-local TEAM_SPECTATOR = TEAM_SPECTATOR
+-- Mismo equipo: se escuchan en global. Equipos distintos: se escuchan en espacial (proximidad).
 function GM:PlayerCanHearPlayersVoice(listener, talker)
-	return PTeam(listener) == PTeam(talker) or PTeam(listener) == TEAM_SPECTATOR, false
+	return true, PTeam(listener) ~= PTeam(talker)
 end
 GM.PlayerCanHearPlayersVoiceDefault = GM.PlayerCanHearPlayersVoice
 
