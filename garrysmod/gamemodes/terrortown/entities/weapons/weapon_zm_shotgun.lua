@@ -40,8 +40,8 @@ SWEP.UseHands              = true
 SWEP.ViewModel             = "models/weapons/cstrike/c_shot_xm1014.mdl"
 SWEP.WorldModel            = "models/weapons/w_shot_xm1014.mdl"
 
-SWEP.IronSightsPos         = Vector(-6.891, -9.21, 2.66)
-SWEP.IronSightsAng         = Vector(-0.101, -0.7, -0.201)
+SWEP.IronSightsPos = Vector(-6.888, -9.214, 2.66)
+SWEP.IronSightsAng = Vector(-0.1, -0.797, 0)
 
 function SWEP:SetupDataTables()
    self:NetworkVar("Bool", 0, "Reloading")
@@ -169,7 +169,7 @@ function SWEP:GetHeadshotMultiplier(victim, dmginfo)
    -- Decay from 2 to 1 slowly as distance increases. Note that this used to be
    -- 3+, but at that time shotgun bullets were treated like in HL2 where half
    -- of them were hull traces that could not headshot.
-   return 1 + math.max(0, (1.0 - 0.002 * (d ^ 1.25)))
+   return 1 + math.max(0, (2.0 - 0.002 * (d ^ 1.25)))
 end
 
 function SWEP:SecondaryAttack()
