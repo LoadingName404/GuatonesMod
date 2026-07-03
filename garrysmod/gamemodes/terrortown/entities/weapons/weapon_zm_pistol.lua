@@ -20,9 +20,9 @@ SWEP.Kind                  = WEAPON_PISTOL
 SWEP.WeaponID              = AMMO_PISTOL
 
 SWEP.Primary.Recoil        = 1.5
-SWEP.Primary.Damage        = 23
+SWEP.Primary.Damage        = 18
 SWEP.Primary.Delay         = 0.15
-SWEP.Primary.Cone          = 0.02
+SWEP.Primary.Cone          = 0.01
 SWEP.Primary.ClipSize      = 20
 SWEP.Primary.Automatic     = true
 SWEP.Primary.DefaultClip   = 20
