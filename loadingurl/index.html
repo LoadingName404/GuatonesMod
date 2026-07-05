@@ -30,7 +30,7 @@ html, body {
 
 <img id="bg" src="" alt="Loading">
 
-<audio id="music" autoplay loop></audio>
+<audio id="music" loop></audio>
 
 <script>
 (function () {
@@ -80,6 +80,17 @@ html, body {
             audioElem.remove();
         }
     };
+
+    audioElem.addEventListener("canplay", function () {
+        const p = audioElem.play();
+        if (p !== undefined) {
+            p.catch(function () {
+                document.addEventListener("click", function () {
+                    audioElem.play();
+                }, { once: true });
+            });
+        }
+    }, { once: true });
 
 })();
 </script>
