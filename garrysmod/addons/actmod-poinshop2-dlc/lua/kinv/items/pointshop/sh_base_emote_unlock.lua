@@ -15,6 +15,12 @@ function ITEM.static:GetPointshopLowendIconControl( )
 	return "DPointshopMaterialIcon"
 end
 
+-- Icono mas grande en la grilla de la tienda (default de base_pointshop_item es 2x2,
+-- igual que los hats de PS2 en sh_base_hat.lua) — util para que se note el gif/vtf animado.
+function ITEM.static:GetPointshopIconDimensions( )
+	return Pointshop2.GenerateIconSize( 4, 4 )
+end
+
 function ITEM:getIcon( )
 	self.icon = vgui.Create( "DPointshopMaterialInvIcon" )
 	self.icon:SetItem( self )

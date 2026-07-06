@@ -1,0 +1,19 @@
+"UnlitGeneric"
+{
+	"$basetexture" "guatonesmod/actmodpointshop/fivexthirty"
+	"$translucent" 1
+	"$vertexcolor" 1
+	"$vertexalpha" 1
+	"$nolod" 1
+	"$nomip" 1
+
+	"Proxies"
+	{
+		"AnimatedTexture"
+		{
+			"animatedtexturevar" "$basetexture"
+			"animatedtextureframenumvar" "$frame"
+			"animatedtextureframerate" 10
+		}
+	}
+}

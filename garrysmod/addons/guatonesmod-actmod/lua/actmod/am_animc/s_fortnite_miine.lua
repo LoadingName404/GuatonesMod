@@ -1,5 +1,5 @@
 // Mine (commission)
-// 2026-AM4|11934|148635
+// 2026-AM4|12373|148635
 return{
 	["fortnite_melody"] = {
 		Config = { Anim = "amod_fortnite_melody" ,Name = "Mine" ,class = 1,isNew = true,CList = {Title="ActMod Commission Hub",OFtn=true} }
@@ -18,7 +18,7 @@ return{
 			end
 			local KissFX = A_AM.ActMod.AM_ActTEfts_KissFX
 			KissFX.Active = KissFX.Active or {}
-			local KISS_MAT,KISSG_MAT,vector_origin = Material("actmod/eff_particle/fx_kiss01.png", "smooth mips"),Material("actmod/eff_particle/fx_kissglow01.png", "smooth mips"),Vector(0, 0, 0)
+			local KISS_MAT,KISSG_MAT,vector_origin = Material("actmod/eff_particle/fx_kiss01", "smooth mips"),Material("actmod/eff_particle/fx_kissglow01", "smooth mips"),Vector(0,0,0)
 			local function clamp01(x) return math.Clamp(x, 0, 1) end
 			local function easeInOutQuad(t) t = clamp01(t) if t < 0.5 then return 2 * t * t end return 1 - math.pow(-2 * t + 2, 2) / 2 end
 			local function lerp(a, b, t) return a + (b - a) * t end
@@ -86,13 +86,14 @@ return{
 						emitter:Finish()
 					end
 				end
-				render.SetMaterial(KISS_MAT) render.DrawSprite(basePos, width, height, col)
+				render.SetMaterial(KISS_MAT)
+				render.DrawSprite(basePos, width, height, col)
 			end
-			hook.Add("PostPlayerDraw", "ActMdKissFX.Render", function(pl)
+			hook.Add("Think", "ActMdKissFX.Render", function()
 				if not KissFX.Active then return end
 				for i = #KissFX.Active, 1, -1 do
 					local fx = KissFX.Active[i]
-					if not fx or fx.dead then table.remove(KissFX.Active, i) else drawEffect(pl,fx) end
+					if not fx or fx.dead then table.remove(KissFX.Active, i) end
 				end
 			end)
 			function KissFX.Start(opts)
@@ -199,6 +200,14 @@ return{
 							hfov = 1+math.Round(hfo- 14.015196800232,3)*0.05
 						end
 						pl.actmod_cl_TmpDtEf = { strr = pl.actmodstr ,cEfF = 0 ,nEfF = 0 ,CurTRun = pl.ActMod_CurTRun ,A_hupf = hupf ,A_hfov = hfov ,A_SubMF = A_SubMF ,Tfx = {} }
+					end
+				end
+				,SDrw = function(pl,cyc,Fram)
+					if KissFX.Active and istable(pl.actmod_cl_TmpDtEf) and isstring(pl.actmod_cl_TmpDtEf.strr) and pl.actmod_cl_TmpDtEf.strr == pl.actmodstr and isnumber(pl.actmod_cl_TmpDtEf.CurTRun) and pl.actmod_cl_TmpDtEf.CurTRun == pl.ActMod_CurTRun then
+						for i = #KissFX.Active, 1, -1 do
+							local fx = KissFX.Active[i]
+							if not fx or fx.dead then table.remove(KissFX.Active, i) else drawEffect(pl,fx) end
+						end
 					end
 				end
 			}

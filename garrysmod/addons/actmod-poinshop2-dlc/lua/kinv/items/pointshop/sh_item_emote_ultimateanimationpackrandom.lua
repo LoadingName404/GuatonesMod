@@ -1,0 +1,9 @@
+ITEM.baseClass = "base_emote_unlock"
+ITEM.PrintName = "Ultimate Animation Pack RANDOM"
+ITEM.Description = "Ultimate Animation Pack RANDOM\nIncluye:\n- 0 To 100\n- Idle - Arms Behind Back\n- Arona Dance\n- Badgers\n- Badgers Snake Dance\n- Bubbletop\n- Car Shearer Dance\n- Chika Riley\n- Club Penguin Dance\n- DAO - Ankha\n- Francium MMD\n- Friday Night\n- Gentleman\n- Get Down\n- Head Spin\n- Internet Yamero\n- Jack O Pose\n- Kami Dance\n- Laydown - Lying Back\n- Laydown - Prone\n- Laydown - Sit\n- Lethal Company Dance\n- Lights, Camera, Action!\n- Malo Mart Dance\n- Naruto Run\n- Omae Wa Mou\n- Over the Top Dance\n- Rickroll\n- Shoulder Shake\n- Simp Walk\n- Super Animal Royale Dance\n- Toca Toca\n- Twerk\n- VMD - Feelings\n- VMD - Fighter\n- VMD - Galaxias\n- VMD - Sweet Dreams\n- VMD - The Other Side\n- VMD - Work Bitch\n- Who Put You on the Planet?\n- Zufolo Impazzito Dance"
+ITEM.material = "guatonesmod/actmodpointshop/ultimateanimationpack.vmt"
+
+ITEM.static.EmoteIds = { "0_to_100", "arms_behind_back", "arona_dance", "badgers", "badgers_snake_dance", "bubbletop", "car_shearer", "chika_riley", "club_penguin", "dao_ankha", "francium_mmd", "friday_night", "gentleman", "get_down", "head_spin", "internet_yamero", "jack_o_pose", "kami_dance", "laydown_lying_back", "laydown_prone", "laydown_sit", "lethal_company", "lights_camera_action", "malo_mart", "naruto_run", "omae_wa_mou", "over_the_top", "rickroll", "shoulder_shake", "simp_walk", "super_animal_royale", "toca_toca", "twerk", "vmd_feelings", "vmd_fighter", "vmd_galaxias", "vmd_sweet_dreams", "vmd_the_other_side", "vmd_work_bitch", "who_put_you_on_the_planet", "zufolo_impazzito" }
+ITEM.static.Price = {
+	points = 41000,
+}

@@ -601,6 +601,124 @@ end
 
 
 
+------------------------------------------------------------
+------------------------------------------------------------
+
+A_AM.ActMod.AM_AMeshLUp = A_AM.ActMod.AM_AMeshLUp or {}
+local AMeshLUp = A_AM.ActMod.AM_AMeshLUp
+AMeshLUp.Active = {}
+
+local function RotaUV(u, v, degrees, scale, scroll, offset)
+	local rad = math.rad(degrees)
+	local cos, sin = math.cos(rad), math.sin(rad)
+	local nu = (u - 0.5) * scale
+	local nv = (v - 0.5) * scale + (scroll + offset)
+	local ru = cos * nu - sin * nv + 0.5
+	local rv = sin * nu + cos * nv + 0.5
+	return ru, rv
+end
+
+function AMeshLUp.Add(id, config)
+	local finalDir = config.direction or Vector(0, 0, 1)
+	if config.ang and isangle(config.ang) then finalDir = config.ang:Forward() end
+	AMeshLUp.Active[id] = {
+		pos = config.pos or Vector(0, 0, 0),
+		direction = finalDir,
+		ang = config.ang or nil,
+		width = config.width or 40,
+		widthBottom = config.widthBottom or 0,
+		height = config.height or 500,
+		mat = config.mat or Material("effects/lamp_beam"),
+		color = config.color or Color(255, 255, 255, 255),
+		faceCamera = config.faceCamera or false,
+		strup = config.strup or false,
+		strwi = config.strwi or false,
+		offset = config.offset or Vector(0, 0, 0),
+		texRotation = config.texRotation or 0,
+		texScroll = config.texScroll or 0,
+		texScale = config.texScale or 1,
+		texOffset = config.texOffset or 0,
+		delay = config.delay or 0,
+		growthTime = config.growthTime or 1,
+		sustainTime = config.sustainTime or 2,
+		shrinkTime = config.shrinkTime or 2,
+		mode = config.mode or "static",
+		moveSpeed = config.moveSpeed or 2,
+		amplitude = config.amplitude or 50,
+		startTime = CurTime()
+	}
+	local b = AMeshLUp.Active[id]
+	b.endTime = b.startTime + b.delay + b.growthTime + b.sustainTime + b.shrinkTime
+	return b
+end
+
+function AMeshLUp.Draw(data)
+	local curTime = CurTime()
+	local elapsed = curTime - data.startTime - data.delay
+	if elapsed < 0 then return end
+	local scaleHeight, scaleWidth, alphaScale = 0, 0, 1
+	if elapsed < data.growthTime then
+		scaleHeight = math.EaseInOut(elapsed / data.growthTime, 0.5, 0.5)
+		scaleWidth = scaleHeight
+	elseif elapsed < (data.growthTime + data.sustainTime) then
+		scaleHeight, scaleWidth = 1, 1
+	else
+		local sProg = math.Clamp((elapsed - (data.growthTime + data.sustainTime)) / data.shrinkTime, 0, 1)
+		scaleWidth = 1 - math.Clamp(sProg * 2, 0, 1)
+		scaleHeight = 1 - math.Clamp((sProg - 0.5) * 2, 0, 1)
+		alphaScale = 1 - sProg
+	end
+	if scaleHeight <= 0 and elapsed > data.growthTime then return end
+	local beamDir = data.direction
+	if data.ang then beamDir = data.ang:Forward() end
+	local basePos,moveOffset = data.pos + data.offset,0
+	if data.mode == "pingpong" then moveOffset = math.sin(curTime * data.moveSpeed) * data.amplitude end
+	local topCenter = basePos + (beamDir * (data.height * scaleHeight * (data.strup and alphaScale or 1)))
+	local moveVec = beamDir:Angle():Right() * (moveOffset * scaleHeight)
+	topCenter = topCenter + moveVec
+	local rightDir
+	if data.faceCamera then
+		local viewDir = (EyePos() - topCenter):GetNormalized()
+		rightDir = beamDir:Cross(viewDir):GetNormalized()
+	else
+		rightDir = beamDir:Angle():Right()
+	end
+	local scroll,aaa = curTime * data.texScroll,data.strwi and scaleWidth or 1
+	render.SetMaterial(data.mat)
+	render.CullMode(MATERIAL_CULLMODE_NONE)
+	if data.widthBottom > 0 then
+		local p1 = basePos - (rightDir * (data.widthBottom * 0.5 * scaleWidth))
+		local p2 = basePos + (rightDir * (data.widthBottom * 0.5 * scaleWidth))
+		local p3 = topCenter + (rightDir * (data.width * 0.5 * aaa))
+		local p4 = topCenter - (rightDir * (data.width * 0.5 * aaa))
+		local u1, v1 = RotaUV(0, 1, data.texRotation, data.texScale, scroll, data.texOffset)
+		local u2, v2 = RotaUV(1, 1, data.texRotation, data.texScale, scroll, data.texOffset)
+		local u3, v3 = RotaUV(1, 0, data.texRotation, data.texScale, scroll, data.texOffset)
+		local u4, v4 = RotaUV(0, 0, data.texRotation, data.texScale, scroll, data.texOffset)
+		mesh.Begin(MATERIAL_QUADS, 1)
+			mesh.Position(p1) mesh.Color(data.color.r,data.color.g,data.color.b,data.color.a * alphaScale) mesh.TexCoord(0,u1,v1) mesh.AdvanceVertex()
+			mesh.Position(p2) mesh.Color(data.color.r,data.color.g,data.color.b,data.color.a * alphaScale) mesh.TexCoord(0,u2,v2) mesh.AdvanceVertex()
+			mesh.Position(p3) mesh.Color(data.color.r,data.color.g,data.color.b,data.color.a * alphaScale) mesh.TexCoord(0,u3,v3) mesh.AdvanceVertex()
+			mesh.Position(p4) mesh.Color(data.color.r,data.color.g,data.color.b,data.color.a * alphaScale) mesh.TexCoord(0,u4,v4) mesh.AdvanceVertex()
+		mesh.End()
+	else
+		local p1 = basePos
+		local p2 = topCenter - (rightDir * (data.width * 0.5 * aaa))
+		local p3 = topCenter + (rightDir * (data.width * 0.5 * aaa))
+		local u1, v1 = RotaUV(0.5,1,data.texRotation, data.texScale, scroll, data.texOffset)
+		local u2, v2 = RotaUV(0,0,data.texRotation, data.texScale, scroll, data.texOffset)
+		local u3, v3 = RotaUV(1,0,data.texRotation, data.texScale, scroll, data.texOffset)
+		mesh.Begin(MATERIAL_TRIANGLES, 1)
+			mesh.Position(p1) mesh.Color(data.color.r,data.color.g,data.color.b,data.color.a * alphaScale) mesh.TexCoord(0, u1, v1) mesh.AdvanceVertex()
+			mesh.Position(p2) mesh.Color(data.color.r,data.color.g,data.color.b,data.color.a * alphaScale) mesh.TexCoord(0, u2, v2) mesh.AdvanceVertex()
+			mesh.Position(p3) mesh.Color(data.color.r,data.color.g,data.color.b,data.color.a * alphaScale) mesh.TexCoord(0,u3,v3) mesh.AdvanceVertex()
+		mesh.End()
+	end
+	render.CullMode(MATERIAL_CULLMODE_CCW)
+end
+
+
+
 hook.Add("PostDrawTranslucentRenderables", "AM4EFFTSSystem_Draw", function(depth, skybox)
     local ct = CurTime()
     
@@ -731,6 +849,10 @@ hook.Add("PostDrawTranslucentRenderables", "AM4EFFTSSystem_Draw", function(depth
 			end
 		end
     end
+    for id, data in pairs(AMeshLUp.Active) do
+        if CurTime() > data.endTime then AMeshLUp.Active[id] = nil continue end
+        AMeshLUp.Draw(data)
+    end
 end)
 
 
@@ -743,6 +865,9 @@ local function aRemoveBEFFS(ply)
 			if istable(AM4_ActiveEFFTS[aID].Trails) then AM4_ActiveEFFTS[aID].Trails = {} end
 			if istable(AM4_ActiveEFFTS[aID].Imag3D) then AM4_ActiveEFFTS[aID].Imag3D = {} end
 			if istable(AM4_ActiveEFFTS[aID].Tornados) then AM4_ActiveEFFTS[aID].Tornados = {} end
+		end
+		if istable(A_AM.ActMod.AM_AMeshLUp) and A_AM.ActMod.AM_AMeshLUp.Active then
+			for i = 1,75 do A_AM.ActMod.AM_AMeshLUp.Active[aID .. "_PBeam_" .. i] = nil end
 		end
 	end
 end
