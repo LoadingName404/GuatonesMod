@@ -1462,10 +1462,10 @@ function meta:SetLastAttacker(ent)
 	end
 end
 
-meta.OldUnSpectate = meta.UnSpectate
+meta.OldUnSpectate = meta.OldUnSpectate or meta.UnSpectate
 function meta:UnSpectate()
 	if self:GetObserverMode() ~= OBS_MODE_NONE then
-		self:OldUnSpectate(obsm)
+		self:OldUnSpectate()
 	end
 end
 

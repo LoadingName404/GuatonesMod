@@ -108,6 +108,25 @@ function GM:drs_OnRoundEnded(reason)
 	net.Broadcast()
 end
 
+-- Round limit -> MapVote integration
+-- Every time a round ends (regardless of the reason), count it, and once
+-- drs_maxrounds is reached, start a MapVote (mapvote addon) and reset the counter.
+-- Set drs_maxrounds to 0 to disable.
+local maxrounds = CreateConVar("drs_maxrounds", "8", FCVAR_ARCHIVE, "Number of rounds to play before starting a MapVote (0 to disable)")
+local roundsplayed = 0
+hook.Add("drs_OnRoundEnded", "drs_MapVoteRoundLimit", function()
+	local limit = maxrounds:GetInt()
+	if limit <= 0 then return end
+
+	roundsplayed = roundsplayed + 1
+	if roundsplayed < limit then return end
+
+	roundsplayed = 0
+	if PMapVote and PMapVote.Start then
+		PMapVote.Start()
+	end
+end)
+
 
 
 --[[-------------------------------------------------------------------------

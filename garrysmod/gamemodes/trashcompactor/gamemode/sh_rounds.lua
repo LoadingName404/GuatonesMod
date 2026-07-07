@@ -31,6 +31,7 @@ CreateConVar("tc_timelimit",  "0", FCVAR_NOTIFY, "Límite de tiempo en minutos a
 
 local currentRound = 0
 local timeLimitEnd  = 0   -- CurTime() al que se acaba el tiempo límite
+local mapVoteTriggered = false -- Evita re-disparar PrintMessage/PMapVote.Start en cada tick mientras se espera el cambio de mapa
 
 function Init()
 	local RoundTime = GetConVarNumber( "tc_roundtime" )
@@ -39,6 +40,7 @@ function Init()
 
 	-- Reiniciar contadores al recargar el mapa
 	currentRound = 0
+	mapVoteTriggered = false
 
 	local tl = GetConVarNumber("tc_timelimit")
 	if tl > 0 then
@@ -46,7 +48,7 @@ function Init()
 	else
 		timeLimitEnd = 0
 	end
-end 
+end
 hook.Add("InitPostEntity","Init",Init)
 
 function GM:OnReloaded()
@@ -58,15 +60,18 @@ end
 
 -- Comprueba si se alcanzó el límite de rondas o de tiempo y dispara el mapvote
 local function CheckLimitsAndMapvote()
+	-- Ya se disparó el mapvote; seguimos "atascados" en ROUND_ENDED hasta que el mapa cambie,
+	-- pero sin repetir el aviso de chat ni reagendar PMapVote.Start() en cada tick
+	if mapVoteTriggered then return true end
+
 	local roundLimit = GetConVarNumber("tc_roundlimit")
 	local timeLimit  = GetConVarNumber("tc_timelimit")
 
 	-- Comprobar límite de tiempo
 	if timeLimit > 0 and timeLimitEnd > 0 and CurTime() >= timeLimitEnd then
 		if MapVote and MapVote.Start then
-			local ct = ChatText()
-			ct:Add("Se alcanzó el límite de tiempo (" .. timeLimit .. " min). Iniciando votación de mapa...")
-			ct:SendAll()
+			mapVoteTriggered = true
+			PrintMessage(HUD_PRINTTALK, "Se alcanzó el límite de tiempo (" .. timeLimit .. " min). Iniciando votación de mapa...")
 			timer.Simple(5, function()
 				PMapVote.Start()
 			end)
@@ -78,9 +83,8 @@ local function CheckLimitsAndMapvote()
 	-- Comprobar límite de rondas
 	if roundLimit > 0 and currentRound >= roundLimit then
 		if MapVote and MapVote.Start then
-			local ct = ChatText()
-			ct:Add("Se alcanzó el límite de rondas (" .. roundLimit .. "). Iniciando votación de mapa...")
-			ct:SendAll()
+			mapVoteTriggered = true
+			PrintMessage(HUD_PRINTTALK, "Se alcanzó el límite de rondas (" .. roundLimit .. "). Iniciando votación de mapa...")
 			timer.Simple(5, function()
 				PMapVote.Start()
 			end)
