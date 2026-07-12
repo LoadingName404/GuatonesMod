@@ -328,7 +328,7 @@ function GM:ShowSpare1(ply)
 end
 
 --Gesture Menu F4
-function GM:ShowSpare2(ply)
+function GM:ShowTeam(ply)
 	ply:ConCommand("TCGestureMenu")
 	
 	umsg.Start( "DoTCGesture",ply )

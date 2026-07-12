@@ -5,9 +5,9 @@ GM.Config = {}
 include( 'config.lua')
 include( 'shared.lua')
 
-killicon.AddFont("kill", "TargetID", "has killed", Color(255,255,255,255))
-killicon.AddFont("suicide", "TargetID", "took the easy way out.", Color(255,255,255,255))
-killicon.AddFont("worldkill", "TargetID", "died.", Color(255,255,255,255))
+killicon.AddFont("kill", "TargetID", "asesinó a", Color(255,255,255,255))
+killicon.AddFont("suicide", "TargetID", "Un jugador ha muerto por causas desconocidas.", Color(255,255,255,255))
+killicon.AddFont("worldkill", "TargetID", "murió.", Color(255,255,255,255))
 
 killicon.AddFont( "propkill",		"HL2MPTypeDeath",	"9",	Color(255,255,255,255) )
 killicon.AddFont( "grenadekill",	"HL2MPTypeDeath",	"4",	Color(255,255,255,255) )
@@ -86,10 +86,10 @@ local function GetWinMessage (amessage)
 	local Message = amessage:ReadChar()
 	
 	if (Message == 0) then
-		ROUND_WINNING_MESSAGE = "Trashmen Win!"
+		ROUND_WINNING_MESSAGE = "¡Gana el Recolector!"
 		WINMESSAGETYPE = 1
 	elseif (Message == 1) then
-		ROUND_WINNING_MESSAGE = "Victims Win!"
+		ROUND_WINNING_MESSAGE = "¡Ganan los Chatarreros!"
 		WINMESSAGETYPE = 2
 	end
 end
@@ -118,9 +118,9 @@ function DrawHud()
 		if(WINMESSAGETYPE != 0) then
 			draw.RoundedBox( 10, ScrW() / 2 - (ScrW() / 6) / 2, ScrH() / 12.5, ScrW() / 6, ScrH() / 14, Color( 0, 0, 0, 200 ) )
 			if(WINMESSAGETYPE == 1) then
-				draw.DrawText("TRASHMAN WINS!" , "CloseCaption_Bold", ScrW() / 2  , ScrH() /  10, GAMEMODE.Config.TrashmanColor, TEXT_ALIGN_CENTER )
+				draw.DrawText("¡GANA EL RECOLECTOR!" , "CloseCaption_Bold", ScrW() / 2  , ScrH() /  10, GAMEMODE.Config.TrashmanColor, TEXT_ALIGN_CENTER )
 			elseif(WINMESSAGETYPE == 2) then
-				draw.DrawText("VICTIMS WINS!" , "CloseCaption_Bold", ScrW() / 2  , ScrH() /  10, GAMEMODE.Config.VictimsColor, TEXT_ALIGN_CENTER )
+				draw.DrawText("¡GANAN LOS CHATARREROS!" , "CloseCaption_Bold", ScrW() / 2  , ScrH() /  10, GAMEMODE.Config.VictimsColor, TEXT_ALIGN_CENTER )
 			end
 		end
 		
@@ -129,10 +129,10 @@ function DrawHud()
 			CheckTrashmanQueue()
 			if(PlaceInQueue != -1) then
 				draw.RoundedBox( 5, ScrW() / 2 - (ScrW() /6) / 2, ScrH() / 1.18, ScrW() / 6, ScrH() / 17, Color( 0, 0, 0, 200 ) )
-				draw.DrawText("Your place in the Queue: "..PlaceInQueue , "HudHintTextLarge", ScrW() / 2, ScrH() / 1.15, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
+				draw.DrawText("Turno: "..PlaceInQueue , "HudHintTextLarge", ScrW() / 2, ScrH() / 1.15, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
 			else
 				draw.RoundedBox( 5, ScrW() / 2 - (ScrW() /6) / 2, ScrH() / 1.18, ScrW() / 6, ScrH() / 17, Color( 0, 0, 0, 200 ) )
-				draw.DrawText("  You are not in the Trashman Queue. \n Open the Scoreboard or type !queue \n to add yourself." , "HudHintTextLarge", ScrW() / 2, ScrH() / 1.175, Fade(Color(255,255,255,255),GAMEMODE.Config.TrashmanColor,ColorLerp,255), TEXT_ALIGN_CENTER )
+				draw.DrawText("  No estás en la cola para ser Recolector. \n Abre el Scoreboard o escribe !queue para \n formar parte de ella." , "HudHintTextLarge", ScrW() / 2, ScrH() / 1.175, Fade(Color(255,255,255,255),GAMEMODE.Config.TrashmanColor,ColorLerp,255), TEXT_ALIGN_CENTER )
 			end
 		end
 		
@@ -140,13 +140,13 @@ function DrawHud()
 		--Draws Amount of Frozen Objects
 		if(LocalPlayer():IsTrashman()) then
 			draw.RoundedBox( 5, ScrW() / 2 - (ScrW() /6) / 2, ScrH() / 1.22, ScrW() / 6, ScrH() / 43, Color( 0, 0, 0, 200 ) )
-			draw.DrawText("Frozen Objects: "..NumberOfFrozenObjects.."/"..GetConVarNumber("tc_maxfreeze"), "HudHintTextLarge", ScrW() / 2, ScrH() / 1.215, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
+			draw.DrawText("Objetos Congelados: "..NumberOfFrozenObjects.."/"..GetConVarNumber("tc_maxfreeze"), "HudHintTextLarge", ScrW() / 2, ScrH() / 1.215, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
 		end
 		
 		--Draws Info for Spectators
 		if(LocalPlayer():Team() == TEAM_SPECTATOR || ((LocalPlayer():Team() == TEAM_VICTIMS || LocalPlayer():Team() == TEAM_TRASHMAN) && !LocalPlayer():Alive())) then
 			draw.RoundedBox( 5, ScrW() / 2 - (ScrW() /6) / 2, ScrH() / 45, ScrW() / 6, ScrH() / 43, Color( 0, 0, 0, 200 ) )
-			draw.DrawText("You will spawn next round.", "HudHintTextLarge", ScrW() / 2, ScrH() / 39, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
+			draw.DrawText("Aparecerás en la siguiente ronda.", "HudHintTextLarge", ScrW() / 2, ScrH() / 39, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
 		end
 		
 		--Draws Remaining Victims number
@@ -157,7 +157,7 @@ function DrawHud()
 			end
 		end
 		draw.RoundedBox( 5, ScrW() / 55, ScrH() / 1.18, ScrW() / 8.6, ScrH() / 25, Color( 0, 0, 0, 200 ) )
-		draw.DrawText("Remaining Victims: "..aliveplayers.."/"..#team.GetPlayers(TEAM_VICTIMS) , "HudHintTextLarge", ScrW() / 13, ScrH() / 1.165, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
+		draw.DrawText("Chatarreros Restantes: "..aliveplayers.."/"..#team.GetPlayers(TEAM_VICTIMS) , "HudHintTextLarge", ScrW() / 13, ScrH() / 1.165, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
 
 		--Draws Death Notices
 		GAMEMODE:DrawDeathNotice( 0.85, 0.04 )
@@ -166,7 +166,7 @@ function DrawHud()
 		if(LocalPlayer():IsTrashman()) then
 			if(CurrentPropDistance != 0) then
 				draw.RoundedBox( 5, ScrW() / 55, ScrH() / 1.25, ScrW() / 8.6, ScrH() / 25, Color( 0, 0, 0, 200 ) )
-				draw.DrawText("Prop Distance: "..CurrentPropDistance.."/"..GetConVarNumber("tc_maxpropdistance"), "HudHintTextLarge", ScrW() / 13  , ScrH() / 1.23, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
+				draw.DrawText("Distancia: "..CurrentPropDistance.."/"..GetConVarNumber("tc_maxpropdistance"), "HudHintTextLarge", ScrW() / 13  , ScrH() / 1.23, Color( 255,255,255,255 ), TEXT_ALIGN_CENTER )
 			end
 		end
 		
@@ -177,24 +177,24 @@ function DrawHud()
 		if(!MAP_ERROR) then
 			if(CURRENTSTATE == ROUND_RUNNING) then
 				if(RoundTimer > 20) then
-					DrawMessage( "Time Left:   ".. SecondsToClock(RoundTimer),Color( 255,255,255,255 ))
+					DrawMessage( "Tiempo Restante:   ".. SecondsToClock(RoundTimer),Color( 255,255,255,255 ))
 				else
-					DrawMessage( "Time Left:   ".. SecondsToClock(RoundTimer),Color( 255,0,0,255 ))
+					DrawMessage( "Tiempo Restante:   ".. SecondsToClock(RoundTimer),Color( 255,0,0,255 ))
 				end
 				
 			elseif(CURRENTSTATE == ROUND_ENDED) then
-				DrawMessage( "Round has ended...",Color( 255,255,255,255 ))
+				DrawMessage( "La ronda ha terminado...",Color( 255,255,255,255 ))
 			elseif(CURRENTSTATE == ROUND_STARTING) then
-				DrawMessage( "Round Starting...",Color( 255,255,255,255 ))
+				DrawMessage( "La ronda está comenzando...",Color( 255,255,255,255 ))
 				ROUND_WINNING_MESSAGE = ""
 				WINMESSAGETYPE = 0
 			elseif(CURRENTSTATE == ROUND_WAITING) then
-				DrawMessage( "Waiting for players ("..#player.GetAll().."/"..GAMEMODE.Config.MinumumPlayersNeeded..")",Color( 255,255,255,255 ))
+				DrawMessage( "Esperando Jugadores ("..#player.GetAll().."/"..GAMEMODE.Config.MinumumPlayersNeeded..")",Color( 255,255,255,255 ))
 				ROUND_WINNING_MESSAGE = ""
 				WINMESSAGETYPE = 0
 			end
 		else
-			DrawMessage( "Game cannot start. \nMap is not compatible.",Color( 255,255,255,255 ))
+			DrawMessage( "El juego no puede comenzar. \nEl mapa no es compatible.",Color( 255,255,255,255 ))
 		end
 	end
 end
@@ -240,8 +240,9 @@ function GestureMenu()
 	local hper = ScrH() / 2
 	
 	frame:SetPos( 0,0 )
-	frame:SetSize( ScrW() / 6, hper ) 
-	frame:SetTitle( "Gestures" )
+	frame:SetSize( ScrW() / 6, hper )
+	frame:Center() 
+	frame:SetTitle( "GESTOS" )
 	frame:SetVisible( true )
 	frame:SetDraggable( false )
 	frame:ShowCloseButton( true )
@@ -251,7 +252,7 @@ function GestureMenu()
 	end
 	
 	function frame:Paint(width,height)
-		surface.SetDrawColor( Color( 0, 0, 0, 200 ))
+		surface.SetDrawColor( Color( 0, 0, 0, 250 ))
 		surface.DrawRect( 0,0,width,height)
 	end
 	
@@ -287,7 +288,7 @@ function GestureMenu()
 		gesturename:SetText(v)
 		gesturename:SizeToContents()
 		gesturename:Center()
-		gesturename:SetPos((wper / 16) * 2.5,gesturename.y)
+		gesturename:SetPos((wper / 16) * 0.1,gesturename.y)
 		
 	end
 end
@@ -323,7 +324,7 @@ function DrawAScoreboard() --Not Commenting this cause its a clusterfuck of a me
 	scoreboardtitletext:SetPos((wper / 16) * 1.4,0)
 	scoreboardtitletext:SetColor(Color(255,255,255,255))
 	scoreboardtitletext:SetFont("Trebuchet18")
-	scoreboardtitletext:SetText("SCOREBOARD   ")
+	scoreboardtitletext:SetText("    SCOREBOARD")
 	scoreboardtitletext:SizeToContents()
 	scoreboardtitletext:Center()
 	
@@ -340,7 +341,7 @@ function DrawAScoreboard() --Not Commenting this cause its a clusterfuck of a me
 	local playeramntinfo = vgui.Create( "DLabel",title )
 	playeramntinfo:SetColor(Color(255,255,255,255))
 	playeramntinfo:SetFont("Trebuchet18")
-	playeramntinfo:SetText("Players: "..#player.GetAll().."/"..game.MaxPlayers())
+	playeramntinfo:SetText("Jugadores: "..#player.GetAll().."/"..game.MaxPlayers())
 	playeramntinfo:SizeToContents()
 	playeramntinfo:Center()
 	playeramntinfo:SetPos((wper / 1.15),serverinfo.y)
@@ -354,7 +355,7 @@ function DrawAScoreboard() --Not Commenting this cause its a clusterfuck of a me
 	
 	trashmanframe:SetPos( (ScrW() / 2)- (wper / 2), (ScrH() / 2) - (hper / 2) + (wper / 16) ) --Set the window in the middle of the players screen/game window
 	trashmanframe:SetSize( wper , hper / 8.9) --Set the size
-	trashmanframe:SetBackgroundColor(Color(76,76,76,255))
+	trashmanframe:SetBackgroundColor(GAMEMODE.Config.TrashmanColor)
 	trashmanframe:MakePopup()
 	
 	local trashmanlabel = vgui.Create( "DLabel",trashmanframe )
@@ -362,7 +363,7 @@ function DrawAScoreboard() --Not Commenting this cause its a clusterfuck of a me
 	trashmanlabel:SetPos(trashmanlabel.x,hper / 64)
 	trashmanlabel:SetColor(Color(255,255,255,255))
 	trashmanlabel:SetFont("Trebuchet18")
-	trashmanlabel:SetText("Trashman")
+	trashmanlabel:SetText("	 RECOLECTOR")
 	trashmanlabel:SizeToContents()
 	
 	
@@ -416,7 +417,7 @@ function DrawAScoreboard() --Not Commenting this cause its a clusterfuck of a me
 		local x,y = ListItem:GetSize()
 		plykills:SetColor(Color(255,255,255,255))
 		plykills:SetFont("Trebuchet24")
-		plykills:SetText("K:"..v:Frags().." / D:"..v:Deaths().."  Ping: "..v:Ping())
+		plykills:SetText("A: "..v:Frags().." / M: "..v:Deaths().."  Ping: "..v:Ping())
 		plykills:SizeToContents()
 		plykills:Center()
 		plykills:SetPos((wper / 16) * 10.4,plykills.y)
@@ -432,7 +433,7 @@ function DrawAScoreboard() --Not Commenting this cause its a clusterfuck of a me
 	
 	victimsframe:SetPos( (ScrW() / 2)- (wper / 2), (ScrH() / 2) - (hper / 2) + (wper / 5.29) ) --Set the window in the middle of the players screen/game window
 	victimsframe:SetSize( wper , hper - (hper / 6)) --Set the size
-	victimsframe:SetBackgroundColor(Color(76,76,76,255))
+	victimsframe:SetBackgroundColor(GAMEMODE.Config.VictimsColor)
 	victimsframe:MakePopup()
 	victimsframe:SetVerticalScrollbarEnabled(true)
 	
@@ -442,7 +443,7 @@ function DrawAScoreboard() --Not Commenting this cause its a clusterfuck of a me
 	victimslabel:SetPos(victimslabel.x,hper / 64)
 	victimslabel:SetColor(Color(255,255,255,255))
 	victimslabel:SetFont("Trebuchet18")
-	victimslabel:SetText("  Victims")
+	victimslabel:SetText("CHATARREROS")
 	victimslabel:SizeToContents()
 	
 	local victimscroll = vgui.Create( "DScrollPanel", victimsframe ) //Create the Scroll panel
@@ -501,7 +502,7 @@ function DrawAScoreboard() --Not Commenting this cause its a clusterfuck of a me
 			local x,y = ListItem:GetSize()
 			plykills:SetColor(Color(255,255,255,255))
 			plykills:SetFont("Trebuchet24")
-			plykills:SetText("K:"..v:Frags().." / D:"..v:Deaths().."  Ping: "..v:Ping())
+			plykills:SetText("A:"..v:Frags().." / M:"..v:Deaths().."  Ping: "..v:Ping())
 			plykills:SizeToContents()
 			plykills:Center()
 			plykills:SetPos((wper / 16) * 10.4,plykills.y)
@@ -525,17 +526,16 @@ function DrawTheQueue()
 	
 	queuetitle:SetPos( queueframe:GetPos() ) 
 	queuetitle:SetSize( wper / 3 ,   (wper / 16)) 
-	queuetitle:SetBackgroundColor(GAMEMODE.Config.TrashmanColor)
+	queuetitle:SetBackgroundColor(Color( 0, 0, 0, 255 ))
 	queuetitle:MakePopup()
 
 	
 	local queuetitletext = vgui.Create( "DLabel",queuetitle )
-	queuetitletext:SetPos((wper / 16) * 1.4,0)
+	queuetitletext:SetPos((wper / 16) * 1.0, 13)
 	queuetitletext:SetColor(Color(255,255,255,255))
 	queuetitletext:SetFont("Trebuchet18")
-	queuetitletext:SetText("Trashman Queue                     ") --Best Spacing
+	queuetitletext:SetText("Siguiente Recolector") --Best Spacing
 	queuetitletext:SizeToContents()
-	queuetitletext:Center()
 	
 	
 	local plusbutton = vgui.Create( "DButton" )
@@ -543,7 +543,7 @@ function DrawTheQueue()
 	plusbutton:SetPos(queuetitle:GetWide() / 1.35,queuetitle:GetTall() / 4.5)
 	plusbutton:SetSize(20,20 ) //Set the size of it
 	plusbutton:SetText("")
-    plusbutton:SetTooltip("Add Yourself to the Queue.")
+    plusbutton:SetTooltip("Unirte a la cola.")
 	
 	plusbutton:SetImage("icon16/user_add.png")
 	
@@ -561,8 +561,7 @@ function DrawTheQueue()
 	minusbutton:SetPos(queuetitle:GetWide() / 1.15,queuetitle:GetTall() / 4.5)
 	minusbutton:SetSize(20,20 ) //Set the size of it
 	minusbutton:SetText("")
-    minusbutton:SetTooltip("Remove Yourself from the Queue.")
-	
+    minusbutton:SetTooltip("Salir de la cola.")
 	minusbutton:SetImage("icon16/user_delete.png")
 	
 	function minusbutton:Paint(width,height)
@@ -631,10 +630,10 @@ function DrawTheQueue()
 			if(LocalPlayer():IsAdmin()) then
 				local plyminusbutton = vgui.Create( "DButton" ) //Add DPanel to the DIconLayout
 				plyminusbutton:SetParent(ListItem)
-				plyminusbutton:SetPos(ListItem:GetWide() / 1.2,ListItem:GetTall() / 6)
+				plyminusbutton:SetPos(ListItem:GetWide() / 1.15,ListItem:GetTall() / 4)
 				plyminusbutton:SetSize(20,20 ) //Set the size of it
 				plyminusbutton:SetText("")
-				plyminusbutton:SetTooltip("Remove player from the Queue.")
+				plyminusbutton:SetTooltip("Remover jugador de la cola.")
 				
 				plyminusbutton:SetImage("icon16/user_delete.png")
 				
@@ -761,19 +760,19 @@ function PrintTCMessage(data)
 	local customstring = data:ReadString()
 	
 	if(i == 0) then
-		chat.AddText(Color(120,152,27),"[TrashCompactor]: ", Color(0,200,20), customstring.." is the new Trashman!")
+		chat.AddText(Color(120,152,27),"[Trash Compactor] ", Color(255, 255, 255), customstring.." es el nuevo Recolector!")
 	elseif(i == 1) then
-		chat.AddText(Color(120,152,27),"[TrashCompactor]: ", Color(40,200,20), customstring.." was AFK for too long!")
+		chat.AddText(Color(120,152,27),"[Trash Compactor] ", Color(255, 255, 255), customstring.." permaneció AFK por mucho tiempo!")
 	elseif(i == 2) then
-		chat.AddText(Color(120,152,27),"[TrashCompactor]: ", Color(200,20,20), "AFK Warning: You have "..customdata.." seconds to move!")
+		chat.AddText(Color(120,152,27),"[Trash Compactor] ", Color(209,0,39), "AFK: ", Color(255, 255, 255), "Tienes "..customdata.." segundos para moverte!")
 	elseif(i == 3) then
-		chat.AddText(Color(120,152,27),"[TrashCompactor]: ", Color(58,191,184), "You have added yourself to the queue.")
+		chat.AddText(Color(120,152,27),"[Trash Compactor] ", Color(255, 255, 255), "Has entrado a la cola.")
 	elseif(i == 4) then
-		chat.AddText(Color(120,152,27),"[TrashCompactor]: ", Color(58,191,184), "You have removed yourself from the queue.")
+		chat.AddText(Color(120,152,27),"[Trash Compactor] ", Color(255, 255, 255), "Has salido de la cola.")
 	elseif(i == 5) then
-		chat.AddText(Color(120,152,27),"[TrashCompactor]: ", Color(209,0,39), "ERROR: ", Color(58,191,184), "Player is already in the queue.")
+		chat.AddText(Color(120,152,27),"[Trash Compactor] ", Color(209,0,39), "ERROR: ", Color(255, 255, 255), "Jugador ya está en la cola.")
 	elseif(i == 6) then
-		chat.AddText(Color(120,152,27),"[TrashCompactor]: ", Color(58,191,184), "You will become the Trashman next round.")
+		chat.AddText(Color(120,152,27),"[Trash Compactor] ", Color(255, 255, 255), "Serás Recolector en la siguiente ronda.")
 	end
 end
 usermessage.Hook ("PrintTCMessage" , PrintTCMessage )

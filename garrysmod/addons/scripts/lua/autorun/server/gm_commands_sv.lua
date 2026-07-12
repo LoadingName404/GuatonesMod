@@ -122,6 +122,7 @@ local gmCommands = {
         "mf_enabled 1",
         "mf_mindamage 0",
         "mf_maxdamage 0",
+        "mp_falldamage 1",
         "vault_enabled 1",
         "proximity_enabled 1",
         "proximity_deadtalk 0",
