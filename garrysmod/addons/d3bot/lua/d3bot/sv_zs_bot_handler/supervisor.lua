@@ -4,8 +4,8 @@ hook.Add("PreRestartRound", D3bot.BotHooksId.."PreRestartRoundSupervisor", funct
 function D3bot.GetDesiredBotCount()
 	local wave = math.max(1, GAMEMODE:GetWave())
 	local minutes = (CurTime() - roundStartTime) / 60
-	local allowedTotal = game.MaxPlayers() - 2
-	local allowedBots = allowedTotal - #player.GetHumans()
+	local allowedTotal = game.MaxPlayers() - 1
+	local allowedBots = allowedTotal
 	local mapParams = D3bot.MapNavMesh.Params
 	local zombieFormula = ((mapParams.ZPP or D3bot.ZombiesPerPlayer) + (mapParams.ZPPW or D3bot.ZombiesPerPlayerWave) * wave) * #player.GetHumans() + (mapParams.ZPM or D3bot.ZombiesPerMinute) * minutes + (mapParams.ZPW or D3bot.ZombiesPerWave) * wave
 	local zombiesCount = math.Clamp(
