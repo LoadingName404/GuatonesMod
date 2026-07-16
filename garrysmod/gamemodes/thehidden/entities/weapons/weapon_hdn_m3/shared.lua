@@ -5,7 +5,7 @@ end
 SWEP.HoldType			= "ar2"
 
 if CLIENT then
-   SWEP.PrintName			= "Benilli M3"			
+   SWEP.PrintName			= "Benelli M3"			
    SWEP.Author				= "Fortune"
 
    SWEP.Slot	= 0
@@ -76,8 +76,8 @@ SWEP.DeployPunch = Angle(10,5,0) // The view punch when you draw your weapon.
 
 SWEP.UseHands			= true
 SWEP.ViewModelFlip		= true
-SWEP.ViewModelFOV		= 64
-SWEP.ViewModel			= "models/weapons/v_shot_m3super90.mdl"
+SWEP.ViewModelFOV		= 54
+SWEP.ViewModel			= "models/weapons/cstrike/c_shot_m3super90.mdl"
 SWEP.WorldModel			= "models/weapons/w_shot_m3super90.mdl"
 
 SWEP.SwayScale = 1

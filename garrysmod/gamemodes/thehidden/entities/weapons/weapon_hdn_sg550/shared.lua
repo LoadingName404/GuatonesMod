@@ -75,8 +75,8 @@ SWEP.DeployPunch = Angle(10,5,0) // The view punch when you draw your weapon.
 
 SWEP.UseHands			= true
 SWEP.ViewModelFlip		= true
-SWEP.ViewModelFOV		= 70
-SWEP.ViewModel			= "models/weapons/v_snip_sg550.mdl"
+SWEP.ViewModelFOV		= 54
+SWEP.ViewModel			= "models/weapons/cstrike/c_snip_sg550.mdl"
 SWEP.WorldModel			= "models/weapons/w_snip_sg550.mdl"
 
 SWEP.SwayScale = 1
