@@ -409,8 +409,8 @@ end
 
 function SWEP:GetPrimaryCone()
    local cone = self.Primary.Cone or 0.2
-   -- 15% accuracy bonus when sighting
-   return self:GetIronsights() and (cone * 0.85) or cone
+   -- 50% accuracy bonus when sighting
+   return self:GetIronsights() and (cone * 0.5) or cone
 end
 
 function SWEP:GetHeadshotMultiplier(victim, dmginfo)

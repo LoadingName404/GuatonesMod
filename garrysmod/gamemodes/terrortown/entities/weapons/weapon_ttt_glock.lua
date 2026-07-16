@@ -40,3 +40,26 @@ SWEP.ViewModel             = "models/weapons/cstrike/c_pist_glock18.mdl"
 SWEP.WorldModel            = "models/weapons/w_pist_glock18.mdl"
 
 SWEP.IronSightsPos         = Vector( -5.775, 0, 2.95 )
+
+function SWEP:PrimaryAttack(worldsnd)
+
+    if not self:GetIronsights() then
+        return self.BaseClass.PrimaryAttack(self, worldsnd)
+    end
+
+    if not self:CanPrimaryAttack() then return end
+
+    self.BurstShots = (self.BurstShots or 0) + 1
+
+    self.BaseClass.PrimaryAttack(self, worldsnd)
+
+    if self.BurstShots >= 3 then
+        self.BurstShots = 0
+
+        self:SetNextPrimaryFire(CurTime() + 0.5)
+        self:SetNextSecondaryFire(CurTime() + 0.5)
+    else
+        self:SetNextPrimaryFire(CurTime() + 0.05)
+        self:SetNextSecondaryFire(CurTime() + 0.05)
+    end
+end
