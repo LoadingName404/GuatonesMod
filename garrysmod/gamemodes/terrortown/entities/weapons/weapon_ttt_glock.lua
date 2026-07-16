@@ -33,7 +33,7 @@ SWEP.AmmoEnt               = "item_ammo_pistol_ttt"
 SWEP.Kind                  = WEAPON_PISTOL
 SWEP.WeaponID              = AMMO_GLOCK
 
-SWEP.HeadshotMultiplier    = 1.75
+SWEP.HeadshotMultiplier    = 2.5
 
 SWEP.UseHands              = true
 SWEP.ViewModel             = "models/weapons/cstrike/c_pist_glock18.mdl"
