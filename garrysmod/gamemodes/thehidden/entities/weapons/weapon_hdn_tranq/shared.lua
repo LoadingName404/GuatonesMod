@@ -9,6 +9,8 @@ if CLIENT then
    SWEP.Author				= "Fortune"
 
    SWEP.Slot	= 1
+
+   SWEP.DrawCrosshair   = false
 end
 
 SWEP.Base				= "weapon_base"
@@ -59,18 +61,19 @@ if CLIENT then
    	function DrawCrossRect( x, y, w, h )
    		surface.DrawRect( x, y, w, h )
 
-   		surface.SetDrawColor( Color( 0, 0, 0 ) )
+   		surface.SetDrawColor( Color( 0, 0, 200, 50 ) )
    		surface.DrawOutlinedRect( x-1, y-1, w+2, h+2)
    	end
 
-   	local h = 2
-   	local len = 10
+   	local h = 1
+   	local len = 15
 
 	function SWEP:DrawHUD()
+
 		local LShootTime = self:LastShootTime()
 		
 		
-		local gap = 2
+		local gap = 10
 		local x = ScrW()/2 
 		local y = ScrH()/2 
 		
@@ -79,9 +82,6 @@ if CLIENT then
 
 		surface.SetDrawColor(Color(255,255,255,255))
 		DrawCrossRect( x + gap , y - h/2, len, h)
-
-		surface.SetDrawColor(Color(255,255,255,255))
-		DrawCrossRect( x - h/2, y + gap, h, len)
 
 	end
 	

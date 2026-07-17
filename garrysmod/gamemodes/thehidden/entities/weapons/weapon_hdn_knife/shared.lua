@@ -9,6 +9,8 @@ if CLIENT then
    SWEP.Author				= "Fortune"
 
    SWEP.Slot	= 0
+
+	SWEP.DrawCrosshair   = false
 end
 
 SWEP.Base				= "weapon_base"
