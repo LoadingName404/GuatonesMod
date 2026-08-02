@@ -13,7 +13,6 @@ local alreadyApplied = false
 local gmCommands = {
 
     cinema_modded = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 0",
@@ -25,7 +24,6 @@ local gmCommands = {
     },
 
     deathrun = {
-        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",
@@ -42,7 +40,6 @@ local gmCommands = {
     },
 
     driveandseek = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "dph_sv_dynamicheight 0",
         "push_enabled 0",
@@ -59,7 +56,6 @@ local gmCommands = {
     },
 
     extremefootballthrowdown = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "dph_sv_dynamicheight 0",
         "push_enabled 1",
@@ -74,7 +70,6 @@ local gmCommands = {
     },
 
     hideandseek = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",
@@ -88,7 +83,6 @@ local gmCommands = {
     },
 
     hlrally = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 0",
@@ -102,7 +96,6 @@ local gmCommands = {
     },
 
     melonbomber = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "dph_sv_dynamicheight 0",
         "push_enabled 0",
@@ -116,7 +109,6 @@ local gmCommands = {
     },
 
     murder = {
-        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -132,7 +124,6 @@ local gmCommands = {
     },
 
     prop_hunt = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 0",
         "mf_enabled 1",
@@ -146,7 +137,6 @@ local gmCommands = {
     },
 
     sandbox = {
-        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -163,7 +153,6 @@ local gmCommands = {
     },
 
     stopitslender = {
-        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 0",
@@ -177,7 +166,6 @@ local gmCommands = {
     },
 
     terrortown = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -213,15 +201,10 @@ local gmCommands = {
 
         "ttt_haste_minutes_per_death 0.3",
         "ttt_haste_starting_minutes 3",
-
-        --Weapons
-        --"ttt_rp_railgun_enabled 0", Unknown command
-        --"ttt_rp_pocket_enabled 0",  Unknown command
     },
 
     thehidden = {
         --ajustes generales
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 1",
         "mf_enabled 1",
@@ -236,7 +219,6 @@ local gmCommands = {
 
     trashcompactor = {
         --ajustes generales
-        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -254,7 +236,6 @@ local gmCommands = {
 
     youtoucheditlast = {
         --ajustes generales
-        --"gib_aq_enable 1", desactivado por motivos de optimización
         "d_walldamage_enabled 1",
         "push_enabled 1",
         "mf_enabled 1",
@@ -274,7 +255,6 @@ local gmCommands = {
     },
 
     zombiesurvival = {
-        --"gib_aq_enable 0", desactivado por motivos de optimización
         "d_walldamage_enabled 0",
         "push_enabled 0", --Inutil debido a que en este mod se traspasan entre todos.
         "mf_enabled 0", --Imposible balancear esta weá.

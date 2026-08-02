@@ -9,13 +9,9 @@ local WORKSHOP_GLOBAL = {
     "3681947708", --Pack PlayerModels para GuatonesMod
     
     -- Addons para evitar errores
-    "284338248", --Decapitation Mod
-    "3662320579", --MRFE
-    "3664682064", --Advanced Vaulting
     "3670984537", --SVGibs
     "2916561591", --[wOS] DynaBase - Dynamic Animation Manager
-    "3656974264", --VManip Server Patch
-    "2155841271", --[VManip] Contextual Animations
+    "3776004554", --FPBody
     "3746290364", --[TTT] Spectator Deathmatch
     "3728779375", --GuatonesMod ActMod - Content
     "3682041393", --Expansion pack
