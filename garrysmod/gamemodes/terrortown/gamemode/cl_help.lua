@@ -175,6 +175,11 @@ function HELPSCRN:Show()
       cb.Label:SetWrap(true)
    end
 
+   cb = dcross:NumSlider(GetTranslation("set_cross_gap"), "ttt_crosshair_gap", 0, 3, 1)
+   if cb.Label then
+      cb.Label:SetWrap(true)
+   end
+
    cb = dcross:NumSlider(GetTranslation("set_cross_thickness"), "ttt_crosshair_thickness", 1, 10, 0)
    if cb.Label then
       cb.Label:SetWrap(true)

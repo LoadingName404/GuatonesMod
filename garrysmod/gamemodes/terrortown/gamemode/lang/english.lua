@@ -1098,6 +1098,7 @@ L.set_cross_color = "Custom color"
 L.set_hip_cross_opacity = "Opacity"
 L.set_cross_thickness = "Thickness"
 L.set_cross_outlinethickness = "Outline thickness"
+L.set_cross_gap = "Gap"
 
 --- 2025-09-04
 L.radio_button_glock  = "Glock shots"

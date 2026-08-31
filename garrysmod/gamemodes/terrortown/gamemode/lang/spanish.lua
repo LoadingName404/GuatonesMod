@@ -1096,3 +1096,13 @@ L.sb_playervolume = "Volumen del jugador"
 
 --- 2021-09-22
 L.tip41 = "Puedes ajustar el volumen del micrófono de un jugador haciendo click derecho en el botón de silenciar al final de la tabla de puntuaciones."
+
+--- 2025-03-11
+L.set_title_cross = "Ajustes de la mira"
+
+L.set_cross_color_enable = "Activar color personalizado"
+L.set_cross_color = "Color personalizado"
+L.set_hip_cross_opacity = "Opacidad"
+L.set_cross_thickness = "Grosor"
+L.set_cross_outlinethickness = "Grosor del contorno"
+L.set_cross_gap = "Abertura"
