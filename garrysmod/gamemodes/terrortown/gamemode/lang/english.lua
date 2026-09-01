@@ -1091,7 +1091,7 @@ L.tip41 = "You can adjust a player's microphone volume by right-clicking their m
 L.set_msg_cue = "Play sound cue when a notification appears"
 
 --- 2025-03-11
-L.set_title_cross = "Crosshair settings"
+L.set_title_cross = "Crosshair Settings"
 
 L.set_cross_color_enable = "Enable custom color"
 L.set_cross_color = "Custom color"
@@ -1099,6 +1099,10 @@ L.set_hip_cross_opacity = "Opacity"
 L.set_cross_thickness = "Thickness"
 L.set_cross_outlinethickness = "Outline thickness"
 L.set_cross_gap = "Gap"
+L.set_cross_dynamic = "Dynamic Crosshair"
+L.set_cross_dynamic_tip = "When enabled, the crosshair grows with your weapon's spread and recoil, like TTT's default crosshair. Disable for a static crosshair that stays the same size."
+L.set_cross_dot_enable = "Show center dot"
+L.set_cross_dot_size = "Center dot size"
 
 --- 2025-09-04
 L.radio_button_glock  = "Glock shots"

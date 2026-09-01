@@ -142,6 +142,9 @@ function HELPSCRN:Show()
 
    dcross:CheckBox(GetTranslation("set_cross_disable"), "ttt_disable_crosshair")
 
+   local dyncb = dcross:CheckBox(GetTranslation("set_cross_dynamic"), "ttt_crosshair_dynamic")
+   dyncb:SetTooltip(GetTranslation("set_cross_dynamic_tip"))
+
    dcross:CheckBox(GetTranslation("set_cross_color_enable"), "ttt_crosshair_color_enable")
 
    cb = vgui.Create("DColorMixer")
@@ -186,6 +189,13 @@ function HELPSCRN:Show()
    end
 
    cb = dcross:NumSlider(GetTranslation("set_cross_outlinethickness"), "ttt_crosshair_outlinethickness", 0, 4, 0)
+   if cb.Label then
+      cb.Label:SetWrap(true)
+   end
+
+   dcross:CheckBox(GetTranslation("set_cross_dot_enable"), "ttt_crosshair_dot_enable")
+
+   cb = dcross:NumSlider(GetTranslation("set_cross_dot_size"), "ttt_crosshair_dot_size", 1, 10, 0)
    if cb.Label then
       cb.Label:SetWrap(true)
    end

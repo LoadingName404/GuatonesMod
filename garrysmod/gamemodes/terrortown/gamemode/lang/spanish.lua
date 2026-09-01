@@ -244,8 +244,8 @@ L.set_tips      = "Mostrar consejos en la parte inferior de la pantalla mientras
 L.set_startpopup = "Duración de la ventana de información al comienzo de la ronda"
 L.set_startpopup_tip = "Cuando comienza la ronda, aparece una pequeña ventana en la parte inferior de la pantalla unos segundos. Cambia aquí el tiempo que está."
 
-L.set_cross_opacity = "Opacidad de la mira"
-L.set_cross_disable = "Desactivar la mira completamente"
+L.set_cross_opacity = "Opacidad de la retícula"
+L.set_cross_disable = "Desactivar la retícula completamente"
 L.set_minimal_id    = "Identificación minimalista del objetivo (no muestra karma, consejos, etc.)"
 L.set_healthlabel   = "Mostrar estado de la salud en la barra de salud"
 L.set_lowsights     = "Bajar el arma al usar la mira"
@@ -1060,8 +1060,8 @@ L.set_avoid_det_tip = "Activa esto para decirle al servidor que no seas detectiv
 L.drop_no_ammo = "No tienes munición suficiente como para soltar una caja de munición."
 
 --- v31
-L.set_cross_brightness = "Luminosidad de la mira"
-L.set_cross_size = "Tamaño de la mira"
+L.set_cross_brightness = "Luminosidad de la retícula"
+L.set_cross_size = "Tamaño de la retícula"
 
 --- 2015-05-25
 L.hat_retrieve = "Recogiste el sombrero de un detective."
@@ -1098,7 +1098,7 @@ L.sb_playervolume = "Volumen del jugador"
 L.tip41 = "Puedes ajustar el volumen del micrófono de un jugador haciendo click derecho en el botón de silenciar al final de la tabla de puntuaciones."
 
 --- 2025-03-11
-L.set_title_cross = "Ajustes de la mira"
+L.set_title_cross = "Ajustes de la retícula"
 
 L.set_cross_color_enable = "Activar color personalizado"
 L.set_cross_color = "Color personalizado"
@@ -1106,3 +1106,7 @@ L.set_hip_cross_opacity = "Opacidad"
 L.set_cross_thickness = "Grosor"
 L.set_cross_outlinethickness = "Grosor del contorno"
 L.set_cross_gap = "Abertura"
+L.set_cross_dynamic = "Retícula dinámica"
+L.set_cross_dynamic_tip = "Si está activado, la retícula crece según la precisión y el retroceso del arma, como la retícula por defecto de TTT. Desactívalo para tener una retícula estática que mantiene siempre el mismo tamaño."
+L.set_cross_dot_enable = "Punto central"
+L.set_cross_dot_size = "Tamaño del punto central"

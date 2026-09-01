@@ -132,6 +132,7 @@ if CLIENT then
    local crosshair_brightness = CreateConVar("ttt_crosshair_brightness", "1.0", FCVAR_ARCHIVE)
    local crosshair_size = CreateConVar("ttt_crosshair_size", "1.0", FCVAR_ARCHIVE)
    local crosshair_gap = CreateConVar("ttt_crosshair_gap", "1.0", FCVAR_ARCHIVE)
+   local crosshair_dynamic = CreateConVar("ttt_crosshair_dynamic", "1", FCVAR_ARCHIVE)
    local disable_crosshair = CreateConVar("ttt_disable_crosshair", "0", FCVAR_ARCHIVE)
 
    local enable_color_crosshair = CreateConVar("ttt_crosshair_color_enable", "0", FCVAR_ARCHIVE)
@@ -142,6 +143,9 @@ if CLIENT then
    local crosshair_opacity = CreateConVar("ttt_crosshair_opacity", "1", FCVAR_ARCHIVE)
    local crosshair_thickness = CreateConVar("ttt_crosshair_thickness", "1", FCVAR_ARCHIVE)
    local crosshair_outlinethickness = CreateConVar("ttt_crosshair_outlinethickness", "0", FCVAR_ARCHIVE)
+
+   local crosshair_dot_enable = CreateConVar("ttt_crosshair_dot_enable", "0", FCVAR_ARCHIVE)
+   local crosshair_dot_size = CreateConVar("ttt_crosshair_dot_size", "3", FCVAR_ARCHIVE)
 
    local mat_antialias = GetConVar("mat_antialias")
 
@@ -157,17 +161,23 @@ if CLIENT then
 
       local x = math.floor(ScrW() / 2.0)
       local y = math.floor(ScrH() / 2.0)
-      local scale = math.max(0.2, 10 * self:GetPrimaryCone())
+      local scale = 1
 
-      if not static then
-         local LastShootTime = self:LastShootTime()
-         scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
+      if crosshair_dynamic:GetBool() then
+         scale = math.max(0.2, 10 * self:GetPrimaryCone())
+
+         if not static then
+            local LastShootTime = self:LastShootTime()
+            scale = scale * (2 - math.Clamp( (CurTime() - LastShootTime) * 5, 0.0, 1.0 ))
+         end
       end
 
       local alpha = sights and sights_opacity:GetFloat() or crosshair_opacity:GetFloat()
       local bright = crosshair_brightness:GetFloat() or 1
 
-      gap = gap or math.floor((20 * crosshair_gap:GetFloat()) * scale * (sights and 0.8 or 1))
+      local sights_gap = crosshair_dynamic:GetBool() and sights
+
+      gap = gap or math.floor((20 * crosshair_gap:GetFloat()) * scale * (sights_gap and 0.8 or 1))
       local length = math.floor(gap + (25 * crosshair_size:GetFloat()) * scale)
 
       local thickness = math.max(1, crosshair_thickness:GetInt())
@@ -239,6 +249,13 @@ if CLIENT then
          surface.DrawLine( x + length, y, x + gap, y )
          surface.DrawLine( x, y - length, x, y - gap )
          surface.DrawLine( x, y + length, x, y + gap )
+      end
+
+      if crosshair_dot_enable:GetBool() then
+         local dot_size = math.max(1, crosshair_dot_size:GetInt())
+         local dot_offset = math.floor(dot_size / 2)
+
+         surface.DrawRect( x - dot_offset, y - dot_offset, dot_size, dot_size )
       end
    end
 
