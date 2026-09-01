@@ -12,7 +12,8 @@ local WORKSHOP_GLOBAL = {
     "3670984537", --SVGibs
     "2916561591", --[wOS] DynaBase - Dynamic Animation Manager
     "3776004554", --FPBody
-    "3746290364", --[TTT] Spectator Deathmatch
+    "3656974264", --VManip Server Patch
+    "2155841271", --[VManip] Contextual Animations
     "3728779375", --GuatonesMod ActMod - Content
     "3682041393", --Expansion pack
     "3567487307", --More Emotes
@@ -70,6 +71,10 @@ local WORKSHOP_POR_GAMEMODE = {
         "458317267", --1986 Lotus 98T F1 [simfphys Update 2017-07-16]
     },
 
+    ["lidar"] = {
+        "2813176307",
+    },
+
     ["melonbomber"] = {
         "237537750",
     },
@@ -86,6 +91,7 @@ local WORKSHOP_POR_GAMEMODE = {
         "3683632559", --[TTT] Classic Weapons Remake
         "3645559575", --TTT Weapon Collection en Español
         "3741378144", --TTT SCP Weapons Collection en Español
+        "3746290364", --[TTT] Spectator Deathmatch
     },
 
     ["thehidden"] = {

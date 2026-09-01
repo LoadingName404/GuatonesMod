@@ -95,6 +95,20 @@ local gmCommands = {
         "sv_airaccelerate 10",
     },
 
+    lidar = {
+        --"gib_aq_enable 0", desactivado por motivos de optimización
+        "d_walldamage_enabled 0",
+        "push_enabled 1",
+        "mf_enabled 1",
+        "mf_mindamage 0",
+        "mf_maxdamage 0",
+        "vault_enabled 1",
+        "proximity_enabled 1",
+        "proximity_deadtalk 1",
+        "sv_gravity 600",
+        "sv_airaccelerate 10",
+    },
+
     melonbomber = {
         "d_walldamage_enabled 0",
         "dph_sv_dynamicheight 0",

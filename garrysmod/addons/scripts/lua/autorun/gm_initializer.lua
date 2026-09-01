@@ -56,6 +56,12 @@ local GM_SCRIPTS = {
         },
     },
 
+    -- ── Lidar ────────────────────────────────────────────────
+    lidar = {
+        server = { "default/proximity-voice-chat/sv_proximity.lua" },
+        client = { "default/proximity-voice-chat/cl_proximity.lua" },
+    },
+
     -- ── MelonBomber ──────────────────────────────────────────
     melonbomber = {
         server = { "default/proximity-voice-chat/sv_proximity.lua" },

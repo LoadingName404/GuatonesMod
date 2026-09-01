@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+venv/
+state_status.json
+state_ddns.json

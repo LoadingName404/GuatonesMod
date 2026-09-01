@@ -1,0 +1,107 @@
+-- ============================================================
+--  TTS Chat (Piper) - Servidor
+--  Convierte el chat de los jugadores en audio via Piper TTS
+--  Corre en TODOS los gamemodes (segun lo pedido).
+-- ============================================================
+--
+-- Plantilla: copiar sin el sufijo ".example" y completar los valores reales.
+-- El archivo real (sv_tts.lua) esta en .gitignore, nunca se commitea.
+
+-- ==================== CONFIGURACION ====================
+-- Apunta al relay Python (ver relay-gmod/ para dev/test, /opt/relay-gmod
+-- para produccion). Local: "http://127.0.0.1:<puerto>/tts".
+local BRIDGE_URL = "http://127.0.0.1:9001/tts"
+
+-- Debe ser IDENTICO al RELAY_TOKEN del .env del relay que se esta usando.
+local RELAY_TOKEN = "CHANGEME-GeneraUnaClaveAleatoria"
+
+-- URL publica donde tu webserver sirve la carpeta del FastDL, apuntando
+-- EXACTAMENTE a la carpeta "piper" dentro de garrysmod-streaming-content.
+local FASTDL_BASE_URL = "https://fastdl.guatonesmod.cl/garrysmod-streaming-content/piper/"
+
+local MAX_TEXT_LEN = 200
+local EXCLUDED_PREFIXES = { "!", "/", "@", "." } -- comandos de ULX, ULib, sourcemod-style, etc.
+-- =========================================================
+
+util.AddNetworkString("TTS_Play")
+
+-- numero de secuencia por jugador: asegura que si dos respuestas del bridge
+-- llegan fuera de orden, el cliente siempre se quede con la mas reciente.
+local seqCounter = {}
+
+local function IsCommandMessage(text)
+    local first = string.sub(text, 1, 1)
+    for _, prefix in ipairs(EXCLUDED_PREFIXES) do
+        if first == prefix then return true end
+    end
+    return false
+end
+
+hook.Add("PlayerSay", "TTS_PiperChatHook", function(ply, text, teamChat)
+    if not IsValid(ply) or ply:IsBot() then return end
+    if not text or text == "" then return end
+    if IsCommandMessage(text) then return end
+
+    -- Requiere tener una voz equipada (item de Pointshop2 en el slot "TTS Voice").
+    -- Sin nada equipado, el jugador simplemente no genera audio: no gastamos
+    -- nada de CPU de Piper ni mandamos peticion al bridge.
+    local voiceItem = ply.PS2_GetItemInSlot and ply:PS2_GetItemInSlot("TTS Voice")
+    if not voiceItem or not voiceItem.class or not voiceItem.class.VoiceId then
+        return
+    end
+    local voiceId = voiceItem.class.VoiceId
+
+    text = string.Trim(text)
+    if #text == 0 then return end
+    if #text > MAX_TEXT_LEN then
+        text = string.sub(text, 1, MAX_TEXT_LEN)
+    end
+
+    local sid64 = ply:SteamID64()
+    seqCounter[sid64] = (seqCounter[sid64] or 0) + 1
+    local mySeq = seqCounter[sid64]
+
+    local payload = util.TableToJSON({
+        text = text,
+        steamid = sid64,
+        voice = voiceId,
+    })
+
+    HTTP({
+        url = BRIDGE_URL,
+        method = "POST",
+        headers = {
+            ["Content-Type"] = "application/json",
+            ["X-Relay-Token"] = RELAY_TOKEN,
+        },
+        body = payload,
+        type = "application/json",
+        success = function(code, body)
+            if not IsValid(ply) then return end
+
+            if code ~= 200 then
+                print("[TTS] El bridge respondio codigo " .. tostring(code))
+                return
+            end
+
+            local resp = util.JSONToTable(body)
+            if not resp or not resp.ok then
+                print("[TTS] Error del bridge: " .. tostring(resp and resp.error))
+                return
+            end
+
+            local fullURL = FASTDL_BASE_URL .. resp.filename
+
+            net.Start("TTS_Play")
+                net.WriteEntity(ply)
+                net.WriteString(fullURL)
+                net.WriteUInt(mySeq, 32)
+            net.Broadcast()
+        end,
+        failed = function(err)
+            print("[TTS] No se pudo contactar al bridge local: " .. tostring(err))
+        end,
+    })
+
+    -- No modificamos el texto del chat: la reproduccion de audio es en paralelo.
+end)

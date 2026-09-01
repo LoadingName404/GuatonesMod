@@ -26,7 +26,7 @@ Servidor multi-gamemode de Garry's Mod. Cada gamemode y cada addon con personali
 
 | Addon | Qué hace |
 |---|---|
-| [scripts](garrysmod/addons/scripts/CLAUDE.md) | Carpeta de scripts sueltos del servidor: anti-AFK, anti-VPN, ban automático por palabras/links prohibidos, logs a Discord (vía `relay.js.example`), pantallas de carga dinámicas, comandos de consola por gamemode/mapa, fixes puntuales de TTT/Murder/ActMod |
+| [scripts](garrysmod/addons/scripts/CLAUDE.md) | Carpeta de scripts sueltos del servidor: anti-AFK, anti-VPN, ban automático por palabras/links prohibidos, logs a Discord (vía el relay Python, ver [relay-gmod/](relay-gmod/)), pantallas de carga dinámicas, comandos de consola por gamemode/mapa, fixes puntuales de TTT/Murder/ActMod |
 | [d3bot](garrysmod/addons/d3bot/CLAUDE.md) | IA de bots zombi/superviviente para Zombie Survival (fork de AzBot) |
 | [ZS ULX Custom](garrysmod/addons/zs_ulx_custom/CLAUDE.md) | Comandos ULX para administrar partidas de Zombie Survival |
 | [ULXCustom](garrysmod/addons/ulxcustom/CLAUDE.md) | Comandos extra para ULX (tercera persona, fun/utility) con cambios locales activos |
@@ -50,7 +50,7 @@ Servidor multi-gamemode de Garry's Mod. Cada gamemode y cada addon con personali
 - Anti-AFK genérico (kick) + anti-AFK de ronda para TTT/Murder/ZS (kill)
 - Auto-ban por palabras/links de hacks/cheats en chat o nombre de conexión
 - Auto-kick de VPN (vía relay + proxycheck.io) — desactivado hasta configurar token
-- Logs de partidas/bans/conexiones a Discord (vía `relay.js.example`, desactivado hasta configurar token)
+- Logs de partidas/bans/conexiones a Discord (vía el relay Python — producción en `/opt/relay-gmod`, copia de dev/test en [relay-gmod/](relay-gmod/) —, desactivado hasta configurar token)
 - Pantallas de carga dinámicas por mapa/gamemode
 - Penalización progresiva por karma en TTT (desactivado, requiere configurar)
 - Identidad aleatoria del asesino en Murder usando modelos de PointShop2

@@ -8,6 +8,7 @@
 !garrysmod/addons/
 !garrysmod/lua/
 !garrysmod/cfg/
+!relay-gmod/
 
 # Archivos especificos
 !garrysmod/data/
@@ -25,6 +26,7 @@
 !garrysmod/lua/**/*
 !garrysmod/cfg/**/*
 !garrysmod/data/d3bot/**/*
+!relay-gmod/**/*
 
 # Archivos criticos #en la misma ubicacion se proporsiona un example
 garrysmod/addons/scripts/lua/autorun/server/vpn_kicker.lua
@@ -34,9 +36,18 @@ garrysmod/addons/scripts/lua/autorun/server/discord_status.lua
 garrysmod/addons/scripts/lua/autorun/server/discord_connections.lua
 garrysmod/addons/scripts/lua/guatonesmod/gamemode_scripts/terrortown/discord_ttt_logs.lua
 garrysmod/addons/scripts/lua/guatonesmod/gamemode_scripts/terrortown/ttt_karma_progressive_ban.lua
+garrysmod/addons/tts_voice/lua/autorun/server/sv_tts.lua
 
 garrysmod/cfg/secret.cfg
 garrysmod/cfg/banned_ip.cfg
+
+# relay-gmod (copia de dev/test del relay Python de produccion en /opt/relay-gmod)
+relay-gmod/.env
+relay-gmod/venv/
+relay-gmod/__pycache__/
+relay-gmod/app/__pycache__/
+relay-gmod/state_status.json
+relay-gmod/state_ddns.json
 
 #FastDL
 loadingurl/garrysmod/**/*
