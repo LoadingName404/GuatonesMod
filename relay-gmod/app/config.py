@@ -63,9 +63,21 @@ VOICES = {
         "label": "Español (Argentina, Daniela)",
         "model": "/home/loading/projects/piper/models/es_AR-daniela-high.onnx",
     },
-    "jorge":{
-        "label": "Español (Loquendo)",
-        "model": "/home/loading/projects/piper/models/jorge.onnx",
+    "jorge_loquendo":{
+        "label": "Español (Loquendo, Jorge)",
+        "model": "/home/loading/projects/piper/models/jorge_loquendo.onnx",
+    },
+    "juan_loquendo":{
+        "label": "Español (Loquendo, Juan)",
+        "model": "/home/loading/projects/piper/models/juan_loquendo.onnx",
+    },
+    "hatsume_miku": {
+        "label": "Español (Hatsume Miku)",
+        "model": "/home/loading/projects/piper/models/hatsume_miku.onnx",
+    },
+    "kasane_teto": {
+        "label": "Español (Kasane Teto)",
+        "model": "/home/loading/projects/piper/models/kasane_teto.onnx",
     },
 }
 

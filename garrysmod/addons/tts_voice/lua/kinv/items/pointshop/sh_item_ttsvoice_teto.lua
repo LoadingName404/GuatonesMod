@@ -1,9 +1,10 @@
 ITEM.baseClass = "base_tts_voice"
-ITEM.PrintName = "Voz: Sharvard (ES)"
+ITEM.PrintName = "Voz: Kasane Teto (ES)"
 ITEM.Description = "Voz en espanol para el TTS del chat.\nEquipala para que tus mensajes se lean en voz alta."
+ITEM.material = "guatonesmod/ttspointshop/teto.vmt"
 
 -- Debe coincidir EXACTO con la key correspondiente en VOICES dentro de app.py
-ITEM.static.VoiceId = "es_es_sharvard"
+ITEM.static.VoiceId = "kasane_teto"
 
 ITEM.static.Price = {
 	points = 50000,

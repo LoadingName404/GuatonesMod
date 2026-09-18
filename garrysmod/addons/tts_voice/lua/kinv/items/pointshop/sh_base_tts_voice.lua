@@ -18,7 +18,24 @@ function ITEM:CanBeEquippedInSlot( slotName )
 	return slotName == "TTS Voice"
 end
 
--- Sin icono/material propio todavia: hereda el placeholder (rectangulo rojo)
--- de base_pointshop_item. Para items reales, agregar un material en
--- materials/ y overridear ITEM:getIcon() / ITEM.static:GetPointshopIconControl()
--- igual que hace sh_base_hat.lua o el sh_base_emote_unlock.lua del DLC de ActMod.
+-- Icono: mismo patron que sh_base_emote_unlock.lua del DLC de ActMod (item
+-- "token" plano, no un modelo 3D como los hats). Sin esto, poner
+-- ITEM.material en la clase concreta no alcanza -- base_pointshop_item no
+-- sabe usarlo y sigue mostrando el placeholder rojo.
+function ITEM.static:GetPointshopIconControl( )
+	return "DPointshopMaterialIcon"
+end
+
+function ITEM.static:GetPointshopLowendIconControl( )
+	return "DPointshopMaterialIcon"
+end
+
+function ITEM.static:GetPointshopIconDimensions( )
+	return Pointshop2.GenerateIconSize( 4, 4 )
+end
+
+function ITEM:getIcon( )
+	self.icon = vgui.Create( "DPointshopMaterialInvIcon" )
+	self.icon:SetItem( self )
+	return self.icon
+end

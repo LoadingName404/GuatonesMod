@@ -23,6 +23,17 @@ local MAX_TEXT_LEN = 200
 local EXCLUDED_PREFIXES = { "!", "/", "@", "." } -- comandos de ULX, ULib, sourcemod-style, etc.
 -- =========================================================
 
+-- tts_debug 1 en consola del server: loguea texto, tiempos de HTTP y
+-- respuesta del bridge para cada mensaje. Util para diagnosticar mensajes
+-- largos que tardan/fallan en Piper.
+local DEBUG_CVAR = CreateConVar("tts_debug", "0", FCVAR_ARCHIVE,
+    "Loguea el flujo completo del TTS (texto, tiempos HTTP, respuesta del bridge) en la consola del server.")
+
+local function DebugLog(fmt, ...)
+    if not DEBUG_CVAR:GetBool() then return end
+    print(string.format("[TTS][%s] " .. fmt, os.date("%H:%M:%S"), ...))
+end
+
 util.AddNetworkString("TTS_Play")
 
 -- numero de secuencia por jugador: asegura que si dos respuestas del bridge
@@ -37,10 +48,18 @@ local function IsCommandMessage(text)
     return false
 end
 
-hook.Add("PlayerSay", "TTS_PiperChatHook", function(ply, text, teamChat)
+-- Namespace global (no local): expone TTS_Voice.Speak(ply, text, teamChat)
+-- para que otros archivos de este addon puedan generar TTS fuera del chat
+-- normal (ver lua/autorun/server/sv_tts_ttt_radio.lua, que lo usa para la
+-- radio rapida de TTT). Sigue exactamente el mismo pipeline que el chat:
+-- chequeo de voz equipada, POST al bridge, y fan-out via
+-- PlayerCanSeePlayersChat (ver comentario mas abajo sobre por que este hook
+-- y no PlayerCanHearPlayersVoice).
+TTS_Voice = TTS_Voice or {}
+
+function TTS_Voice.Speak(ply, text, teamChat)
     if not IsValid(ply) or ply:IsBot() then return end
-    if not text or text == "" then return end
-    if IsCommandMessage(text) then return end
+    if not text then return end
 
     -- Requiere tener una voz equipada (item de Pointshop2 en el slot "TTS Voice").
     -- Sin nada equipado, el jugador simplemente no genera audio: no gastamos
@@ -54,6 +73,7 @@ hook.Add("PlayerSay", "TTS_PiperChatHook", function(ply, text, teamChat)
     text = string.Trim(text)
     if #text == 0 then return end
     if #text > MAX_TEXT_LEN then
+        DebugLog("%s: texto truncado de %d a %d caracteres", ply:Nick(), #text, MAX_TEXT_LEN)
         text = string.sub(text, 1, MAX_TEXT_LEN)
     end
 
@@ -67,6 +87,10 @@ hook.Add("PlayerSay", "TTS_PiperChatHook", function(ply, text, teamChat)
         voice = voiceId,
     })
 
+    DebugLog("%s seq=%d: POST %s (%d chars, voz=%s, payload=%d bytes)",
+        ply:Nick(), mySeq, BRIDGE_URL, #text, voiceId, #payload)
+    local httpStart = SysTime()
+
     HTTP({
         url = BRIDGE_URL,
         method = "POST",
@@ -77,31 +101,92 @@ hook.Add("PlayerSay", "TTS_PiperChatHook", function(ply, text, teamChat)
         body = payload,
         type = "application/json",
         success = function(code, body)
-            if not IsValid(ply) then return end
+            local elapsed = SysTime() - httpStart
+
+            if not IsValid(ply) then
+                DebugLog("seq=%d: respuesta llego en %.2fs pero el jugador ya no es valido, se descarta", mySeq, elapsed)
+                return
+            end
 
             if code ~= 200 then
                 print("[TTS] El bridge respondio codigo " .. tostring(code))
+                DebugLog("%s seq=%d: FALLO codigo=%s en %.2fs, body=%s", ply:Nick(), mySeq, tostring(code), elapsed, tostring(body))
                 return
             end
 
             local resp = util.JSONToTable(body)
             if not resp or not resp.ok then
                 print("[TTS] Error del bridge: " .. tostring(resp and resp.error))
+                DebugLog("%s seq=%d: bridge respondio ok=false en %.2fs, body=%s", ply:Nick(), mySeq, elapsed, tostring(body))
                 return
             end
 
             local fullURL = FASTDL_BASE_URL .. resp.filename
 
-            net.Start("TTS_Play")
-                net.WriteEntity(ply)
-                net.WriteString(fullURL)
-                net.WriteUInt(mySeq, 32)
-            net.Broadcast()
+            DebugLog("%s seq=%d: bridge OK en %.2fs -> %s, evaluando oyentes", ply:Nick(), mySeq, elapsed, fullURL)
+
+            -- No hacemos net.Broadcast(): el TTS es la version hablada de lo que
+            -- se escribio, asi que el criterio de "quien lo recibe" tiene que ser
+            -- el mismo que usa el chat de texto -- no el de la voz. Por eso se
+            -- usa GM:PlayerCanSeePlayersChat(text, teamChat, listener, ply), el
+            -- mismo hook que el engine usa para decidir quien ve el mensaje de
+            -- chat real (ver PlayerCanHearPlayersVoice mas arriba: ESE es para
+            -- voz real, tiene sus propias reglas -- ttt_locational_voice,
+            -- traitor_gvoice, mute states -- que no tienen por que coincidir con
+            -- lo que se ve en el chat). Asi el TTS respeta automaticamente las
+            -- reglas de chat de cada modo (equipos, muertos/espectadores, chat
+            -- de traidor en TTT, etc.) sin tener que prepararlo a mano gamemode
+            -- por gamemode.
+            local sent, skipped = 0, 0
+
+            for _, listener in ipairs(player.GetAll()) do
+                if IsValid(listener) then
+                    local canHear
+
+                    if listener == ply then
+                        -- El que habla siempre ve/escucha su propio mensaje.
+                        canHear = true
+                    else
+                        canHear = hook.Run("PlayerCanSeePlayersChat", text, teamChat or false, listener, ply)
+                        -- si ningun gamemode/hook define esto (no deberia pasar,
+                        -- el gamemode base siempre lo define), fallback a
+                        -- "todos lo ven" (comportamiento de antes del cambio a
+                        -- fan-out por listener).
+                        if canHear == nil then canHear = true end
+                    end
+
+                    if canHear then
+                        net.Start("TTS_Play")
+                            net.WriteEntity(ply)
+                            net.WriteString(fullURL)
+                            net.WriteUInt(mySeq, 32)
+                            net.WriteBool(true) -- spatial: siempre 3D, ver cl_tts.lua
+                        net.Send(listener)
+
+                        sent = sent + 1
+                    else
+                        skipped = skipped + 1
+                    end
+                end
+            end
+
+            DebugLog("%s seq=%d: enviado a %d/%d jugadores (%d sin acceso segun PlayerCanSeePlayersChat)",
+                ply:Nick(), mySeq, sent, sent + skipped, skipped)
         end,
         failed = function(err)
+            local elapsed = SysTime() - httpStart
             print("[TTS] No se pudo contactar al bridge local: " .. tostring(err))
+            DebugLog("%s seq=%d: HTTP FALLO tras %.2fs: %s", IsValid(ply) and ply:Nick() or "?", mySeq, elapsed, tostring(err))
         end,
     })
+end
+
+hook.Add("PlayerSay", "TTS_PiperChatHook", function(ply, text, teamChat)
+    if not IsValid(ply) or ply:IsBot() then return end
+    if not text or text == "" then return end
+    if IsCommandMessage(text) then return end
+
+    TTS_Voice.Speak(ply, text, teamChat)
 
     -- No modificamos el texto del chat: la reproduccion de audio es en paralelo.
 end)
