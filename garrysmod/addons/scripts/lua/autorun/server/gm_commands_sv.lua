@@ -135,6 +135,7 @@ local gmCommands = {
         "sv_gravity 600",
         "sv_airaccelerate 10",
         "mu_language spanish",
+        "gib_ragdoll_enable 1",
     },
 
     prop_hunt = {
