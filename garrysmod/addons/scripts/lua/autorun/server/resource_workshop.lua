@@ -102,6 +102,10 @@ local WORKSHOP_POR_GAMEMODE = {
         "495998201",
     },
 
+    ["sledbuild"] = {
+        "3807385276",
+    },
+
     ["youtoucheditlast"] = {
         "447829341",
     },
